@@ -6,7 +6,8 @@
 import { row, bigRow, blank, fg, esc, subpageNav, teletextColour } from '../teletext.js';
 import { data, getClub, getSquad } from '../data.js';
 import { getTeam } from '../api/sportsdb.js';
-import { loadSave, writeSave } from '../save.js';
+import { loadSave, writeSave, newGame } from '../save.js';
+import { clearReplay } from '../game/live.js';
 
 // the club list always takes this many rows, so the info below it
 // stays in the same place (and clear of the badge) on every subpage
@@ -14,7 +15,9 @@ const LIST_ROWS = 8;
 
 export default {
   title: 'Club select',
-  fastext: [['Index', 100], ['Help', 101]],
+  get nav() {
+    return { back: loadSave()?.clubId ? ['Office', 100] : ['Index', 100], links: [['Help', 101]] };
+  },
 
   render(sub) {
     const league = data.leagues[sub - 1];
@@ -162,15 +165,16 @@ function askToConfirm(body, id) {
   });
 }
 
+// A new job means a new season: fresh fixtures, empty table.
 async function takeJob(id) {
-  const club = getClub(id);
   let colour = 'white';
   try {
     colour = teletextColour((await getTeam(id)).colours[0]);
   } catch {
     // no API answer: plain white is fine
   }
-  writeSave({ version: 1, clubId: id, league: club.league, colour });
+  clearReplay();
+  writeSave(newGame(id, colour));
   location.hash = 'p100';
 }
 

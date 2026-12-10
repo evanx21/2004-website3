@@ -3,9 +3,17 @@
 import p100 from './p100.js';
 import p101 from './p101.js';
 import p200 from './p200.js';
+import p301 from './p301.js';
+import p302 from './p302.js';
+import p310 from './p310.js';
+import p330 from './p330.js';
 
 export const pages = {
   100: p100,
   101: p101,
   200: p200,
+  301: p301,
+  302: p302,
+  310: p310,
+  330: p330,
 };

@@ -1,6 +1,7 @@
 // P101: how to play (subpage 1) and how it works / credits (subpage 2).
 
 import { row, bigRow, blank, fg, link, conceal, subpageNav } from '../teletext.js';
+import { loadSave } from '../save.js';
 
 // one line of the controls table: remote button | what it does | keyboard key
 function control(button, meaning, key) {
@@ -20,19 +21,21 @@ function howToPlay() {
     bigRow(fg('cyan', ' HOW TO PLAY'), ''),
     blank(),
     link('1 PICK A CLUB', 200, 'white'),
-    link('2 SET YOUR LINEUP', 330, 'white'),
-    link('3 PLAY THE MATCH', 302, 'white'),
-    link('4 FACE THE PRESS', 340, 'white'),
-    link('5 CHECK THE TABLE', 301, 'white'),
+    link('2 PICK YOUR XI', 310, 'white'),
+    link('3 SET TACTICS', 330, 'white'),
+    link('4 PLAY THE MATCH', 302, 'white'),
+    link('5 FACE THE PRESS', 340, 'white'),
     row(fg('green', ' Twelve matchdays make a season.')),
     blank(),
+    row(' <span class="fg-black bg-red"> ◀ BACK </span>' + fg('white', ' and ') +
+      '<span class="fg-black bg-green"> NEXT ▶ </span>' + fg('white', ' at the bottom')),
+    row(fg('white', ' take you through every matchday.')),
+    row(fg('white', ' Click anything that lights up.')),
+    blank(),
     row(fg('yellow', ' REMOTE   DOES          KEYBOARD')),
+    control('RED GRN', 'Back / next', 'R G'),
     control('0-9', 'Go to page', '0-9'),
-    control('P+ P-', 'Next/previous', '+ -'),
-    control('COLOURS', 'Fastext links', 'R G Y B'),
-    control('', 'Move cursor', 'Arrows, Enter'),
     control('REVEAL', 'Hidden text', 'V'),
-    control('MUTE', 'Sound', 'M'),
     blank(),
     row(fg('magenta', ' QUIZ: When did BBC Ceefax close?')),
     row(fg('white', ' Press REVEAL: ') + conceal(fg('yellow', '23 October 2012'))),
@@ -60,7 +63,12 @@ function howItWorks() {
 
 export default {
   title: 'How to play',
-  fastext: [['Index', 100], ['Clubs', 200], ['Table', 301], ['Tactics', 330]],
+  get nav() {
+    const club = loadSave()?.clubId;
+    return club
+      ? { back: ['Office', 100], links: [['Table', 301]] }
+      : { back: ['Index', 100], next: ['Start', 200], links: [['Table', 301]] };
+  },
   subpages: 2,
 
   render(sub) {
