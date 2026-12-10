@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TELETEXT FC</title>
+  <meta name="description" content="A pocket football manager that lives on a 1990s Teletext TV. Pick a real club, set your tactics and follow every match minute by minute.">
+  <meta name="theme-color" content="#e6d9bf">
+
+  <link rel="canonical" href="https://evanx21.github.io/2004-website3/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TELETEXT FC">
+  <meta property="og:title" content="TELETEXT FC">
+  <meta property="og:description" content="A pocket football manager that lives on a 1990s Teletext TV. Grab the remote and turn to page 100.">
+  <meta property="og:url" content="https://evanx21.github.io/2004-website3/">
+  <meta property="og:image" content="https://evanx21.github.io/2004-website3/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bedstead.otf" as="font" type="font/otf" crossorigin>
+  <link rel="stylesheet" href="css/tv.css">
+  <link rel="stylesheet" href="css/teletext.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main class="room">
+    <h1 class="sr-only">TELETEXT FC</h1>
+
+    <section class="tv" aria-label="Television">
+      <div class="tv-cabinet">
+        <div class="tv-bezel">
+          <div class="screen" id="screen">
+            <div class="raster">
+              <div class="page-grid">
+                <div class="row header" id="header"></div>
+                <div class="body" id="page">
+                  <noscript>
+                    <div class="row"> TELETEXT FC needs JavaScript to run.</div>
+                  </noscript>
+                </div>
+                <div class="row fastext-row" id="fastext"></div>
+              </div>
+            </div>
+            <div class="osd" id="osd" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="tv-panel">
+          <span class="tv-brand">COLOUR&nbsp;21 <small>with teletext</small></span>
+          <span class="grille" aria-hidden="true"></span>
+          <span class="led" id="led" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="tv-feet" aria-hidden="true"><span></span><span></span></div>
+    </section>
+
+    <aside class="remote" aria-label="Remote control">
+      <div class="remote-top">
+        <span class="ir" aria-hidden="true"></span>
+        <button class="rbtn power" data-action="power" aria-label="Power">&#x23FB;</button>
+      </div>
+
+      <div class="keypad">
+        <button class="rbtn" data-digit="1">1</button>
+        <button class="rbtn" data-digit="2">2</button>
+        <button class="rbtn" data-digit="3">3</button>
+        <button class="rbtn" data-digit="4">4</button>
+        <button class="rbtn" data-digit="5">5</button>
+        <button class="rbtn" data-digit="6">6</button>
+        <button class="rbtn" data-digit="7">7</button>
+        <button class="rbtn" data-digit="8">8</button>
+        <button class="rbtn" data-digit="9">9</button>
+        <button class="rbtn key-0" data-digit="0">0</button>
+      </div>
+
+      <div class="remote-row">
+        <button class="rbtn small" data-action="mute">MUTE</button>
+        <button class="rbtn small" data-action="index">INDEX</button>
+        <button class="rbtn small" data-action="reveal">REVEAL</button>
+      </div>
+
+      <div class="rocker">
+        <button class="rbtn" data-action="next" aria-label="Next page">P+</button>
+        <button class="rbtn" data-action="prev" aria-label="Previous page">P&minus;</button>
+      </div>
+
+      <div class="fastext-keys">
+        <button class="rbtn fx red" data-fastext="0" aria-label="Red"></button>
+        <button class="rbtn fx green" data-fastext="1" aria-label="Green"></button>
+        <button class="rbtn fx yellow" data-fastext="2" aria-label="Yellow"></button>
+        <button class="rbtn fx blue" data-fastext="3" aria-label="Blue"></button>
+      </div>
+
+      <p class="remote-label">TELETEXT FC</p>
+    </aside>
+  </main>
+
+  <p class="sr-only" id="status" aria-live="polite"></p>
+</body>
+</html>
