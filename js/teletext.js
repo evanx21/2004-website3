@@ -57,10 +57,10 @@ export function subpageNav(sub, total) {
   const prev = sub > 1 ? sub - 1 : total;
   const next = sub < total ? sub + 1 : 1;
   return row(
-    ' '.repeat(28) +
-    `<button class="tt-btn fg-cyan" data-sub="${prev}" aria-label="Previous subpage">←</button>` +
+    ' '.repeat(29) +
+    `<button class="tt-btn sub-arrow" data-sub="${prev}" aria-label="Previous subpage">◀</button>` +
     fg('white', ` ${sub}/${total} `) +
-    `<button class="tt-btn fg-cyan" data-sub="${next}" aria-label="Next subpage">→</button>`
+    `<button class="tt-btn sub-arrow" data-sub="${next}" aria-label="Next subpage">▶</button>`
   );
 }
 
@@ -161,4 +161,10 @@ export function blockText(text) {
   }
   const empty = '.'.repeat(lines[0].length);
   return [empty, ...lines, empty];
+}
+
+// Tell the router a page's BACK / NEXT buttons may have changed
+// (e.g. at kick-off or full time), so it redraws the bottom row.
+export function navChanged() {
+  document.dispatchEvent(new Event('ttfc:nav'));
 }

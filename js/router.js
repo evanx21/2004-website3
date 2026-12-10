@@ -27,6 +27,8 @@ export function startRouter() {
   window.addEventListener('hashchange', () => search(pageFromHash()));
   body.addEventListener('click', onSubpageClick);
   fastextRow.addEventListener('click', onFastextClick);
+  // a page changed state (e.g. kick-off, full time): its BACK / NEXT may differ now
+  document.addEventListener('ttfc:nav', drawNav);
   setInterval(drawHeader, 1000);
   search(pageFromHash());
 }
@@ -66,9 +68,14 @@ export function step(direction) {
   goTo(numbers[next]);
 }
 
+// The coloured keys on the remote press the four parts of the bottom row:
+// red = BACK, green = NEXT, yellow and blue = the two links in the middle.
 export function pressFastext(index) {
-  const target = current?.fastext?.[index];
-  if (target) goTo(target[1]);
+  const target = navSlots()[index];
+  if (!target) return;
+  const to = target[1];
+  if (typeof to === 'function') to();
+  else goTo(to);
 }
 
 // ---------- searching ----------
@@ -124,8 +131,8 @@ function show(number) {
 
 function render() {
   body.innerHTML = current.render(subpage).join('');
-  fastextRow.innerHTML = drawFastext(current.fastext ?? []);
   current.mount?.(body);
+  drawNav();
 }
 
 // ---------- header and fastext ----------
@@ -149,19 +156,45 @@ function drawHeader() {
     fg('yellow', time);
 }
 
-const FASTEXT_COLOURS = ['red', 'green', 'yellow', 'cyan'];
+// ---------- the bottom row: BACK, links, NEXT ----------
+//
+// Every page says where BACK and NEXT go, as [label, page] or
+// [label, function] for NEXT buttons that do something first (confirm the
+// team, kick off). Either can be null. nav can also be a function of the
+// subpage. Up to two plain links sit in the middle.
+//   nav: { back: ['Office', 100], next: ['Tactics', confirm], links: [['Table', 301]] }
 
-function drawFastext(links) {
-  // the TV's blue is too dark to read on black, so the blue link is drawn cyan
-  // (Ceefax did the same)
+function currentNav() {
+  if (!current) return {};
+  const nav = typeof current.nav === 'function' ? current.nav(subpage) : current.nav;
+  return nav ?? {};
+}
+
+function navSlots() {
+  const nav = currentNav();
+  return [nav.back, nav.next, nav.links?.[0], nav.links?.[1]];
+}
+
+function drawNav() {
+  const [back, next, ...links] = navSlots();
   const remoteKeys = document.querySelectorAll('[data-fastext]');
-  let html = '';
-  FASTEXT_COLOURS.forEach((colour, i) => {
-    const [label, page] = links[i] ?? ['', null];
-    remoteKeys[i].setAttribute('aria-label', page ? `${label}, page ${page}` : 'Not used on this page');
-    if (page) html += `<button class="tt-btn fg-${colour}" data-index="${i}">${label}</button>`;
+  const names = ['Back', 'Next', 'Link', 'Link'];
+  [back, next, ...links].forEach((target, i) => {
+    remoteKeys[i].setAttribute('aria-label', target ? `${names[i]}: ${target[0]}` : 'Not used on this page');
   });
-  return html;
+
+  const label = (text) => text.toUpperCase();
+  fastextRow.innerHTML =
+    (back
+      ? `<button class="tt-btn nav-btn nav-back" data-index="0">◀ ${label(back[0])}</button>`
+      : '<span></span>') +
+    '<span class="nav-links">' +
+    links.map((l, i) => (l ? `<button class="tt-btn fg-${['yellow', 'cyan'][i]}" data-index="${i + 2}">${l[0]}</button>` : ''))
+      .join('') +
+    '</span>' +
+    (next
+      ? `<button class="tt-btn nav-btn nav-next" data-index="1">${label(next[0])} ▶</button>`
+      : '<span></span>');
 }
 
 function onFastextClick(event) {
@@ -183,7 +216,7 @@ function onSubpageClick(event) {
 function notInService(number) {
   return {
     title: 'Not in service',
-    fastext: [['Index', 100], ['Help', 101]],
+    nav: { back: ['Index', 100], links: [['Help', 101]] },
     render: () => [
       blank(),
       bigRow(fg('red', ` PAGE ${number}`)),
