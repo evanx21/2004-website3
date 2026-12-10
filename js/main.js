@@ -1,7 +1,13 @@
 import { startRouter } from './router.js';
 import { setupRemote } from './remote.js';
 import { powerOnAnimation } from './tv.js';
+import { loadData } from './data.js';
 
 powerOnAnimation();
+try {
+  await loadData();
+} catch (error) {
+  console.error('Could not load data/*.json', error);
+}
 startRouter();
 setupRemote();

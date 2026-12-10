@@ -1,26 +1,36 @@
 /* Everything behind the glass.
 
-   A teletext page is 40 columns x 25 rows. Bedstead's characters are
-   0.6em wide and 1em tall, so the page is 24em x 25em. Real sets stretched
-   that sideways to fill a 4:3 screen, so we do the same with scaleX(1.35):
-   24em x 1.35 = 32.4em, and font-size = raster width / 32.4. */
+   A teletext page is 40 columns x 25 rows. Monospace fonts are 0.6em wide,
+   so 40 columns = 24em. Each row is --row tall, and the page is stretched
+   sideways by --stretch to fill more of the 4:3 screen.
+   The font size is whichever is smaller: what fits the width, or what fits
+   the height (cqw / cqh = 1% of the screen's width / height). */
 
+/* Mosaic block characters (logo, badges) come from Bedstead, a real teletext
+   font. unicode-range means this face is only used for those characters;
+   all other text uses the normal font. */
 @font-face {
-  font-family: "Bedstead";
+  font-family: "Blocks";
   src: url("../fonts/bedstead.otf") format("opentype");
+  unicode-range: U+2580-259F, U+1FB00-1FB3B;
   font-display: block;
 }
 
 :root {
+  /* the 8 teletext colours, softened a little so they are easier on the eyes */
   --tt-black: #000;
-  --tt-red: #ff2b2b;
-  --tt-green: #2bff2b;
-  --tt-yellow: #ffff3b;
-  --tt-blue: #3b5bff;
-  --tt-magenta: #ff3bff;
-  --tt-cyan: #2bffff;
-  --tt-white: #f2f2f2;
-  --stretch: 1.35;
+  --tt-red: #ff6b66;
+  --tt-green: #62f08e;
+  --tt-yellow: #ffe46b;
+  --tt-blue: #6f8dff;
+  --tt-magenta: #ff7dd4;
+  --tt-cyan: #6fe6f2;
+  --tt-white: #eef0f2;
+  --tt-band: #2c48c9; /* the blue used behind text */
+
+  --font: "Blocks", "JetBrains Mono", monospace;
+  --row: 1.12; /* row height, in em */
+  --stretch: 1.2;
 }
 
 .screen {
@@ -29,8 +39,16 @@
   place-items: center;
   aspect-ratio: 4 / 3;
   overflow: hidden;
+  container-type: size;
   border-radius: 4.5% / 6%;
-  background: radial-gradient(ellipse at 50% 45%, #0b0d0c, #000 75%);
+  background: radial-gradient(ellipse at 50% 45%, #0d1012, #000 75%);
+}
+
+/* phones: a squarer screen, like a portable TV, so the text can be bigger */
+@media (max-width: 760px) {
+  .screen {
+    aspect-ratio: 1 / 1;
+  }
 }
 
 /* glass: soft vignette + a reflection from the lamp */
@@ -54,42 +72,66 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px);
-}
-
-.raster {
-  width: 88%;
-  container-type: inline-size;
+  background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 3px);
 }
 
 .page-grid {
   width: 24em;
-  font-family: "Bedstead", monospace;
-  font-size: calc(100cqi / 32.4);
-  line-height: 1;
+  font-family: var(--font);
+  font-weight: 500;
+  font-size: min(
+    calc(90cqw / (24 * var(--stretch))),
+    calc(90cqh / (25 * var(--row)))
+  );
   color: var(--tt-white);
   transform: scaleX(var(--stretch));
-  transform-origin: 0 0;
-  /* phosphor glow */
-  text-shadow:
-    0 0 0.08em color-mix(in srgb, currentColor 70%, transparent),
-    0 0 0.4em color-mix(in srgb, currentColor 30%, transparent);
+  transform-origin: 50% 0;
+  /* a soft glow, like a screen, not a neon sign */
+  text-shadow: 0 0 0.35em color-mix(in srgb, currentColor 22%, transparent);
 }
 
 .row {
-  height: 1em;
+  height: calc(1em * var(--row));
+  line-height: var(--row);
   overflow: hidden;
   white-space: pre;
 }
 
+/* rows of mosaic blocks touch each other, so no gap between them */
+.row.blocks {
+  height: 1em;
+  line-height: 1;
+}
+
 .body {
-  height: 23em;
+  position: relative; /* for overlays like .badge-box */
+  height: calc(23em * var(--row));
   overflow: hidden;
+}
+
+/* P200: the club badge, beside the club list */
+.badge-box {
+  position: absolute;
+  top: calc(4.5em * var(--row));
+  left: 26ch;
+}
+
+/* the whole page is stretched by --stretch, so squeeze the image back
+   to keep the badge round */
+.badge {
+  display: block;
+  width: 8.5em;
+  height: 8.5em;
+  object-fit: contain;
+  transform: scaleX(calc(1 / var(--stretch)));
+  transform-origin: 0 0;
+  filter: drop-shadow(0 0 0.4em rgb(255 255 255 / 0.12));
 }
 
 /* double height: the row takes two lines and the text is stretched down */
 .row.dh {
-  height: 2em;
+  height: calc(2em * var(--row));
+  font-weight: 700;
 }
 
 .row.dh > span {
@@ -111,7 +153,7 @@
 .bg-red     { background: var(--tt-red); }
 .bg-green   { background: var(--tt-green); }
 .bg-yellow  { background: var(--tt-yellow); }
-.bg-blue    { background: var(--tt-blue); }
+.bg-blue    { background: var(--tt-band); }
 .bg-magenta { background: var(--tt-magenta); }
 .bg-cyan    { background: var(--tt-cyan); }
 .bg-white   { background: var(--tt-white); }
@@ -136,6 +178,8 @@
   font: inherit;
   text-decoration: none;
   text-shadow: inherit;
+  text-align: left;
+  white-space: pre;
   cursor: pointer;
 }
 
@@ -151,7 +195,9 @@
 .tt-link:hover *,
 .tt-link:focus-visible *,
 .tt-btn:hover,
-.tt-btn:focus-visible {
+.tt-btn:focus-visible,
+.tt-btn:hover *,
+.tt-btn:focus-visible * {
   color: var(--tt-black);
   text-shadow: none;
 }

@@ -1,0 +1,56 @@
+{
+  "competition": "Super League",
+  "season": "2026/27",
+  "leagues": [
+    {
+      "key": "eng",
+      "name": "England",
+      "clubs": [
+        { "id": 133604, "ea": 1, "eaSlug": "arsenal", "name": "Arsenal",           "short": "ARS", "strength": 86 },
+        { "id": 133610, "ea": 5, "eaSlug": "chelsea", "name": "Chelsea",           "short": "CHE", "strength": 82 },
+        { "id": 133602, "ea": 9, "eaSlug": "liverpool", "name": "Liverpool",         "short": "LIV", "strength": 85 },
+        { "id": 133613, "ea": 10, "eaSlug": "manchester-city", "name": "Manchester City",   "short": "MCI", "strength": 86 },
+        { "id": 133612, "ea": 11, "eaSlug": "man-utd", "name": "Manchester United", "short": "MUN", "strength": 82 },
+        { "id": 133616, "ea": 18, "eaSlug": "spurs", "name": "Tottenham Hotspur", "short": "TOT", "strength": 80 }
+      ]
+    },
+    {
+      "key": "esp",
+      "name": "Spain",
+      "clubs": [
+        { "id": 133727, "ea": 448, "eaSlug": "athletic-club", "name": "Athletic Club",   "short": "ATH", "strength": 81 },
+        { "id": 133729, "ea": 240, "eaSlug": "atletico-de-madrid", "name": "Atletico Madrid", "short": "ATM", "strength": 84 },
+        { "id": 133739, "ea": 241, "eaSlug": "fc-barcelona", "name": "Barcelona",       "short": "BAR", "strength": 86 },
+        { "id": 133738, "ea": 243, "eaSlug": "real-madrid", "name": "Real Madrid",     "short": "RMA", "strength": 87 }
+      ]
+    },
+    {
+      "key": "ita",
+      "name": "Italy",
+      "clubs": [
+        { "id": 133667, "ea": 131681, "eaSlug": "milano-fc", "name": "AC Milan", "short": "MIL", "strength": 82 },
+        { "id": 133681, "ea": 131682, "eaSlug": "lombardia-fc", "name": "Inter",    "short": "INT", "strength": 84 },
+        { "id": 133676, "ea": 45, "eaSlug": "juventus", "name": "Juventus", "short": "JUV", "strength": 81 },
+        { "id": 133670, "ea": 48, "eaSlug": "ssc-napoli", "name": "Napoli",   "short": "NAP", "strength": 82 }
+      ]
+    },
+    {
+      "key": "ger",
+      "name": "Germany",
+      "clubs": [
+        { "id": 133666, "ea": 32, "eaSlug": "leverkusen", "name": "Bayer Leverkusen",  "short": "LEV", "strength": 80 },
+        { "id": 133664, "ea": 21, "eaSlug": "fc-bayern-munchen", "name": "Bayern Munich",     "short": "BAY", "strength": 87 },
+        { "id": 133650, "ea": 22, "eaSlug": "borussia-dortmund", "name": "Borussia Dortmund", "short": "BVB", "strength": 83 }
+      ]
+    },
+    {
+      "key": "fra",
+      "name": "France",
+      "clubs": [
+        { "id": 133707, "ea": 219, "eaSlug": "om", "name": "Marseille", "short": "MAR", "strength": 77 },
+        { "id": 133823, "ea": 69, "eaSlug": "as-monaco", "name": "Monaco",    "short": "MON", "strength": 78 },
+        { "id": 133714, "ea": 73, "eaSlug": "paris-sg", "name": "Paris SG",  "short": "PSG", "strength": 88 }
+      ]
+    }
+  ]
+}

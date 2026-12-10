@@ -23,6 +23,13 @@ export function bigRow(html, bg = '') {
   return `<div class="${cls}"><span>${html}</span></div>`;
 }
 
+// A row of mosaic blocks (see mosaic() below). These rows are exactly 1em
+// tall so blocks in one row touch the blocks in the next.
+export function blockRow(html, bg = '') {
+  const cls = bg ? `row blocks bg-${bg}` : 'row blocks';
+  return `<div class="${cls}">${html}</div>`;
+}
+
 export function blank() {
   return row();
 }
@@ -57,6 +64,42 @@ export function subpageNav(sub, total) {
   );
 }
 
+// ---------- Colours ----------
+
+// Teletext only has these 8 colours. Anything else gets the nearest one.
+const PALETTE = {
+  black: [0, 0, 0],
+  red: [255, 0, 0],
+  green: [0, 255, 0],
+  yellow: [255, 255, 0],
+  blue: [0, 0, 255],
+  magenta: [255, 0, 255],
+  cyan: [0, 255, 255],
+  white: [255, 255, 255],
+};
+
+export function nearestColour(r, g, b) {
+  let best = 'black';
+  let bestDistance = Infinity;
+  for (const [name, [pr, pg, pb]] of Object.entries(PALETTE)) {
+    const distance = (r - pr) ** 2 + (g - pg) ** 2 + (b - pb) ** 2;
+    if (distance < bestDistance) {
+      best = name;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+// "#EF0107" -> "red". Black can't be seen on a black screen, so it becomes white.
+export function teletextColour(hex = '') {
+  const match = hex.trim().match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+  if (!match) return 'white';
+  const [r, g, b] = match.slice(1).map((part) => parseInt(part, 16));
+  const colour = nearestColour(r, g, b);
+  return colour === 'black' ? 'white' : colour;
+}
+
 // ---------- Mosaic (block) graphics ----------
 //
 // A mosaic character splits one cell into 2 x 3 blocks. Unicode has all of
@@ -82,7 +125,7 @@ export function mosaic(bitmap) {
   return lines;
 }
 
-function sextant(bits) {
+export function sextant(bits) {
   if (bits === 0) return ' ';
   if (bits === 63) return '█';
   // Unicode skips the two "half block" shapes because they already exist
