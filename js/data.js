@@ -28,6 +28,24 @@ export function getClub(id) {
   return null;
 }
 
+// Every club in the league, as ids.
+export function allClubIds() {
+  return data.leagues.flatMap((league) => league.clubs.map((c) => c.id));
+}
+
+// Names for tables and results, at most 15 characters.
+const SHORTER = {
+  'Manchester United': 'Man United',
+  'Tottenham Hotspur': 'Tottenham',
+  'Borussia Dortmund': 'Dortmund',
+  'Bayer Leverkusen': 'Leverkusen',
+};
+
+export function tableName(id) {
+  const name = getClub(id)?.name ?? '?';
+  return (SHORTER[name] ?? name).slice(0, 15);
+}
+
 export function getSquad(id) {
   return data.squads[id] ?? [];
 }
