@@ -290,6 +290,10 @@
 .sheet-pitch .rat { font-size: 3.4px; fill: var(--tt-yellow); }
 .sheet-pitch .initials { font-size: 4px; stroke: none; fill: var(--tt-cyan); }
 
+/* P305: a club's usual eleven, beside the list of names */
+.sheet-pitch.club-pitch { top: calc(4em * var(--row)); left: 24ch; }
+.sheet-pitch.club-pitch .sheet-dot .ring { stroke: var(--tt-cyan) !important; }
+
 /* P330: a shorter pitch (the scout's rows run under it), with the runs the
    mentality asks for and the height of the back line */
 .sheet-pitch.tactics-pitch { top: calc(1em * var(--row)); height: calc(18em * var(--row)); }
@@ -950,3 +954,26 @@
 .tt-select:hover,
 .tt-select:focus-visible { background: var(--tt-blue); color: var(--tt-white); outline: none; }
 .tt-select option { background: #000; color: var(--tt-white); }
+
+/* P301: a club badge in a table row, two columns wide. The page is
+   stretched by --stretch, so the picture is squeezed back. */
+.crest {
+  display: inline-block;
+  width: 2ch;
+  height: calc(1em * var(--row));
+  vertical-align: top;
+}
+
+.crest img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0.02em 0;
+  box-sizing: border-box;
+  object-fit: contain;
+  transform: scaleX(calc(1 / var(--stretch)));
+  filter: drop-shadow(0 0 0.12em rgb(0 0 0 / 0.6));
+}
+
+/* a whole table row is one button: it lights up when you point at it */
+.tt-btn.club-line { width: 39ch; }

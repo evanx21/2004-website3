@@ -263,6 +263,14 @@ function redraw(body, focus) {
   body.querySelector(focus)?.focus();
 }
 
+// Open one of your players' pages from another page (your club on P305)
+export function openPlayer(name) {
+  player = name;
+  confirm = false;
+  message = null;
+  location.hash = 'p130';
+}
+
 window.addEventListener('hashchange', () => {
   if (location.hash === '#p130') return;
   player = null;

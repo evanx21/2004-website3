@@ -3,24 +3,31 @@
 // arrows. Green numbers go up, red ones go down (game/divisions.js).
 
 import { row, bigRow, fg, esc, link, blank, subpageNav } from '../teletext.js';
-import { data, tierOf, divisionName } from '../data.js';
+import { data, tierOf, divisionName, getClub } from '../data.js';
 import { MOVE } from '../game/divisions.js';
 import { loadSave } from '../save.js';
 import { MATCHDAYS, table, seasonLabel } from '../game/season.js';
 import { shownPlayed } from '../game/live.js';
+import { openClub } from './p305.js';
 
-// " 1 Real Madrid      12 10  1  1 +21  31" = 39 characters
+// " 1 [badge] Real Madrid      10  1  1 +21  31" = 39 columns. Every club
+// plays each round, so P (played) is in the title band, not on each row.
+// The badge is a picture two columns wide (teletext.css .crest).
+const crest = (id) => {
+  const badge = getClub(id)?.badge;
+  return `<span class="crest">${badge ? `<img src="${badge}/tiny" alt="" decoding="async">` : ''}</span>`;
+};
+
 function line(pos, r) {
   const gd = r.gf - r.ga;
-  return ' ' +
-    String(pos).padStart(2) + ' ' +
+  const numbers = ' ' +
     r.name.padEnd(15) + ' ' +
-    String(r.p).padStart(2) + ' ' +
     String(r.w).padStart(2) + ' ' +
     String(r.d).padStart(2) + ' ' +
     String(r.l).padStart(2) + ' ' +
     (gd > 0 ? '+' + gd : String(gd)).padStart(3) + ' ' +
     String(r.pts).padStart(3);
+  return { pos: ' ' + String(pos).padStart(2) + ' ', rest: esc(numbers) };
 }
 
 // the two divisions: yours first, then the other one
@@ -68,17 +75,25 @@ export default {
 
     const rows = [
       row(fg('white', ` ${name} ${seasonLabel(season)}`.padEnd(39 - when.length) + when), 'blue'),
-      row(fg('cyan', '    ' + 'CLUB'.padEnd(15) + '  P  W  D  L  GD PTS')),
+      row(fg('cyan', '       ' + 'CLUB'.padEnd(15) + '  W  D  L  GD PTS')),
       ...standings.map((r, i) => {
-        const text = esc(line(i + 1, r));
-        if (r.id === save.clubId) return row(fg('black', text), 'yellow');
+        const { pos, rest } = line(i + 1, r);
+        const mine = r.id === save.clubId;
         const mark = played > 0 && zone(tier, i + 1, standings.length);
         // the leader gets a green number, like a title race graphic
-        if (mark) return row(fg(mark, text.slice(0, 3)) + fg('white', text.slice(3)));
-        return row(fg(i === 0 && played > 0 ? 'green' : 'white', text));
+        const colour = mine ? 'black' : i === 0 && played > 0 ? 'green' : 'white';
+        const inner = fg(mine ? 'black' : mark || colour, pos) + crest(r.id) + fg(colour, rest);
+        const button = `<button class="tt-btn club-line" data-club="${r.id}" aria-label="${esc(r.name)}, place ${i + 1}, ` +
+          `${r.pts} points: open the club">${inner}</button>`;
+        return row(button, mine ? 'yellow' : '');
       }),
     ];
     if (all.length > 1) rows.push(subpageNav(page, all.length));
     return rows;
+  },
+
+  // click a club for its squad and usual eleven (P305)
+  mount(body) {
+    body.querySelectorAll('[data-club]').forEach((b) => b.addEventListener('click', () => openClub(b.dataset.club)));
   },
 };

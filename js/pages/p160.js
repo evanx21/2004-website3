@@ -375,6 +375,15 @@ function redraw(body, focus) {
   body.querySelector(focus)?.focus();
 }
 
+// Open talks for one player from another page (a club on P305)
+export function talkTo(name, position) {
+  pos = position;
+  target = name;
+  talks = null;
+  message = null;
+  location.hash = 'p160';
+}
+
 // leaving the page closes the deal, so coming back shows the list
 window.addEventListener('hashchange', () => {
   if (location.hash === '#p160') return;
