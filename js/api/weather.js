@@ -19,6 +19,8 @@ import { userFixture } from '../game/season.js';
 import { estimate, describe } from '../game/weather.js';
 import { distanceKm, derby } from '../game/home.js';
 
+import { tracked } from './signal.js';
+
 const GEOCODE = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST = 'https://api.open-meteo.com/v1/forecast';
 const REVERSE = 'https://api.bigdatacloud.net/data/reverse-geocode-client';
@@ -238,7 +240,7 @@ async function getJson(url) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT);
   try {
-    const response = await fetch(url, { signal: controller.signal });
+    const response = await tracked(url, { signal: controller.signal });
     if (!response.ok) throw new Error(`Weather service answered ${response.status}`);
     return await response.json();
   } finally {

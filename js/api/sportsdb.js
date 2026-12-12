@@ -7,6 +7,8 @@
 //   2. all requests wait in ONE line and leave at most one every 2.2 seconds
 //   3. if we get blocked anyway, the line pauses for a minute and retries
 
+import { tracked } from './signal.js';
+
 const BASE = 'https://www.thesportsdb.com/api/v1/json/123';
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 const GAP = 2200;          // ms between requests (~27 a minute)
@@ -63,7 +65,7 @@ async function work() {
   while (line.length > 0) {
     const job = line.shift();
     try {
-      const response = await fetch(job.url);
+      const response = await tracked(job.url);
       if (!response.ok) throw new Error(`TheSportsDB answered ${response.status}`);
       job.resolve(await response.json());
       waiting.delete(job.url);

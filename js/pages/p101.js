@@ -21,15 +21,17 @@ function howToPlay() {
     bigRow(fg('cyan', ' HOW TO PLAY'), ''),
     blank(),
     link('1 PICK A CLUB', 200, 'white'),
-    link('2 ANSWER THIS WEEK\'S NEWS', 120, 'white'),
-    link('3 PICK YOUR XI', 310, 'white'),
-    link('4 BEAT THEIR STYLE', 330, 'white'),
-    link('5 PLAY THE MATCH', 302, 'white'),
+    link('2 PLAN THE WEEK: TRAIN OR REST', 110, 'white'),
+    link('3 ANSWER THE NEWS', 120, 'white'),
+    link('4 PICK YOUR XI', 310, 'white'),
+    link('5 BEAT THEIR STYLE', 330, 'white'),
+    link('6 PLAY THE MATCH LIVE', 302, 'white'),
     row(fg('green', ' Hit the board\'s target or get sacked.')),
+    row(fg('white', ' Also: buy ') + fg('yellow', '160') + fg('white', ' · sell ') + fg('yellow', '130') +
+      fg('white', ' · table ') + fg('yellow', '301')),
     blank(),
     row(' <span class="fg-black bg-red"> ◀ BACK </span>' + fg('white', ' and ') +
-      '<span class="fg-black bg-green"> NEXT ▶ </span>' + fg('white', ' at the bottom')),
-    row(fg('white', ' take you through every matchday.')),
+      '<span class="fg-black bg-green"> NEXT ▶ </span>' + fg('white', ' lead the way.')),
     row(fg('white', ' Click anything that lights up.')),
     blank(),
     row(fg('cyan', ' KEY      DOES')),
@@ -40,7 +42,6 @@ function howToPlay() {
     row(fg('magenta', ' QUIZ: When did BBC Ceefax close?')),
     row(fg('white', ' Press V or click: ') +
       `<span class="reveal-box" data-reveal>${conceal(fg('yellow', '23 October 2012'))}</span>`),
-    blank(),
   ];
 }
 
@@ -48,18 +49,18 @@ function howItWorks() {
   return [
     bigRow(fg('cyan', ' HOW IT WORKS')),
     blank(),
-    ...credit('CLUBS, BADGES AND STADIUMS', 'TheSportsDB', 'https://www.thesportsdb.com'),
-    ...credit('MATCHDAY WEATHER AND PLACES', 'CSE 2004 Weather + Geocoding APIs'),
-    ...credit('BACKUP WHEN OFFLINE', 'Open-Meteo, BigDataCloud', 'https://open-meteo.com'),
-    ...credit('PRESS CONFERENCE REPORTER', 'CSE 2004 OpenAI API'),
-    ...credit('SEASON-END BACK PAGE', 'CSE 2004 OpenAI Images API'),
+    ...credit('CLUBS, BADGES AND STADIUMS (LIVE)', 'TheSportsDB', 'https://www.thesportsdb.com'),
+    ...credit('MATCHDAY WEATHER AND PLACES (LIVE)', 'CSE 2004 Weather + Geocoding APIs'),
+    ...credit('BACKUP WHEN THE COURSE API IS DOWN', 'Open-Meteo, BigDataCloud', 'https://open-meteo.com'),
+    ...credit('PLAYER PHOTOS', 'TheSportsDB, checked by birth date'),
     ...credit('SQUADS AND PLAYER RATINGS', 'EA SPORTS FC 27 ratings', 'https://www.ea.com/games/ea-sports-fc/ratings'),
-    ...credit('TYPEFACES', 'JetBrains Mono + Bedstead for blocks'),
+    ...credit('TYPEFACES', 'Plex Mono, Space Grotesk, Bedstead'),
     blank(),
-    row(fg('green', ' No accounts and no emails. Your save')),
-    row(fg('green', ' stays in this browser.')),
+    row(fg('green', ' The light under the screen shows each')),
+    row(fg('green', ' live call to these services.')),
     blank(),
-    row(fg('white', ' Plain HTML, CSS and JavaScript.')),
+    row(fg('white', ' No accounts. Your save stays in this')),
+    row(fg('white', ' browser. Plain HTML, CSS and JS.')),
   ];
 }
 

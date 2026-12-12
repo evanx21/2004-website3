@@ -84,9 +84,48 @@ body {
   opacity: 0.7;
 }
 
-/* no speaker grille on a flat set: just the space between name and buttons */
-.grille {
+/* the signal light (js/api/signal.js): which outside service the set is
+   talking to. It fills the space between the name and the buttons. */
+.tv-signal {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  font: 600 10px/1 "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b6b80;
+}
+
+.signal-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.signal-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b9b9c6;
+}
+
+.tv-signal[data-state="rx"] { color: #a0700a; }
+.tv-signal[data-state="rx"] .signal-dot { background: #f0b400; animation: signal-blink 0.5s steps(2, jump-none) infinite; }
+.tv-signal[data-state="ok"] { color: #17172b; }
+.tv-signal[data-state="ok"] .signal-dot { background: #22b45a; box-shadow: 0 0 6px #22b45a; }
+.tv-signal[data-state="err"] { color: #c0392b; }
+.tv-signal[data-state="err"] .signal-dot { background: #e74c3c; }
+
+@keyframes signal-blink {
+  50% { opacity: 0.2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-signal[data-state="rx"] .signal-dot { animation: none; }
 }
 
 .led {
@@ -184,6 +223,11 @@ body {
   }
 
   .tv-brand small {
+    display: none;
+  }
+
+  /* no room for the words: the light alone */
+  .signal-text {
     display: none;
   }
 }
