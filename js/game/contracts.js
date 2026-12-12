@@ -2,8 +2,9 @@
 // is paid, and the board's wage budget.
 //
 //   save.contracts = { "Bukayo Saka": { years: 2, wage: 160 }, ... }  wage in £k a week
-//   save.wages     = { base, budget }  base: the squad's wage bill when you
-//                    arrived; budget: what the board lets you spend this season
+//   save.wages     = { base, budget, kitty }  base: the squad's wage bill when
+//                    you arrived; budget: what the board lets you spend on
+//                    wages this season; kitty: transfer funds in £m (transfers.js)
 //   save.talks     = { "Bukayo Saka": md }  walked out of talks on matchday md
 //
 // Contracts are made up (from the player's name and rating) the first time
@@ -25,13 +26,13 @@ export const wageFor = (rating) => Math.max(5, Math.round(6 * 1.14 ** (rating - 
 export const money = (k) => (k >= 1000 ? `£${(k / 1000).toFixed(2)}m` : `£${Math.round(k)}k`);
 
 // the same small number for the same text, every time
-function hash(text) {
+export function hash(text) {
   let h = 2166136261;
   for (const ch of text) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
   return h >>> 0;
 }
 
-function firstDeal(player) {
+export function firstDeal(player) {
   const h = hash(player.name);
   const years = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4][h % 10];
   const wage = Math.round(wageFor(player.rating) * (0.85 + ((h >>> 8) % 31) / 100));
@@ -50,6 +51,7 @@ export function contracts(save) {
     const base = squad.reduce((sum, p) => sum + save.contracts[p.name].wage, 0);
     save.wages = { base, budget: budgetFor(base, confidence(save)) };
   }
+  save.wages.kitty ??= Math.round(save.wages.base / 40); // older saves had none
   return squad.map((p) => ({
     ...p,
     rating: p.rating + plusOf(save, p.name),
@@ -151,6 +153,12 @@ export function seasonEnd(save) {
     news.push(`${shortName(p.name)} left. ${shortName(kid.name)} (${kid.pos} ${kid.rating}) is up.`);
   }
 
-  const wages = { base: save.wages.base, budget: budgetFor(save.wages.base, Math.max(50, confidence(save))) };
+  const conf = Math.max(50, confidence(save));
+  const wages = {
+    base: save.wages.base,
+    budget: budgetFor(save.wages.base, conf),
+    // the board tops up the transfer kitty: more when it is happy
+    kitty: Math.round(save.wages.kitty + (save.wages.base / 80) * (0.5 + conf / 100)),
+  };
   return { moves, contracts: deals, wages, news };
 }

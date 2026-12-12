@@ -5,6 +5,8 @@
 // a LOW OFFER (15% less) may work if morale is good, but if he walks out
 // he won't talk again until next matchday. Nobody can be signed past the
 // budget. Players with no seasons left go when the season ends (P302).
+// While the transfer window is open you can sell him too (asked twice;
+// transfers.js). Buying is on P160.
 
 import { row, bigRow, blank, fg, esc, subpageNav, navChanged } from '../teletext.js';
 import { getClub } from '../data.js';
@@ -15,11 +17,14 @@ import { MATCHDAYS } from '../game/season.js';
 import {
   contracts, wageBill, demand, lowOffer, lowChance, offer, money, NEW_YEARS,
 } from '../game/contracts.js';
+import { sell, sellBlocked, sellPrice, windowOpen, nextWindow, fee } from '../game/transfers.js';
 
 const PER_PAGE = 13;
 
 let talking = null; // the player in talks
 let message = null; // [colour, text] after an offer
+let confirming = false; // asked "Sure?" before selling
+let notice = null;  // "Sold X to NAP for £40m." on the list
 let sub = 1;
 
 const btn = (attrs, html, cls = '') => `<button class="tt-btn ${cls}" ${attrs}>${html}</button>`;
@@ -62,10 +67,12 @@ function list(save) {
   return [
     ...rows,
     blank(),
-    row(last
+    notice ? row(fg('green', ' ' + notice)) : row(last
       ? fg('yellow', ` ${last} in their last season: they leave`)
       : fg('green', ' Nobody is out of contract this year.')),
-    row(fg(last ? 'yellow' : 'white', last ? ' in the summer unless you renew.' : ' Click a player to talk anyway.')),
+    notice
+      ? row(last ? fg('yellow', ` ${last} in their last season.`) : '')
+      : row(fg(last ? 'yellow' : 'white', last ? ' in the summer unless you renew.' : ' Click a player to talk anyway.')),
     subpageNav(sub, pages),
   ];
 }
@@ -112,6 +119,7 @@ function talks(save) {
       row(fg(message?.[0] ?? 'red', ' ' + (message?.[1] ?? 'He walked out. Talk again next week.'))),
       blank(),
       row(' ' + buttons.join('')),
+      sellRow(save, p),
     ];
   }
   return [
@@ -126,10 +134,24 @@ function talks(save) {
       : fg('green', ' Within budget.')),
     blank(),
     row(' ' + buttons.join('')),
+    sellRow(save, p),
     blank(),
     message ? row(fg(message[0], ' ' + message[1])) : row(fg('white', ` A low offer works ${chance}% of the time`)),
     message ? blank() : row(fg('white', ` Morale ${morale(save)}% (${moraleWord(morale(save))}). Or he walks.`)),
   ];
+}
+
+// selling (transfers.js): only while the window is open, and asked twice
+function sellRow(save, p) {
+  if (!windowOpen(save)) return row(fg('white', ` Sell: window ${nextWindow(save)}.`));
+  const why = sellBlocked(save, p);
+  if (why) return row(fg('white', ' Sell: ' + why));
+  const price = fee(sellPrice(p));
+  if (confirming) {
+    return row(fg('white', ' Sure? ') + btn('data-deal="sell-yes"', fg('black', ` YES, SELL ${price} `), 'bg-red') + ' ' +
+      btn('data-deal="sell-no"', fg('black', ' NO '), 'bg-white'));
+  }
+  return row(' ' + btn('data-deal="sell"', fg('black', ` SELL HIM FOR ${price} `), 'bg-magenta'));
 }
 
 const PAGE = {
@@ -139,7 +161,7 @@ const PAGE = {
     const save = loadSave();
     if (!save?.clubId) return { back: ['Index', 100], next: ['Start', 200] };
     if (talking) return { back: ['Contracts', close], next: ['This week', 110], links: [['Office', 100]] };
-    return { back: ['Office', 100], next: ['This week', 110], links: [['Pick XI', 310]] };
+    return { back: ['Office', 100], next: ['This week', 110], links: [['Transfers', 160]] };
   },
 
   render(page = sub) {
@@ -164,6 +186,8 @@ const PAGE = {
     body.querySelectorAll('[data-talk]').forEach((b) => b.addEventListener('click', () => {
       talking = b.dataset.talk;
       message = null;
+      notice = null;
+      confirming = false;
       redraw(body, '[data-deal]');
     }));
     body.querySelectorAll('[data-deal]').forEach((b) => b.addEventListener('click', () => deal(b.dataset.deal)));
@@ -172,7 +196,23 @@ const PAGE = {
 
 function deal(what) {
   if (what === 'close') return close();
+  if (what === 'sell' || what === 'sell-no') {
+    confirming = what === 'sell';
+    return redraw(document.querySelector('#page'), confirming ? '[data-deal="sell-no"]' : '[data-deal]');
+  }
   const save = loadSave();
+  if (what === 'sell-yes') {
+    const sold = sell(save, talking);
+    confirming = false;
+    if (sold.why) message = ['red', sold.why];
+    else {
+      writeSave(save);
+      notice = `Sold ${sold.name.slice(0, 14)} to ${getClub(sold.buyer).short} for ${fee(sold.cost)}.`;
+      talking = null;
+      message = null;
+    }
+    return redraw(document.querySelector('#page'), sold.why ? '[data-deal]' : '[data-talk]');
+  }
   const ask = demand(save, talking);
   const wage = what === 'low' ? lowOffer(ask) : ask;
   const result = offer(save, talking, wage, what === 'low');
@@ -187,6 +227,7 @@ function deal(what) {
 function close() {
   talking = null;
   message = null;
+  confirming = false;
   if (location.hash === '#p140') redraw(document.querySelector('#page'), '[data-talk]');
 }
 
@@ -196,5 +237,14 @@ function redraw(body, focus) {
   navChanged();
   body.querySelector(focus)?.focus();
 }
+
+// leaving the page closes the deal, so coming back shows the list
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#p140') return;
+  talking = null;
+  message = null;
+  confirming = false;
+  notice = null;
+});
 
 export default PAGE;

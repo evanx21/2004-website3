@@ -20,6 +20,7 @@ import { target, confidence, morale, moraleWord } from '../game/board.js';
 import { thisWeek } from '../game/events.js';
 import { calendar, MATCH_DAY, DAY_NAMES } from '../game/calendar.js';
 import { expiring } from '../game/contracts.js';
+import { windowOpen } from '../game/transfers.js';
 import { STYLES, styleOf } from '../game/scout.js';
 import { goTo } from '../router.js';
 import { attractView, startAttract } from '../attract.js';
@@ -149,7 +150,7 @@ function office(save) {
     ...squadLines(save),
     blank(),
     dimmed(link('MATCHDAY WEATHER', 400, 'white')),
-    dimmed(link('CAREER RECORD', 150, 'white')),
+    windowOpen(save) ? link('TRANSFERS · WINDOW OPEN', 160, 'green') : dimmed(link('TRANSFERS', 160, 'white')),
     contractsLink(save),
   ];
 }

@@ -6,6 +6,7 @@ import p110 from './p110.js';
 import p120 from './p120.js';
 import p140 from './p140.js';
 import p150 from './p150.js';
+import p160 from './p160.js';
 import p200 from './p200.js';
 import p301 from './p301.js';
 import p302 from './p302.js';
@@ -20,6 +21,7 @@ export const pages = {
   120: p120,
   140: p140,
   150: p150,
+  160: p160,
   200: p200,
   301: p301,
   302: p302,

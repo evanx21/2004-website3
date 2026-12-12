@@ -12,6 +12,7 @@ import { loadSave, writeSave } from '../save.js';
 import { MATCHDAYS } from '../game/season.js';
 import { userEleven } from '../game/club.js';
 import { thisWeek } from '../game/events.js';
+import { windowOpen } from '../game/transfers.js';
 import {
   calendar, cycleSession, advance, blocker, forecast, nextKeyDay, sessionOn, canChange, weekFixture,
   DAYS, DAY_NAMES, MATCH_DAY, SHARP_CAP,
@@ -67,6 +68,10 @@ function today(save, cal) {
       row(' <a class="tt-link" href="#p310">' + fg('cyan', 'PICK XI') + ' ' + fg('yellow', '310') + '</a>' +
         '   <a class="tt-link" href="#p330">' + fg('cyan', 'TACTICS') + ' ' + fg('yellow', '330') + '</a>'),
     ];
+  }
+  // Monday: the transfer window, when it is open (transfers.js)
+  if (windowOpen(save)) {
+    return [row(fg('white', ' Plan the week, then CONTINUE ▶.')), link('TRANSFER WINDOW OPEN', 160, 'green')];
   }
   return [
     row(fg('white', ' Plan the week: click a green day')),
