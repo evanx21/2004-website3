@@ -1,10 +1,15 @@
 // P330: tactics. Four choices, each a row of buttons; the one in use is
-// highlighted. The bottom line sums up what the whole plan does.
+// highlighted. The bottom lines sum up what the whole plan does, and what
+// the scout says about the next opponent: ✓ if your plan hits their weak
+// spot, ✗ if it plays into their hands (game/scout.js).
 
 import { row, bigRow, blank, fg, esc } from '../teletext.js';
 import { loadSave, writeSave } from '../save.js';
 import { tacticsOf, reslot, markPrep, prep } from '../game/club.js';
 import { FORMATIONS, INSTRUCTIONS, tacticEffect } from '../game/tactics.js';
+import { STYLES, styleOf, matchup } from '../game/scout.js';
+import { userFixture } from '../game/season.js';
+import { getClub } from '../data.js';
 
 const GROUPS = [
   { key: 'formation', title: 'FORMATION' },
@@ -41,6 +46,25 @@ const percent = (factor) => {
   return (n > 0 ? '+' : '') + n + '%';
 };
 
+// two rows: the opponent's style, then how your plan fares against it
+function scoutRows(save, tactics) {
+  const fixture = !save.sacked && userFixture(save.season, save.clubId);
+  if (!fixture) return [blank(), blank()];
+  const opponent = fixture.home === save.clubId ? fixture.away : fixture.home;
+  const key = styleOf(opponent);
+  const style = STYLES[key];
+  if (!style) return [blank(), blank()];
+  const { result } = matchup(tactics, key);
+  const verdict =
+    result === 'hit' ? fg('green', ` ✓ Weak spot hit: ${style.counter.name}.`) :
+    result === 'miss' ? fg('red', ` ✗ ${style.feeds.name} suits them. Change it!`) :
+    fg('yellow', ' TIP ') + fg('white', style.tip);
+  return [
+    row(fg('cyan', ' SCOUT ') + fg('magenta', getClub(opponent).short) + fg('white', ': ' + style.blurb)),
+    row(verdict),
+  ];
+}
+
 const PAGE = {
   title: 'Tactics',
   // NEXT confirms the plan and goes to the match
@@ -66,6 +90,7 @@ const PAGE = {
       row(fg('white', ' Your goals ') + fg('yellow', percent(effect.own)) +
         fg('white', '  theirs ') + fg('yellow', percent(effect.opp)) +
         fg('white', '  legs ') + fg(effect.tire > 0 ? 'red' : 'green', (effect.tire > 0 ? '-' : '+') + Math.abs(effect.tire))),
+      ...scoutRows(save, tactics),
       row(done ? fg('green', ' ✓ Tactics confirmed') : fg('white', ' NEXT ▶ confirms these tactics')),
     ];
   },

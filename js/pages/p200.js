@@ -6,7 +6,7 @@
 import { row, bigRow, blank, fg, esc, subpageNav, teletextColour } from '../teletext.js';
 import { data, getClub, getSquad } from '../data.js';
 import { getTeam } from '../api/sportsdb.js';
-import { loadSave, writeSave, newGame } from '../save.js';
+import { loadSave, writeSave, newGame, showTitle } from '../save.js';
 import { clearReplay } from '../game/live.js';
 
 // the club list always takes this many rows, so the info below it
@@ -175,6 +175,7 @@ async function takeJob(id) {
   }
   clearReplay();
   writeSave(newGame(id, colour));
+  showTitle(false);
   location.hash = 'p100';
 }
 

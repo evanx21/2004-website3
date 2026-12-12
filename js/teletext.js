@@ -51,6 +51,15 @@ export function link(label, page, colour = 'cyan') {
   );
 }
 
+// A 10-character bar for a 0-100 value (board confidence, morale):
+// green when healthy, yellow when worrying, red when in trouble.
+export function meter(value, label = '') {
+  const v = Math.max(0, Math.min(100, Math.round(value)));
+  const colour = v >= 60 ? 'green' : v >= 30 ? 'yellow' : 'red';
+  return `<span class="meter" role="img" aria-label="${esc(label)} ${v}%">` +
+    `<span class="bg-${colour}" style="width:${v}%"></span></span>`;
+}
+
 // "← 1/2 →" for pages with more than one subpage. The router listens for
 // clicks on [data-sub].
 export function subpageNav(sub, total) {

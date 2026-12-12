@@ -16,6 +16,12 @@ import { userEleven, tacticsOf } from '../game/club.js';
 import { INSTRUCTIONS, tacticEffect } from '../game/tactics.js';
 import { subsLeft, talkWait, TALKS } from '../game/engine.js';
 import { MATCHDAYS, userFixture, seasonLabel, table, ordinal } from '../game/season.js';
+import { STYLES, styleOf } from '../game/scout.js';
+import { confidence, morale } from '../game/board.js';
+import { matchWeather, knownWeather, weatherNow, tripKm, knownTrip } from '../api/weather.js';
+import { derby, crowd, homeEdge, edgePercent, HOME_EDGE } from '../game/home.js';
+import { weatherWarnings } from '../game/weather.js';
+import { exitGame } from './p100.js';
 import {
   getReplay, onReplayStep, kickOff, setSpeed, skipToEnd, clearReplay, shownPlayed, DELAY,
   pause, resume, makeSub, setLiveTactics, giveTalk,
@@ -65,28 +71,64 @@ function preMatch(save) {
   const myShape = tacticsOf(save).formation;
   const homeXI = home.id === save.clubId ? mine : bestEleven(home.id);
   const awayXI = away.id === save.clubId ? mine : bestEleven(away.id);
-  const shape = (id) => (id === save.clubId ? myShape : '4-3-3');
+  // the other side: its shape and the way it plays (the scout report on 330)
+  const shape = (id) => (id === save.clubId ? myShape : `4-3-3 ${STYLES[styleOf(id)]?.label ?? ''}`.trim());
   const strength = (xi) => String(Math.round(rating(xi)));
-  const link310 = `<a class="tt-link" href="#p310">${fg('cyan', 'XI')} ${fg('yellow', '310')}</a>`;
-  const link330 = `<a class="tt-link" href="#p330">${fg('cyan', 'TACTICS')} ${fg('yellow', '330')}</a>`;
 
   const player = (p) =>
     fg('cyan', p.pos) + ' ' +
     fg('white', esc(shortName(p.name).slice(0, 12).padEnd(12))) + ' ' +
     fg('yellow', p.rating);
 
+  // the weather (fetched in mount, then the page is redrawn) and what it
+  // means for your tactics
+  const weather = knownWeather(save);
+  const warning = weather && weatherWarnings(tacticsOf(save), weather)[0];
+  const ready = warning
+    ? fg('red', ' ✗ ' + warning.tip)
+    : fg('green', ' Ready? Press KICK OFF ▶ at the bottom.');
+
   return [
     bigRow(fg('yellow', ` MATCHDAY ${fixture.md + 1} OF ${MATCHDAYS}`) + fg('white', `  ${seasonLabel(save.season)}`)),
-    blank(),
+    weatherRow(weather),
     bigRow(' ' + fg(clubColour(save, home.id), home.short) + fg('white', ' v ') + fg(clubColour(save, away.id), away.short)),
-    row(fg('white', ' ' + tableName(home.id).padEnd(20) + tableName(away.id))),
-    row(fg('green', ' ' + `Home, rated ${strength(homeXI)}`.padEnd(20) + `Away, rated ${strength(awayXI)}`)),
+    row(fg('cyan', ' ' + esc(home.stadium ?? ''))),
+    row(' ' + fg('white', esc(tableName(home.id))) + ' ' + fg('yellow', strength(homeXI)) +
+      ' '.repeat(Math.max(1, 20 - tableName(home.id).length - 4)) +
+      fg('white', esc(tableName(away.id))) + ' ' + fg('yellow', strength(awayXI))),
     row(fg('cyan', ' ' + shape(home.id).padEnd(20) + shape(away.id))),
     ...homeXI.map((p, i) => row(' ' + player(p) + '  ' + player(awayXI[i]))),
     blank(),
-    row('<span data-prematch></span>' + fg('green', ' Ready? Press KICK OFF ▶ at the bottom.')),
-    row(fg('white', ' Change first: ') + link310 + '  ' + link330),
+    row('<span data-prematch></span>' + ready),
+    homeAwayRow(save, fixture),
   ];
+}
+
+// " HOME +8% · Crowd: FORTRESS" / " AWAY · their edge +8% · trip 1,450 km"
+// / " MADRID DERBY · no home edge"
+function homeAwayRow(save, fixture) {
+  const name = derby(fixture.home, fixture.away);
+  if (name) return row(fg('magenta', ` ${name.toUpperCase()}`) + fg('white', ' · no home edge'));
+  if (fixture.home === save.clubId) {
+    const fans = crowd(save.season, save.clubId);
+    return row(fg('green', ` HOME ${edgePercent(homeEdge(save.season, save.clubId, fixture))}`) +
+      fg('white', ' · Crowd: ') + fg(fans.score < 0 ? 'red' : 'yellow', fans.word));
+  }
+  const km = knownTrip(fixture.home, fixture.away);
+  return row(fg('yellow', ' AWAY') + fg('white', ` · their edge ${edgePercent(HOME_EDGE)}`) +
+    (km ? fg('white', ` · trip ${km.toLocaleString('en')} km`) : ''));
+}
+
+// " WEATHER London 9°C RAIN · WIND ... 400"
+function weatherRow(w) {
+  if (!w) return row(fg('white', ' Checking the weather...'));
+  // " WEATHER " + place + temp + label = 39 columns at most; the place gets
+  // whatever the rest leaves
+  const label = (w.offline ? `${w.label}?` : w.label).slice(0, 15);
+  const temp = ` ${w.temp}°C `;
+  const text = w.place.slice(0, 39 - 9 - temp.length - label.length) + temp;
+  return row(`<a class="tt-link" href="#p400">${fg('cyan', ' WEATHER ')}${fg('white', esc(text))}` +
+    `${fg(w.keys.length ? 'yellow' : 'green', esc(label))}</a>`);
 }
 
 // the live part (20 lines): big score, status line, then either the pitch
@@ -148,6 +190,7 @@ function eventLines(event, home, away, save) {
 
   const colour = {
     goal: 'yellow', red: 'red', info: 'cyan', injury: 'magenta', sub: 'green', talk: 'green',
+    coach: 'cyan', board: 'magenta', sacked: 'red',
   }[event.type] ?? 'white';
   const lines = wrap(event.text, 39 - indent - (marker ? 2 : 0));
 
@@ -309,11 +352,12 @@ function seasonOver(save) {
   const me = standings[position - 1];
   const champion = standings[0];
 
-  const verdict =
-    position === 1 ? 'Champions! Book the open-top bus.' :
-    position <= 4 ? 'A fine season. The board is happy.' :
-    position <= 10 ? 'Solid, if quiet. The board shrugs.' :
-    'The board would like a word.';
+  // the board's verdict on the target (board.js), with a bus for champions
+  const verdict = save.board?.seasonVerdict ?? 'The board would like a word.';
+  const mark = '<span data-season-over></span>';
+  const last = save.sacked
+    ? [row(mark + fg('red', ' The board has let you go.')), row(fg('green', ' NEW JOB ▶ picks your next club.'))]
+    : [row(mark + fg('green', ' NEW SEASON ▶ same club, new fixtures.')), row(fg('green', ' Board and morale carry over.'))];
 
   return [
     bigRow(fg('yellow', ` SEASON ${seasonLabel(save.season)} IS OVER`)),
@@ -323,12 +367,12 @@ function seasonOver(save) {
     row(fg('white', ` ${me.pts} points from ${MATCHDAYS} games.`)),
     row(fg('white', ` Won ${me.w}, drew ${me.d}, lost ${me.l}. Goals ${me.gf}-${me.ga}.`)),
     row(fg('white', ` Champions: ${champion.name}, ${champion.pts} pts.`)),
-    row(fg('green', ' ' + verdict)),
-    blank(),
+    row(fg(save.sacked ? 'red' : 'green', ' ' + verdict)),
+    position === 1 ? row(fg('yellow', ' Champions! Book the open-top bus.')) : blank(),
     link('FINAL TABLE', 301),
+    link('CAREER RECORD', 150),
     blank(),
-    row('<span data-season-over></span>' + fg('green', ' NEW SEASON ▶ starts again with the')),
-    row(fg('green', ' same club, new fixtures, clean table.')),
+    ...last,
   ];
 }
 
@@ -338,13 +382,27 @@ function matchPage(save) {
     if (replay.done) panel = null;
     return [
       `<div id="p302-live">${liveRows(save, replay).join('')}</div>`,
-      panel ? '' : matchView(pictureState(replay), ...teamColours(save, replay)),
+      panel ? '' : withWeather(matchView(pictureState(replay), ...teamColours(save, replay)), replay.match.weather),
       blank(),
       `<div class="row" id="p302-actions" data-mode="${mode(replay)}">${actionRow(save, replay)}</div>`,
     ];
   }
   if (save.season.played >= MATCHDAYS) return padTo(seasonOver(save), 22);
+  if (save.sacked) return padTo(noJob(save), 22);
   return preMatch(save);
+}
+
+// sacked mid-season: the next match is somebody else's problem
+function noJob(save) {
+  return [
+    row('<span data-season-over></span>'),
+    bigRow(fg('red', ' NO MATCH FOR YOU')),
+    blank(),
+    row(fg('white', ` ${getClub(save.clubId).name} have a new manager.`)),
+    blank(),
+    link('CAREER RECORD', 150),
+    link('CLUB SELECT', 200),
+  ];
 }
 
 // ---------- the pitch picture ----------
@@ -367,6 +425,13 @@ function pictureState(replay) {
     formations: replay.formations,
     goal: goal ? { name: goal.player, minute: `${goal.minute}'`, side: goal.side } : null,
   };
+}
+
+// rain or snow falling over the pitch (CSS, see .wx-rain / .wx-snow)
+function withWeather(html, weather) {
+  const keys = weather?.keys ?? [];
+  const fall = keys.includes('snow') ? 'wx-snow' : keys.includes('rain') ? 'wx-rain' : '';
+  return fall ? html.replace('class="match-view"', `class="match-view ${fall}"`) : html;
 }
 
 function refreshPicture(replay) {
@@ -438,8 +503,9 @@ export default {
     if (sub !== 1) return { back: office, links };
 
     const replay = getReplay();
-    if (replay && !replay.done) return { back: office, links };
+    if (replay && !replay.done) return { back: ['Save & exit', leave], links };
     if (replay) return { next: [save.season.played >= MATCHDAYS ? 'Review' : 'Office', ACTIONS.next], links };
+    if (save.sacked) return { back: office, next: ['New job', 200], links };
     if (save.season.played >= MATCHDAYS) return { back: office, next: ['New season', ACTIONS['new-season']], links };
     return { back: ['Tactics', 330], next: ['Kick off', ACTIONS.kickoff], links };
   },
@@ -453,15 +519,40 @@ export default {
 
   mount(body) {
     wire(body);
+    // before kick-off: look up the weather and the away trip, then redraw
+    const save = loadSave();
+    const fixture = save && userFixture(save.season, save.clubId);
+    if (body.querySelector('[data-prematch]') && fixture &&
+        (!knownWeather(save) || knownTrip(fixture.home, fixture.away) === null)) {
+      Promise.allSettled([matchWeather(save), tripKm(fixture.home, fixture.away)]).then(() => {
+        if (document.querySelector('#page [data-prematch]')) redrawAll();
+      });
+    }
   },
 };
 
 // ---------- buttons and redrawing ----------
 
+// SAVE & EXIT: close the manage panel, then pause and save (p100.js)
+function leave() {
+  panel = null;
+  subOff = null;
+  exitGame();
+}
+
 const ACTIONS = {
-  kickoff() {
+  // waits (briefly) for the weather, so the match is played in it
+  async kickoff() {
     panel = null;
-    kickOff();
+    const save = loadSave();
+    if (!save) return;
+    const fixture = userFixture(save.season, save.clubId);
+    const late = new Promise((resolve) => setTimeout(resolve, 2000, 0));
+    const [weather, km] = await Promise.all([
+      weatherNow(save),
+      fixture ? Promise.race([tripKm(fixture.home, fixture.away), late]).catch(() => 0) : 0,
+    ]);
+    kickOff(weather, km);
   },
   speed(btn) {
     const replay = getReplay();
@@ -500,7 +591,11 @@ const ACTIONS = {
   },
   'new-season'() {
     const save = loadSave();
-    writeSave(newGame(save.clubId, save.colour, save.season.number + 1, save.tactics));
+    if (save.sacked) return;
+    writeSave(newGame(save.clubId, save.colour, save.season.number + 1, save.tactics, {
+      confidence: Math.max(50, confidence(save)),
+      morale: morale(save),
+    }));
     redrawAll();
   },
 };
