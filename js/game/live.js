@@ -8,7 +8,8 @@
 // At full time the result goes into the season and fitness is updated.
 //
 // The match keeps running if you change page; P302 just redraws when it is
-// on screen.
+// on screen. SAVE & EXIT (P100, P302) pauses it, saves it and shows the
+// title screen; it carries on from the same minute next time.
 
 import { loadSave, writeSave } from '../save.js';
 import { playOtherMatches, finishMatchday, userFixture } from './season.js';
@@ -17,6 +18,11 @@ import {
   createMatch, stepMatch, matchResult, expectedGoals,
   substitute, changeTactics, teamTalk,
 } from './engine.js';
+import { moraleBoost, afterMatchday } from './board.js';
+import { weekBoost, resolveWeek } from './events.js';
+import { styleOf } from './scout.js';
+import { homeEdge, derby, travelTiredness } from './home.js';
+import { getClub } from '../data.js';
 
 export const DELAY = { normal: 350, fast: 60 }; // ms per minute of the match
 
@@ -45,9 +51,11 @@ export function onReplayStep(fn) {
   listener = fn;
 }
 
-export function kickOff() {
+// weather: the matchday report from api/weather.js (null = no weather)
+// km: how far the away side travelled (api/weather.js tripKm)
+export function kickOff(weather = null, km = 0) {
   const save = loadSave();
-  if (!save || save.live || save.season.played >= save.season.rounds.length) return;
+  if (!save || save.live || save.sacked || save.season.played >= save.season.rounds.length) return;
 
   // your team: the saved team sheet (injured players swapped out) and tactics
   const eleven = userEleven(save);
@@ -58,8 +66,26 @@ export function kickOff() {
   const fixture = userFixture(save.season, save.clubId);
   const side = fixture.home === save.clubId ? 'home' : 'away';
   playOtherMatches(save.season, save.clubId);
+  // morale and this week's news lift (or sink) your side; the other side
+  // plays its own way, which your tactics can exploit (scout.js)
+  // home and away (game/home.js): the crowd, a derby, the away side's trip
+  const opponent = side === 'home' ? fixture.away : fixture.home;
+  const derbyName = derby(fixture.home, fixture.away);
+  const tired = derbyName ? 0 : travelTiredness(km);
+  const away = getClub(fixture.away);
+  const intro = [];
+  if (derbyName) intro.push(`It's the ${derbyName}!`);
+  else if (km >= 300) intro.push(`${away.short} travelled ${km.toLocaleString('en')} km to get here.`);
+  const travel = (s) => (s === 'away' ? tired : 0);
+
   const match = createMatch(fixture.home, fixture.away, {
-    [side]: { eleven, bench, tactics, manual: true },
+    [side]: { eleven, bench, tactics, manual: true, boost: moraleBoost(save) * weekBoost(save), travel: travel(side) },
+    [side === 'home' ? 'away' : 'home']: { style: styleOf(opponent), travel: travel(side === 'home' ? 'away' : 'home') },
+    weather,
+    homeEdge: homeEdge(save.season, save.clubId, fixture),
+    derby: derbyName,
+    venue: getClub(fixture.home).stadium,
+    intro,
   });
 
   // the same eleven starts next week unless you change it (that's rotation!)
@@ -95,6 +121,7 @@ export function pause() {
   if (!live || live.done) return;
   live.paused = true;
   clearTimeout(timer);
+  saveProgress();
   listener?.();
 }
 
@@ -193,9 +220,16 @@ function finish() {
   const result = matchResult(live.match);
   finishMatchday(save.season, save.clubId, result.hg, result.ag);
   afterMatch(save, result, live.side);
+  // promises from this week's news, then the board's verdict; both go in
+  // the match feed under the full-time score
+  const fixture = { md: live.md, home: live.home, away: live.away, hg: result.hg, ag: result.ag };
+  const news = [...resolveWeek(save, fixture, result, live.side), ...afterMatchday(save, fixture)];
+  const t = live.match.t - 1;
+  for (const { type, text } of news) {
+    live.match.events.push({ t, minute: 'FT', side: null, type, text, player: null });
+  }
   save.lastMatch = {
-    md: live.md, home: live.home, away: live.away, hg: result.hg, ag: result.ag,
-    scorers: result.scorers, injuries: result.injuries[live.side],
+    ...fixture, scorers: result.scorers, injuries: result.injuries[live.side], news,
   };
   delete save.live;
   writeSave(save);

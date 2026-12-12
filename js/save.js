@@ -1,12 +1,14 @@
 // The saved game: one JSON object in localStorage.
 //   { version: 3, clubId, colour, season, lastMatch,
-//     squadState, xi, tactics, prep }
+//     squadState, xi, tactics, prep, board, morale, sacked, week, seen }
 // season is described in game/season.js; squadState, xi, tactics and prep in
-// game/club.js. lastMatch is the user's latest result
+// game/club.js; board, morale and sacked in game/board.js; week and seen in
+// game/events.js. lastMatch is the user's latest result
 // ({ md, home, away, hg, ag, scorers, injuries }), kept for the press room.
 
 import { newSeason } from './game/season.js';
 import { DEFAULT_TACTICS } from './game/tactics.js';
+import { START_CONFIDENCE, START_MORALE } from './game/board.js';
 
 const KEY = 'ttfc-save';
 
@@ -27,7 +29,8 @@ export function loadSave() {
 }
 
 // A new job (or a new season at the same club): fresh legs, empty table.
-export function newGame(clubId, colour, seasonNumber = 1, tactics = DEFAULT_TACTICS) {
+// carry = { confidence, morale } from last season at the same club.
+export function newGame(clubId, colour, seasonNumber = 1, tactics = DEFAULT_TACTICS, carry = {}) {
   return {
     version: 3,
     clubId,
@@ -38,6 +41,11 @@ export function newGame(clubId, colour, seasonNumber = 1, tactics = DEFAULT_TACT
     xi: [],
     tactics: { ...tactics },
     prep: null,
+    board: { confidence: carry.confidence ?? START_CONFIDENCE },
+    morale: carry.morale ?? START_MORALE,
+    sacked: null,
+    week: null,
+    seen: [],
   };
 }
 
@@ -46,5 +54,27 @@ export function writeSave(save) {
     localStorage.setItem(KEY, JSON.stringify(save));
   } catch {
     // private browsing with storage blocked: the game works until you close the tab
+  }
+}
+
+// The title screen (P100 with the logo and CONTINUE). SAVE & EXIT turns it
+// on; CONTINUE or taking a new job turns it off. Kept apart from the save,
+// so it survives closing the page.
+const TITLE = 'ttfc-title';
+
+export function atTitle() {
+  try {
+    return localStorage.getItem(TITLE) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function showTitle(on) {
+  try {
+    if (on) localStorage.setItem(TITLE, '1');
+    else localStorage.removeItem(TITLE);
+  } catch {
+    // storage blocked: the office just stays on screen
   }
 }

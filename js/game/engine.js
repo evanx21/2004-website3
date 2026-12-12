@@ -19,12 +19,27 @@
 //   4. Who scores is a weighted random pick: forwards most, keepers never.
 //
 // options.home / options.away (all optional):
-//   { eleven, bench, tactics, manual }  manual = the user makes the subs
+//   { eleven, bench, tactics, manual, style, boost }
+//   manual = the user makes the subs
+//   style  = how this club plays (scout.js); the other side's tactics can
+//            hit or miss its weak spot
+//   boost  = multiplies this side's xG (the user's morale and this week's
+//            news, see board.js and events.js)
+//   travel = energy lost on the way to an away game (game/home.js)
+// options.weather: the matchday weather report (game/weather.js). It changes
+// the goals and tiredness for everyone, and punishes some tactics.
+// options.homeEdge: how many rating points the home side is worth extra
+// (default HOME_EDGE; 0 in a derby). options.derby: the derby's name, or
+// null. options.venue: the stadium. options.intro: extra lines for the feed
+// after the kick-off line.
 
 import { bestEleven, benchFor, shortName, onTheDay } from './squad.js';
 import { tacticEffect } from './tactics.js';
+import { matchup, coachLine } from './scout.js';
+import { goalFactor, drainFactor, weatherEdge } from './weather.js';
+import { HOME_EDGE } from './home.js';
 
-const HOME_ADVANTAGE = 1.5; // rating points
+const GOALS = 1.3; // each side's expected goals when evenly matched
 const MINUTES = 90;
 const MAX_SUBS = 5;
 const TALK_LENGTH = 15;   // minutes a team talk lasts
@@ -50,22 +65,33 @@ export function createMatch(homeId, awayId, options = {}) {
       home: newSide(homeId, options.home),
       away: newSide(awayId, options.away),
     },
-    goalFactor: options.goalFactor ?? 1, // weather, later
+    weather: options.weather ?? null,
+    goalFactor: goalFactor(options.weather),
+    drain: drainFactor(options.weather),
+    homeEdge: options.homeEdge ?? HOME_EDGE,
+    derby: options.derby ?? null,
   };
-  addEvent(match, 0, null, 'info', 'Kick-off!');
+  // "Kick-off at Old Trafford: drizzle, 10°C."
+  const w = options.weather;
+  const where = options.venue ? ` at ${options.venue}` : w ? ` in ${w.place}` : '';
+  addEvent(match, 0, null, 'info', `Kick-off${where}${w ? `: ${w.sky.toLowerCase()}, ${w.temp}°C.` : '!'}`);
+  for (const line of options.intro ?? []) addEvent(match, 0, null, 'info', line);
   return match;
 }
 
 // A player on the pitch carries his energy for this match (starts at his
 // fitness). A bench player carries his fitness.
 function newSide(clubId, o = {}) {
-  const eleven = (o.eleven ?? bestEleven(clubId)).map((p) => ({ ...p, energy: p.fitness ?? 100 }));
+  const tired = o.travel ?? 0;
+  const eleven = (o.eleven ?? bestEleven(clubId)).map((p) => ({ ...p, energy: (p.fitness ?? 100) - tired }));
   const bench = (o.bench ?? benchFor(clubId, eleven)).map((p) => ({ ...p, fitness: p.fitness ?? 100 }));
   return {
     eleven,
     bench,
     tactics: o.tactics ?? null,
     manual: Boolean(o.manual),
+    style: o.style ?? null,
+    boost: o.boost ?? 1,
     booked: [],
     sentOff: [],
     subsUsed: 0,
@@ -89,20 +115,30 @@ const average = (s) => {
 
 // ---------- expected goals right now ----------
 
+// Goals each side would expect from the ratings alone. Every rating point of
+// difference is worth about 5% more (or fewer) goals, and the home side
+// counts as `edge` points better (game/home.js). The board uses this too,
+// to judge your results against what the squad should manage.
+export function baseGoals(homeRating, awayRating, edge = HOME_EDGE) {
+  const diff = homeRating + edge - awayRating;
+  return {
+    home: clamp(GOALS * Math.exp(diff * 0.05), 0.25, 3.5),
+    away: clamp(GOALS * Math.exp(-diff * 0.05), 0.25, 3.5),
+  };
+}
+
 export function expectedGoals(match, side) {
   const us = match.sides[side];
   const them = match.sides[other(side)];
-  const diff = average(match.sides.home) + HOME_ADVANTAGE - average(match.sides.away);
-  // every rating point of difference is worth about 5% more (or fewer) goals.
-  const base = side === 'home'
-    ? clamp(1.4 * Math.exp(diff * 0.05), 0.25, 3.5)
-    : clamp(1.15 * Math.exp(-diff * 0.05), 0.25, 3.5);
+  const base = baseGoals(average(match.sides.home), average(match.sides.away), match.homeEdge ?? HOME_EDGE)[side];
 
   const ours = tacticEffect(us.tactics ?? undefined);
   const theirs = tacticEffect(them.tactics ?? undefined);
   const talk = (s, key) => (s.talk && match.t <= s.talk.until ? s.talk[key] : 1);
+  // your tactics against their style, and theirs against yours
+  const edge = matchup(us.tactics, them.style).own * matchup(them.tactics, us.style).opp;
 
-  return base * ours.own * theirs.opp *
+  return base * ours.own * theirs.opp * edge * (us.boost ?? 1) * weatherEdge(us.tactics, match.weather) *
     talk(us, 'own') * talk(them, 'opp') *
     0.7 ** us.sentOff.length * 1.15 ** them.sentOff.length *
     match.goalFactor;
@@ -119,6 +155,12 @@ export function stepMatch(match) {
   if (minute === 'HT') {
     const first = (side) => match.events.filter((e) => e.type === 'goal' && e.side === side).length;
     addEvent(match, t, null, 'info', `Half-time: ${first('home')}-${first('away')}.`);
+    // the user's assistant has a word about the other side's style
+    for (const side of ['home', 'away']) {
+      const us = match.sides[side];
+      const line = us.manual && coachLine(us.tactics, match.sides[other(side)].style);
+      if (line) addEvent(match, t, side, 'coach', line);
+    }
   } else if (minute === 'FT') {
     addEvent(match, t, null, 'info', `Full-time: ${match.score.home}-${match.score.away}.`);
     match.done = true;
@@ -139,7 +181,7 @@ function playMinute(match, side, t) {
   const extra = tacticEffect(us.tactics ?? undefined).tire;
   for (const p of onPitch(us)) {
     us.minutes[p.name] = (us.minutes[p.name] ?? 0) + 1;
-    const drain = (p.pos === 'GK' ? 0.08 : 0.24) * (1 + extra / 24);
+    const drain = (p.pos === 'GK' ? 0.08 : 0.24) * (1 + extra / 24) * (match.drain ?? 1);
     p.energy = Math.max(20, p.energy - drain);
   }
 
@@ -194,7 +236,8 @@ function injuries(match, side, t) {
 function cards(match, side, t) {
   const us = match.sides[side];
   const calm = us.talk && t <= us.talk.until && us.talk.calm;
-  if (Math.random() >= 0.018 * (calm ? 0.5 : 1)) return;
+  // derbies are fiercer: half as many cards again
+  if (Math.random() >= 0.018 * (calm ? 0.5 : 1) * (match.derby ? 1.5 : 1)) return;
 
   const fouler = pick(onPitch(us), (p) => FOUL_WEIGHT[p.pos]);
   const second = us.booked.includes(fouler.name);
