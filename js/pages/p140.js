@@ -18,6 +18,7 @@ import {
   contracts, wageBill, demand, lowOffer, lowChance, offer, money, NEW_YEARS,
 } from '../game/contracts.js';
 import { sell, sellBlocked, sellPrice, windowOpen, nextWindow, fee } from '../game/transfers.js';
+import { showFeature } from '../wings.js';
 
 const PER_PAGE = 13;
 
@@ -183,6 +184,9 @@ const PAGE = {
   },
 
   mount(body) {
+    // the player in talks, beside the screen
+    const clubId = loadSave()?.clubId;
+    showFeature(talking && clubId ? { player: talking, club: clubId } : null);
     body.querySelectorAll('[data-talk]').forEach((b) => b.addEventListener('click', () => {
       talking = b.dataset.talk;
       message = null;

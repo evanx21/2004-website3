@@ -37,10 +37,12 @@
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 3;
+  /* a modern widescreen: the 40-column page sits in the middle, and the
+     wings either side show badges and player photos (wings.js) */
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   container-type: size;
-  border-radius: 4.5% / 6%;
+  border-radius: 6px;
   background: radial-gradient(ellipse at 50% 45%, #0d1012, #000 75%);
 }
 
@@ -61,8 +63,8 @@
   border-radius: inherit;
   background:
     radial-gradient(ellipse 55% 35% at 28% 18%, rgb(255 255 255 / 0.07), transparent 70%),
-    radial-gradient(ellipse at center, transparent 58%, rgb(0 0 0 / 0.55) 100%);
-  box-shadow: inset 0 0 30px rgb(0 0 0 / 0.9);
+    radial-gradient(ellipse at center, transparent 70%, rgb(0 0 0 / 0.35) 100%);
+  box-shadow: inset 0 0 24px rgb(0 0 0 / 0.8);
 }
 
 /* scanlines */
@@ -232,23 +234,12 @@
   to   { transform: scale(1); opacity: 1; }
 }
 
-/* P100: the manager's office */
-.office-badge {
-  top: calc(1.3em * var(--row));
-  left: 33ch;
-}
-
-.office-badge .badge {
-  width: 5em;
-  height: 5em;
-}
-
 /* P310: the team sheet's little pitch, right of the list */
 .sheet-pitch {
   position: absolute;
-  top: calc(3em * var(--row));
-  left: 28ch;
-  height: calc(11em * var(--row));
+  top: calc(2em * var(--row));
+  left: 22ch;
+  height: calc(17em * var(--row));
   transform: scaleX(calc(1 / var(--stretch)));
   transform-origin: 0 0;
   pointer-events: none;
@@ -261,19 +252,53 @@
 }
 
 .sheet-pitch .grass { fill: #2a7347; }
-.sheet-pitch .lines { fill: none; stroke: rgb(255 255 255 / 0.7); stroke-width: 0.5; }
-.sheet-pitch .sheet-dot circle { stroke: rgb(0 0 0 / 0.6); stroke-width: 0.6; }
-.sheet-pitch .sheet-dot.on circle { stroke: #fff; stroke-width: 1.2; }
+.sheet-pitch .lines { fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: 0.5; }
+
+/* a player: his face in a ring of his fitness colour */
 .sheet-pitch .sheet-dot { cursor: pointer; pointer-events: auto; }
-.sheet-pitch .sheet-dot:hover circle { stroke: #fff; stroke-width: 1; }
+.sheet-pitch .ring { fill: #10131a; stroke-width: 1.1; }
+.sheet-pitch .sheet-dot.away .ring { stroke: var(--tt-red) !important; stroke-dasharray: 1.6 1; }
+.sheet-pitch .sheet-dot:hover .ring { fill: #1d2433; }
+.sheet-pitch .sheet-dot.on .ring { stroke: var(--tt-yellow) !important; stroke-width: 1.8; }
+/* SWAP is on: every other starter pulses to say "click me" */
+.sheet-pitch .sheet-dot.target .ring { animation: sheet-pulse 1s steps(2, jump-none) infinite; }
+
+@keyframes sheet-pulse {
+  50% { stroke: var(--tt-white); }
+}
+
 .sheet-pitch text {
   fill: #fff;
-  font-size: 3.4px;
   font-weight: 700;
   text-anchor: middle;
   paint-order: stroke;
-  stroke: rgb(0 0 0 / 0.7);
-  stroke-width: 1px;
+  stroke: rgb(0 0 0 / 0.75);
+  stroke-width: 0.9px;
+}
+
+.sheet-pitch .name { font-size: 3.6px; }
+.sheet-pitch .rat { font-size: 3.4px; fill: var(--tt-yellow); }
+.sheet-pitch .initials { font-size: 4px; stroke: none; fill: var(--tt-cyan); }
+
+/* P330: a shorter pitch (the scout's rows run under it), with the runs the
+   mentality asks for and the height of the back line */
+.sheet-pitch.tactics-pitch { top: calc(1em * var(--row)); height: calc(18em * var(--row)); }
+/* the square phone screen is narrower for its height */
+@media (max-width: 760px) {
+  .sheet-pitch.tactics-pitch { top: calc(2em * var(--row)); height: calc(16.5em * var(--row)); }
+}
+.sheet-pitch .runs line { stroke: var(--tt-yellow); stroke-width: 0.9; stroke-dasharray: 1.4 0.9; }
+.sheet-pitch #run-head path { fill: var(--tt-yellow); }
+.sheet-pitch .back-line { stroke: var(--tt-cyan); stroke-width: 0.6; stroke-dasharray: 2 1.5; opacity: 0.8; }
+
+/* the sheet's rows light up too while SWAP is on */
+.tt-btn.swap-target:hover,
+.tt-btn.swap-target:focus-visible {
+  outline: 1px dashed var(--tt-yellow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-pitch .sheet-dot.target .ring { animation: none; stroke-dasharray: 2 1; }
 }
 
 /* links that are there but not the point of the page */
@@ -434,7 +459,8 @@
 /* ---------- Power on / off ---------- */
 
 .screen.off .raster,
-.screen.off .osd {
+.screen.off .osd,
+.screen.off .wing {
   animation: crt-off 450ms ease-in forwards;
 }
 
@@ -456,7 +482,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .screen.off .raster,
-  .screen.off .osd {
+  .screen.off .osd,
+  .screen.off .wing {
     animation: none;
     opacity: 0;
   }
@@ -576,3 +603,304 @@
     animation: none;
   }
 }
+
+/* ---------- Wings: pictures either side of the page (wings.js) ----------
+   The page is 92% of the screen's height wide (24em x 1.2 at the font size
+   above), so each wing gets half of what is left. */
+
+.wing {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: calc((100cqw - 94cqh) / 2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5cqh;
+  pointer-events: none;
+  font-family: var(--font);
+  color: var(--tt-white);
+  transition: opacity 250ms ease;
+}
+
+.wing-left { left: 0; }
+.wing-right { right: 0; }
+
+.wing.fading { opacity: 0; }
+
+/* a club badge with its short name under it */
+.wing-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1cqh;
+  font-size: 3.4cqh;
+  letter-spacing: 0.08em;
+}
+
+.wing-badge img {
+  width: 14cqh;
+  height: 14cqh;
+  object-fit: contain;
+  filter: drop-shadow(0 0 1.2cqh rgb(255 255 255 / 0.18));
+}
+
+.wing-badge.big img {
+  width: 24cqh;
+  height: 24cqh;
+}
+
+/* a player: his photo on a glowing plate, name and rating under it */
+.wing-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.wing-photo {
+  position: relative;
+  width: 78%;
+  aspect-ratio: 4 / 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  border-bottom: 0.5cqh solid var(--glow, var(--tt-cyan));
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 70%, color-mix(in srgb, var(--glow, var(--tt-cyan)) 38%, transparent), transparent 70%),
+    linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--glow, var(--tt-cyan)) 14%, transparent));
+}
+
+.wing-photo img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+.wing-photo svg {
+  width: 80%;
+  height: 80%;
+  fill: color-mix(in srgb, var(--glow, var(--tt-cyan)) 45%, #000);
+}
+
+.wing-name {
+  margin-top: 1.2cqh;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 3.6cqh;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+
+.wing-meta {
+  font-size: 3cqh;
+  color: var(--tt-cyan);
+}
+
+.wing-meta b {
+  color: var(--tt-yellow);
+  font-weight: inherit;
+}
+
+.wing-label {
+  font-size: 3cqh;
+  letter-spacing: 0.12em;
+  color: var(--tt-yellow);
+}
+
+/* phones have a square screen and no room for wings */
+@media (max-width: 760px) {
+  .wing {
+    display: none;
+  }
+}
+
+/* ---------- P100: the office hub (hub.js) ----------
+   Eight tiles in two columns over rows 8-22 of the page. Sizes are in ch
+   and rows, so the tiles line up with the teletext characters. */
+
+.meter.short {
+  width: 7ch;
+}
+
+.hub {
+  position: absolute;
+  top: calc(7em * var(--row));
+  left: 1ch;
+  width: 38ch;
+  height: calc(15em * var(--row));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(4, 1fr);
+  gap: calc(1em * var(--row)) 2ch;
+  line-height: var(--row);
+}
+
+.hub-tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.6ch 1fr;
+  align-items: center;
+  column-gap: 1ch;
+  min-width: 0;
+  padding: 0 0.6ch 0 0.5ch;
+  border-left: 0.4ch solid var(--accent);
+  background: rgb(255 255 255 / 0.06);
+  color: var(--tt-white);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hub-tile:hover,
+.hub-tile:focus-visible {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  outline: none;
+}
+
+/* something here needs you: a dot in the corner */
+.hub-tile.alert::after {
+  content: "";
+  position: absolute;
+  top: 0.35em;
+  right: 0.6ch;
+  width: 0.8ch;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0.4em var(--accent);
+  animation: hub-blink 1.6s steps(2, jump-none) infinite;
+}
+
+@keyframes hub-blink {
+  50% { opacity: 0.25; }
+}
+
+/* the page is stretched sideways, so squeeze the icon back to keep it round */
+.hub-icon {
+  width: 2.6ch;
+  height: 2.2em;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: scaleX(calc(1 / var(--stretch)));
+}
+
+.hub-text {
+  display: grid;
+  min-width: 0;
+}
+
+.hub-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hub-text b {
+  font-weight: inherit;
+  color: var(--accent);
+}
+
+.hub-fact {
+  color: var(--tt-white);
+}
+
+.hub-chart {
+  display: flex;
+  align-items: center;
+  gap: 0.6ch;
+  height: calc(1em * var(--row));
+  color: var(--tt-cyan);
+}
+
+.hub-bar {
+  display: inline-block;
+  width: 8ch;
+  height: 0.5em;
+  background: rgb(255 255 255 / 0.16);
+}
+
+.hub-bar > span {
+  display: block;
+  height: 100%;
+}
+
+/* the week's training: five bars, today outlined, done days faded */
+.hub-week {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5ch;
+  height: 0.9em;
+}
+
+.hub-week .day {
+  width: 1.4ch;
+}
+
+.hub-week .done {
+  opacity: 0.35;
+}
+
+.hub-week .today {
+  outline: 1px solid var(--tt-white);
+  outline-offset: 1px;
+}
+
+.hub-pitch,
+.hub-line {
+  width: 10ch;
+  height: 0.95em;
+  overflow: visible;
+}
+
+.hub-pitch rect,
+.hub-pitch path {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.hub-pitch circle {
+  fill: var(--tt-magenta);
+}
+
+.hub-line polyline {
+  fill: none;
+  stroke: var(--tt-cyan);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-tile.alert::after {
+    animation: none;
+  }
+}
+
+/* ---------- P170: the boardroom ---------- */
+/* the board's confidence over the season, right of the four bars */
+.board-trend {
+  position: absolute;
+  top: calc(3em * var(--row));
+  left: 25ch;
+  width: 14ch;
+  height: calc(4em * var(--row));
+  border: 1px solid rgb(255 255 255 / 0.25);
+  pointer-events: none;
+}
+
+.board-trend svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.board-trend .label { position: absolute; top: 0; left: 0.5ch; color: var(--tt-cyan); font-size: 0.7em; line-height: 1.4; }
+.board-trend .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--tt-white); font-size: 0.7em; }
+.board-trend .mid { stroke: rgb(255 255 255 / 0.3); stroke-width: 0.6; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
+.board-trend polyline { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.board-trend polyline.up { stroke: var(--tt-green); }
+.board-trend polyline.down { stroke: var(--tt-red); }

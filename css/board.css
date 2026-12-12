@@ -43,7 +43,9 @@ body {
   grid-area: room;
   position: relative;
   z-index: 1;
-  width: min(900px, 100%);
+  /* as big as the window allows: the whole set (with its frame and stand,
+     about 150px) fits in the height under the ticker */
+  width: min(1320px, 100%, calc((100vh - 110px) * 1.66));
 }
 
 /* ---------- the ticker ---------- */
@@ -102,8 +104,8 @@ body {
   .plan-right { justify-self: start; }
 }
 
-/* wide screens: title and plan either side of the TV */
-@media (min-width: 1360px) {
+/* very wide screens: title and plan either side of the TV */
+@media (min-width: 1800px) {
   :root {
     --tile: clamp(29px, 2.05vw, 40px);
   }
@@ -118,12 +120,12 @@ body {
   }
 
   .room {
-    width: min(900px, calc(100vw - 640px));
+    width: min(1320px, calc(100vw - 680px), calc((100vh - 110px) * 1.66));
     padding-inline: 16px;
   }
 
   .plan {
-    width: min(400px, 100%);
+    width: min(340px, 100%);
     padding: 0 8px;
   }
 

@@ -7,6 +7,8 @@ import { loadSave, writeSave } from '../save.js';
 import { MATCHDAYS } from '../game/season.js';
 import { thisWeek, story, choose } from '../game/events.js';
 import { confidence, morale, moraleWord } from '../game/board.js';
+import { getSquad } from '../data.js';
+import { showFeature } from '../wings.js';
 
 // split text into rows of at most `width` characters
 function wrap(text, width = 38) {
@@ -51,7 +53,7 @@ const PAGE = {
     const save = loadSave();
     if (!save?.clubId) return { back: ['Index', 100], next: ['Start', 200] };
     if (save.sacked) return { back: ['Office', 100], next: ['New job', 200], links: [['Career', 150]] };
-    return { back: ['Office', 100], next: ['This week', 110], links: [['Table', 301]] };
+    return { back: ['Office', 100], next: ['This week', 110], links: [['Rumours', 121]] };
   },
 
   render() {
@@ -94,6 +96,13 @@ const PAGE = {
   },
 
   mount(body) {
+    // a story about one player puts his card beside the screen
+    const save = loadSave();
+    const name = save?.week?.player;
+    if (name) {
+      const club = getSquad(save.clubId).some((p) => p.name === name) ? save.clubId : save.week.buyer;
+      showFeature({ player: name, club });
+    }
     body.querySelectorAll('[data-choice]:not([disabled])').forEach((b) => b.addEventListener('click', () => {
       const save = loadSave();
       if (!save) return;

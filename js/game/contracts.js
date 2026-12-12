@@ -16,6 +16,7 @@
 import { getSquad, getClub, allPlayerNames } from '../data.js';
 import { confidence, morale, nudge } from './board.js';
 import { shortName } from './squad.js';
+import { has } from './boardroom.js';
 
 export const NEW_YEARS = 3; // a renewed deal runs for three more seasons
 
@@ -120,7 +121,7 @@ const LAST = {
   FR: ['Bernard', 'Blanc', 'Durand', 'Fontaine', 'Garnier', 'Girard', 'Lambert', 'Mercier', 'Petit', 'Roux'],
 };
 
-function academyKid(leaver, country, taken) {
+function academyKid(leaver, country, taken, bonus = 0) {
   const first = FIRST[country] ?? FIRST.GB;
   const last = LAST[country] ?? LAST.GB;
   let name;
@@ -128,7 +129,7 @@ function academyKid(leaver, country, taken) {
     name = `${first[Math.floor(Math.random() * first.length)]} ${last[Math.floor(Math.random() * last.length)]}`;
   } while (taken.has(name));
   taken.add(name);
-  return { name, pos: leaver.pos, role: leaver.role, rating: 60 + Math.floor(Math.random() * 9) };
+  return { name, pos: leaver.pos, role: leaver.role, rating: 60 + bonus + Math.floor(Math.random() * 9) };
 }
 
 // What happens when NEW SEASON is pressed: the moves, contracts and budget
@@ -146,7 +147,7 @@ export function seasonEnd(save) {
       deals[p.name] = { years: p.years - 1, wage: p.wage };
       continue;
     }
-    const kid = academyKid(p, club.country, taken);
+    const kid = academyKid(p, club.country, taken, has(save, 'academy') ? 5 : 0); // a youth academy (boardroom.js)
     moves.push({ player: { name: p.name, pos: p.pos, role: p.role, rating: p.rating - plusOf(save, p.name) }, from: save.clubId, to: null });
     moves.push({ player: kid, from: null, to: save.clubId });
     deals[kid.name] = { years: NEW_YEARS, wage: wageFor(kid.rating) };
@@ -158,7 +159,9 @@ export function seasonEnd(save) {
     base: save.wages.base,
     budget: budgetFor(save.wages.base, conf),
     // the board tops up the transfer kitty: more when it is happy
-    kitty: Math.round(save.wages.kitty + (save.wages.base / 80) * (0.5 + conf / 100)),
+    // less what is still owed for deals paid in instalments (transfers.js)
+    kitty: Math.max(0, Math.round(save.wages.kitty + (save.wages.base / 80) * (0.5 + conf / 100) - (save.wages.owed ?? 0))),
+    owed: 0,
   };
   return { moves, contracts: deals, wages, news };
 }

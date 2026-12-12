@@ -1,5 +1,5 @@
 // The page router. Works like a real teletext decoder:
-//   - you type 3 digits, the header shows "P1--", "P12-", "P123"
+//   - you type 3 digits, the header shows "PAGE 1--", "PAGE 12-", "PAGE 123"
 //   - the counter in the header rolls through page numbers while it "searches"
 //   - when it lands on your page, the page appears
 // The URL hash (#p101) holds the current page, so links and the back button work.
@@ -140,20 +140,21 @@ function render() {
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-// "P100 TELETEXT FC 100 Wed 09 Dec 21:54/07" = exactly 40 characters
+// " TELETEXT FC              Sat 12 Dec 00:45": the name and the clock.
+// While you type a number or the set is searching, the clock makes way for
+// "PAGE 1--" / the rolling page counter, so you can see it working.
 function drawHeader() {
   const two = (n) => String(n).padStart(2, '0');
   const now = new Date();
-  const date = `${DAYS[now.getDay()]} ${two(now.getDate())} ${MONTHS[now.getMonth()]}`;
-  const time = `${two(now.getHours())}:${two(now.getMinutes())}/${two(now.getSeconds())}`;
-  const pageNumber = typed ? `P${typed.padEnd(3, '-')}` : `P${wanted}`;
-
-  header.innerHTML =
-    fg('white', pageNumber) + ' ' +
-    fg('yellow', 'TELETEXT FC') + ' ' +
-    fg(searching ? 'green' : 'white', counter) + ' ' +
-    fg('white', date) + ' ' +
-    fg('yellow', time);
+  let right;
+  if (typed) right = fg('green', `PAGE ${typed.padEnd(3, '-')}`);
+  else if (searching) right = fg('green', `PAGE ${counter}`);
+  else {
+    right = fg('white', `${DAYS[now.getDay()]} ${two(now.getDate())} ${MONTHS[now.getMonth()]} `) +
+      fg('yellow', `${two(now.getHours())}:${two(now.getMinutes())}`);
+  }
+  const width = typed || searching ? 8 : 16;
+  header.innerHTML = ' ' + fg('yellow', 'TELETEXT FC') + ' '.repeat(39 - 12 - width) + right;
 }
 
 // ---------- the bottom row: BACK, links, NEXT ----------

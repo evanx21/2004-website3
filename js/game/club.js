@@ -10,6 +10,7 @@
 import { pickEleven, benchFor, shortName } from './squad.js';
 import { getSquad } from '../data.js';
 import { DEFAULT_TACTICS, tacticEffect } from './tactics.js';
+import { has } from './boardroom.js';
 
 const MATCH_COST = 24; // fitness a player loses over 90 minutes
 const LOWEST = 30;
@@ -93,8 +94,13 @@ export function afterMatch(save, result, side) {
   const state = save.squadState ?? {};
   const get = (name) => (state[name] ??= { fitness: 100, out: 0 });
 
-  // anyone already injured is a matchday closer to coming back
-  for (const s of Object.values(state)) if (s.out > 0) s.out -= 1;
+  // anyone already injured is a matchday closer to coming back (and with a
+  // medical centre, one in three a week closer still)
+  const medical = has(save, 'medical');
+  for (const s of Object.values(state)) {
+    if (s.out > 0) s.out -= 1;
+    if (medical && s.out > 0 && Math.random() < 0.35) s.out -= 1;
+  }
 
   const extra = tacticEffect(tacticsOf(save)).tire;
   save.squadState = state;

@@ -26,6 +26,9 @@
 //   boost  = multiplies this side's xG (the user's morale and this week's
 //            news, see board.js and events.js)
 //   travel = energy lost on the way to an away game (game/home.js)
+//   familiar = { formation: 0-100 } how well they know each shape, and
+//   room = { own, opp } a lost dressing room (both game/dressing.js; the
+//   user's side only)
 // options.weather: the matchday weather report (game/weather.js). It changes
 // the goals and tiredness for everyone, and punishes some tactics.
 // options.homeEdge: how many rating points the home side is worth extra
@@ -38,6 +41,7 @@ import { tacticEffect } from './tactics.js';
 import { matchup, coachLine } from './scout.js';
 import { goalFactor, drainFactor, weatherEdge } from './weather.js';
 import { HOME_EDGE } from './home.js';
+import { familiarEffect } from './dressing.js';
 
 const GOALS = 1.3; // each side's expected goals when evenly matched
 const MINUTES = 90;
@@ -93,6 +97,8 @@ function newSide(clubId, o = {}) {
     style: o.style ?? null,
     boost: o.boost ?? 1,
     sharp: o.sharp ?? { att: 0, def: 0 }, // the week's training (calendar.js)
+    familiar: o.familiar ?? null,
+    room: o.room ?? { own: 1, opp: 1 },
     booked: [],
     sentOff: [],
     subsUsed: 0,
@@ -141,8 +147,12 @@ export function expectedGoals(match, side) {
 
   // sharpness from the week's training: ours up front, theirs at the back
   const sharp = (1 + (us.sharp?.att ?? 0)) * (1 - (them.sharp?.def ?? 0));
+  // how well each side knows the shape it is in now, and whether the
+  // players are still playing for their manager (dressing.js)
+  const head = (s, key) => (s.familiar ? familiarEffect(s.familiar[s.tactics?.formation] ?? 30)[key] : 1) * (s.room?.[key] ?? 1);
 
   return base * ours.own * theirs.opp * edge * (us.boost ?? 1) * sharp * weatherEdge(us.tactics, match.weather) *
+    head(us, 'own') * head(them, 'opp') *
     talk(us, 'own') * talk(them, 'opp') *
     0.7 ** us.sentOff.length * 1.15 ** them.sentOff.length *
     match.goalFactor;

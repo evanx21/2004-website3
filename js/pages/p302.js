@@ -620,6 +620,8 @@ const ACTIONS = {
       moves,
       contracts,
       wages,
+      boardroom: save.boardroom, // facilities stay; the money requests reset
+      familiar: save.familiar, // the players remember the shapes
       // the first week's diary says who came and went
       cal: { md: -1, plan: save.cal?.plan, next: news.slice(-6).map((text) => ({ day: 6, text, type: 'good' })) },
     });

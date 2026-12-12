@@ -17,6 +17,8 @@ import { userFixture } from './season.js';
 import { addGrowth } from './club.js';
 import { thisWeek } from './events.js';
 import { shortName } from './squad.js';
+import { has } from './boardroom.js';
+import { learn } from './dressing.js';
 
 export const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 export const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -35,8 +37,10 @@ export const SESSIONS = {
   attack: { code: 'ATT', name: 'Attacking drills', fit: -3, att: 4, def: 0, grow: 2, risk: 0.04, blurb: 'Finishing and runs. Tiring.' },
   defend: { code: 'DEF', name: 'Defending drills', fit: -3, att: 0, def: 4, grow: 2, risk: 0.04, blurb: 'Shape and tackling. Tiring.' },
   fitness: { code: 'FIT', name: 'Fitness work', fit: -4, att: 0, def: 0, grow: 4, risk: 0.03, blurb: 'Hard running. Players grow.' },
+  // learn the formation you play (familiarity, dressing.js)
+  tactics: { code: 'TAC', name: 'Tactics drills', fit: -1, att: 1, def: 1, grow: 0, risk: 0.01, fam: 5, blurb: 'Drill the shape you play.' },
 };
-export const SESSION_ORDER = ['rest', 'light', 'attack', 'defend', 'fitness'];
+export const SESSION_ORDER = ['rest', 'light', 'attack', 'defend', 'fitness', 'tactics'];
 const DEFAULT_PLAN = ['light', 'attack', 'rest', 'defend', 'light'];
 export const SHARP_CAP = 8;
 
@@ -44,7 +48,8 @@ export const SHARP_CAP = 8;
 // players recover faster. With the default plan a player who starts every
 // week settles around 71 on matchday (as before the calendar), a week of
 // rest brings him to ~89, and a week of hard drills grinds him to ~57.
-const dayRecovery = (fitness) => (100 - fitness) * 0.12;
+// A new gym (boardroom.js) makes it 15%.
+const dayRecovery = (fitness, save) => (100 - fitness) * (has(save, 'gym') ? 0.15 : 0.12);
 const LOWEST = 30;
 
 // This week, made (or moved on to the new matchday) when first asked for.
@@ -99,7 +104,7 @@ function train(save, day) {
 
   for (const p of squad) {
     const s = get(p.name);
-    s.fitness = clamp(Math.round(s.fitness + dayRecovery(s.fitness) + session.fit), LOWEST, 100);
+    s.fitness = clamp(Math.round(s.fitness + dayRecovery(s.fitness, save) + session.fit), LOWEST, 100);
     if (s.out === 0 && session.grow) {
       const up = addGrowth(save, p.name, session.grow);
       if (up) log(cal, day, `${shortName(p.name)} is improving: ${up.from} ▶ ${up.to}.`, 'good');
@@ -107,9 +112,11 @@ function train(save, day) {
   }
   cal.att += session.att;
   cal.def += session.def;
+  if (session.fam) learn(save, save.tactics?.formation ?? '4-3-3', session.fam);
 
-  // a knock in training: more likely for tired legs
-  if (Math.random() < session.risk) {
+  // a knock in training: more likely for tired legs (half as likely with
+  // a medical centre)
+  if (Math.random() < session.risk * (has(save, 'medical') ? 0.5 : 1)) {
     const fit = squad.filter((p) => get(p.name).out === 0);
     const weights = fit.map((p) => 130 - get(p.name).fitness);
     let pick = Math.random() * weights.reduce((a, b) => a + b, 0);
@@ -145,7 +152,7 @@ export function forecast(save, eleven) {
     att += session.att;
     def += session.def;
     risk = 1 - (1 - risk) * (1 - session.risk);
-    fitness.forEach((f, i) => { fitness[i] = clamp(f + dayRecovery(f) + session.fit, LOWEST, 100); });
+    fitness.forEach((f, i) => { fitness[i] = clamp(f + dayRecovery(f, save) + session.fit, LOWEST, 100); });
   }
   const avg = fitness.reduce((a, b) => a + b, 0) / Math.max(1, fitness.length);
   return {
@@ -161,7 +168,7 @@ export function forecast(save, eleven) {
 export function endOfWeek(save, lines = []) {
   const state = (save.squadState ??= {});
   for (const s of Object.values(state)) {
-    s.fitness = clamp(Math.round(s.fitness + dayRecovery(s.fitness) + SESSIONS.rest.fit), LOWEST, 100);
+    s.fitness = clamp(Math.round(s.fitness + dayRecovery(s.fitness, save) + SESSIONS.rest.fit), LOWEST, 100);
   }
   const plan = save.cal?.plan ?? [...DEFAULT_PLAN];
   save.cal = { md: -1, day: 0, plan, att: 0, def: 0, log: [], next: lines.map((text) => ({ day: 6, text, type: 'good' })) };

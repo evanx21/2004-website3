@@ -1,16 +1,21 @@
-// P330: tactics. Four choices, each a row of buttons; the one in use is
-// highlighted. The bottom lines sum up what the whole plan does, and what
-// the scout says about the next opponent: ✓ if your plan hits their weak
-// spot, ✗ if it plays into their hands (game/scout.js).
+// P330: tactics.
+// Left: the four choices, each a ◀ ▶ stepper, then three bars for what the
+// whole plan does (attack, defence, legs) and a note on the last choice.
+// Right: your eleven on a pitch (lineup.js) in the formation, pushed up or
+// dropped by the pressing, with arrows for the runs the mentality asks for.
+// Bottom: what the scout says about the next opponent: ✓ if your plan hits
+// their weak spot, ✗ if it plays into their hands (game/scout.js).
 
-import { row, bigRow, blank, fg, esc } from '../teletext.js';
+import { row, bigRow, blank, fg, esc, meter, navChanged } from '../teletext.js';
 import { loadSave, writeSave } from '../save.js';
 import { calendar, MATCH_DAY } from '../game/calendar.js';
-import { tacticsOf, reslot, markPrep, prep } from '../game/club.js';
+import { tacticsOf, reslot, markPrep, prep, userEleven } from '../game/club.js';
 import { FORMATIONS, INSTRUCTIONS, tacticEffect } from '../game/tactics.js';
 import { STYLES, styleOf, matchup } from '../game/scout.js';
 import { userFixture } from '../game/season.js';
 import { getClub } from '../data.js';
+import { lineupPitch } from '../lineup.js';
+import { familiarity, familiarEffect, known } from '../game/dressing.js';
 
 const GROUPS = [
   { key: 'formation', title: 'FORMATION' },
@@ -19,6 +24,12 @@ const GROUPS = [
   { key: 'tempo', title: 'TEMPO' },
 ];
 
+// how the choices look on the pitch
+const SHIFT = { low: -3, normal: 0, high: 5 };              // metres the team moves up
+const REACH = { defensive: 0.5, balanced: 1, attacking: 1.6 }; // length of the runs
+
+let last = 'formation'; // the group changed last: its note shows
+
 function options(group) {
   if (group === 'formation') {
     return Object.entries(FORMATIONS).map(([key, f]) => ({ key, label: key, note: f.note }));
@@ -26,26 +37,54 @@ function options(group) {
   return INSTRUCTIONS[group];
 }
 
-function groupRows(group, title, current) {
+// " ◀ HIGH PRESS ▶": step back or on through the group's choices
+function stepper(group, title, current) {
   const list = options(group);
-  const buttons = list.map((o) => {
-    const on = o.key === current;
-    return `<button class="tt-btn ${on ? 'bg-yellow' : ''}" data-group="${group}" data-key="${o.key}" ` +
-      `aria-pressed="${on}">${fg(on ? 'black' : 'white', o.label)}</button>`;
-  }).join('  ');
-  const note = list.find((o) => o.key === current)?.note ?? '';
+  const i = Math.max(0, list.findIndex((o) => o.key === current));
+  const label = list[i].label;
+  const width = 10;
+  const left = Math.floor((width - label.length) / 2);
+  const shown = ' '.repeat(left) + label + ' '.repeat(width - label.length - left);
+  const arrow = (step, char) => `<button class="tt-btn" data-group="${group}" data-step="${step}" ` +
+    `aria-label="${title}: ${step > 0 ? 'next' : 'previous'}">${fg('cyan', char)}</button>`;
   return [
     row(fg('cyan', ' ' + title)),
-    row(' ' + buttons),
-    row(fg('green', ' ' + esc(note))),
+    row(' ' + arrow(-1, '◀') + ' ' + `<span class="bg-yellow">${fg('black', esc(shown))}</span>` + ' ' + arrow(1, '▶')),
   ];
 }
 
 // "+12%" / "-4%"
-const percent = (factor) => {
-  const n = Math.round((factor - 1) * 100);
-  return (n > 0 ? '+' : '') + n + '%';
-};
+const percent = (n) => (n > 0 ? '+' : '') + n + '%';
+
+// four bars, 50 = no change: more goals for you, fewer for them, fresher
+// legs, and how well the players know this shape (it counts in the first two)
+function effectRows(effect, fam) {
+  const shape = familiarEffect(fam);
+  const own = Math.round((effect.own * shape.own - 1) * 100);
+  const opp = Math.round((1 - effect.opp * shape.opp) * 100);
+  const bar = (title, value, text, label) =>
+    row(fg('cyan', ' ' + title.padEnd(8)) + meter(50 + value * 2.5, label, 'short') + fg('white', ' ' + text));
+  return [
+    bar('ATTACK', own, percent(own), 'Attack'),
+    bar('DEFENCE', opp, percent(opp), 'Defence'),
+    bar('LEGS', -effect.tire * 1.5, effect.tire > 0 ? `-${effect.tire}` : `+${-effect.tire}`, 'Fresh legs'),
+    row(fg('cyan', ' KNOWN   ') + meter(fam, 'Formation known', 'short') +
+      fg(fam >= 60 ? 'white' : 'red', ` ${fam}%${fam < 45 ? ' NEW' : ''}`)),
+  ];
+}
+
+// the note for the last thing changed, in two rows of 20
+function noteRows(tactics) {
+  const note = options(last).find((o) => o.key === tactics[last])?.note ?? '';
+  const words = note.split(' ');
+  const lines = [''];
+  for (const word of words) {
+    const now = lines.at(-1);
+    if (now && (now + ' ' + word).length > 20) lines.push(word);
+    else lines[lines.length - 1] = now ? `${now} ${word}` : word;
+  }
+  return [0, 1].map((i) => (lines[i] ? row(fg('green', ' ' + esc(lines[i]))) : blank()));
+}
 
 // two rows: the opponent's style, then how your plan fares against it
 function scoutRows(save, tactics) {
@@ -81,16 +120,13 @@ const PAGE = {
       return [bigRow(fg('yellow', ' TACTICS')), blank(), row(fg('white', ' Pick a club first on page 200.'))];
     }
     const tactics = tacticsOf(save);
-    const effect = tacticEffect(tactics);
     const done = prep(save).tactics;
 
     return [
       bigRow(fg('yellow', ' TACTICS')),
-      ...GROUPS.flatMap((g) => [blank(), ...groupRows(g.key, g.title, tactics[g.key])]),
-      blank(),
-      row(fg('white', ' Your goals ') + fg('yellow', percent(effect.own)) +
-        fg('white', '  theirs ') + fg('yellow', percent(effect.opp)) +
-        fg('white', '  legs ') + fg(effect.tire > 0 ? 'red' : 'green', (effect.tire > 0 ? '-' : '+') + Math.abs(effect.tire))),
+      ...GROUPS.flatMap((g) => [...stepper(g.key, g.title, tactics[g.key]), blank()]),
+      ...effectRows(tacticEffect(tactics), familiarity(save, tactics.formation)),
+      ...noteRows(tactics),
       ...scoutRows(save, tactics),
       row(done ? fg('green', ' ✓ Tactics confirmed') : fg('white', ' NEXT ▶ confirms these tactics')),
     ];
@@ -99,17 +135,35 @@ const PAGE = {
   mount(body) {
     const save = loadSave();
     if (!save?.clubId) return;
+    const tactics = tacticsOf(save);
 
-    body.querySelectorAll('[data-group]').forEach((b) => b.addEventListener('click', () => {
-      const { group, key } = b.dataset;
+    // the plan on a pitch, right of the choices
+    const box = document.createElement('div');
+    box.className = 'sheet-pitch tactics-pitch';
+    box.innerHTML = lineupPitch(userEleven(save), tactics.formation, {
+      shift: SHIFT[tactics.pressing] ?? 0,
+      reach: REACH[tactics.mentality] ?? 1,
+      line: true,
+    });
+    body.append(box);
+    // a face takes you to the team sheet
+    box.querySelectorAll('[data-slot]').forEach((g) => g.addEventListener('click', () => { location.hash = 'p310'; }));
+
+    body.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
+      const { group, step } = b.dataset;
+      const list = options(group);
+      const i = list.findIndex((o) => o.key === tacticsOf(save)[group]);
+      const key = list[(i + Number(step) + list.length) % list.length].key;
+      known(save); // the shape they know is the one before this change
       if (group === 'formation') save.xi = reslot(save, key); // keep your players, new slots
       save.tactics = { ...tacticsOf(save), [group]: key };
+      last = group;
       writeSave(save);
       body.innerHTML = PAGE.render().join('');
       PAGE.mount(body);
-      body.querySelector(`[data-group="${group}"][data-key="${key}"]`)?.focus();
+      navChanged();
+      body.querySelector(`[data-group="${group}"][data-step="${step}"]`)?.focus();
     }));
-
   },
 };
 
@@ -123,4 +177,3 @@ function confirmTactics() {
   // the match is on Saturday: until then, back to the week
   location.hash = calendar(save).day === MATCH_DAY ? 'p302' : 'p110';
 }
-

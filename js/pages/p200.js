@@ -8,6 +8,7 @@ import { data, getClub, getSquad } from '../data.js';
 import { getTeam } from '../api/sportsdb.js';
 import { loadSave, writeSave, newGame, showTitle } from '../save.js';
 import { clearReplay } from '../game/live.js';
+import { showFeature } from '../wings.js';
 
 // the club list always takes this many rows, so the info below it
 // stays in the same place (and clear of the badge) on every subpage
@@ -83,6 +84,7 @@ let showing = null; // id of the club being previewed, to ignore late answers
 async function preview(body, id) {
   if (showing === id) return;
   showing = id;
+  showFeature({ club: id }); // its badge and best player beside the screen
   const club = getClub(id);
   const badgeBox = body.querySelector('.badge-box');
 

@@ -35,39 +35,38 @@ body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: clamp(24px, 4vw, 56px);
-  width: min(1180px, 100%);
-  padding: 40px 24px;
+  width: 100%;
+  padding: 28px 24px 36px;
 }
 
 /* ---------- TV set ---------- */
 
 .tv {
   flex: 1 1 auto;
-  max-width: 860px;
 }
 
+/* a slim modern set: a thin light frame round a black glass panel, with
+   the hard blue shadow of the poster around it */
 .tv-cabinet {
-  padding: 3.6% 3.6% 0;
+  padding: 12px 12px 0;
   border: 4px solid #17172b;
-  border-radius: 22px 22px 16px 16px;
+  border-radius: 18px;
   background: #fffdf6;
-  /* flat, with a hard blue shadow outlined in ink, like the poster around it */
   box-shadow: 12px 12px 0 #2742d6, 12px 12px 0 4px #17172b;
 }
 
 .tv-bezel {
-  padding: 3%;
-  border: 4px solid #17172b;
-  border-radius: 14px;
-  background: var(--bezel);
+  padding: 0.8%;
+  border: 3px solid #17172b;
+  border-radius: 10px;
+  background: #050506;
 }
 
 .tv-panel {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 14px 4px 16px;
+  gap: 14px;
+  padding: 8px 4px 10px;
 }
 
 .tv-brand {
@@ -85,10 +84,9 @@ body {
   opacity: 0.7;
 }
 
+/* no speaker grille on a flat set: just the space between name and buttons */
 .grille {
   flex: 1;
-  height: 16px;
-  background: repeating-linear-gradient(90deg, #17172b 0 3px, transparent 3px 8px);
 }
 
 .led {
@@ -104,22 +102,32 @@ body {
   box-shadow: 0 0 8px #ff3030;
 }
 
+/* one stand in the middle: a neck and a wide base */
 .tv-feet {
   display: flex;
-  justify-content: space-between;
-  padding: 0 12%;
+  flex-direction: column;
+  align-items: center;
 }
 
 .tv-feet span {
-  width: 14%;
-  height: 12px;
   background: #17172b;
+}
+
+.tv-feet span:first-child {
+  width: 7%;
+  height: 22px;
+}
+
+.tv-feet span:last-child {
+  width: 34%;
+  height: 12px;
+  border-radius: 8px 8px 0 0;
 }
 
 /* power and sound, on the front of the set (remote.js) */
 .tv-btn {
   appearance: none;
-  height: 26px;
+  height: 24px;
   padding: 0 10px;
   border: 3px solid #17172b;
   border-radius: 0;

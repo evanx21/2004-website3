@@ -1,11 +1,11 @@
 // The saved game: one JSON object in localStorage.
 //   { version: 3, clubId, colour, season, lastMatch,
 //     squadState, xi, tactics, prep, board, morale, sacked, week, seen, cal,
-//     moves, contracts, wages }
+//     moves, contracts, wages, boardroom, familiar, room }
 // season is described in game/season.js; squadState, xi, tactics and prep in
 // game/club.js; board, morale and sacked in game/board.js; week and seen in
 // game/events.js; cal (the week's days and training) in game/calendar.js;
-// moves in data.js; contracts and wages in game/contracts.js. lastMatch is the user's latest result
+// moves in data.js; contracts and wages in game/contracts.js; boardroom in game/boardroom.js; familiar and room in game/dressing.js. lastMatch is the user's latest result
 // ({ md, home, away, hg, ag, scorers, injuries }), kept for the press room.
 
 import { newSeason } from './game/season.js';
@@ -33,7 +33,7 @@ export function loadSave() {
 }
 
 // A new job (or a new season at the same club): fresh legs, empty table.
-// carry = { confidence, morale, moves, contracts, wages, cal } from last
+// carry = { confidence, morale, moves, contracts, wages, cal, boardroom, familiar } from last
 // season at the same club.
 export function newGame(clubId, colour, seasonNumber = 1, tactics = DEFAULT_TACTICS, carry = {}) {
   return {
@@ -55,6 +55,9 @@ export function newGame(clubId, colour, seasonNumber = 1, tactics = DEFAULT_TACT
     contracts: carry.contracts ?? null,
     wages: carry.wages ?? null,
     cal: carry.cal ?? null,
+    boardroom: carry.boardroom ?? null,
+    familiar: carry.familiar ?? { [tactics.formation]: 60 }, // game/dressing.js
+    room: null,
   };
 }
 

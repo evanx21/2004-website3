@@ -1,6 +1,6 @@
 // P110: this week. Monday to Sunday, the match on Saturday.
 // Top: the week as a strip of days. Click a day that hasn't been trained yet
-// to change its session (REST > LITE > ATT > DEF > FIT). Middle: what today
+// to change its session (REST > LITE > ATT > DEF > FIT > TAC). Middle: what today
 // asks of you (plan, news, team, match). Below: what the plan will do by
 // Saturday (sharpness, fitness, risk) and what happened in training.
 // CONTINUE trains the days in between and stops at the next key day.

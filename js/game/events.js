@@ -1,16 +1,20 @@
 // This week's news: one small decision before every matchday (P120).
 // Each story has two answers, and every answer costs something: morale,
 // the board's patience, fitness, or a player for a week. A few are promises
-// that are only judged after the match.
+// that are only judged after the match. While a transfer window is open, a
+// bigger club may bid for one of your players (half the time).
 //
-//   save.week = { md, key, player, choice, outcome, boost, pledge }
+//   save.week = { md, key, player, choice, outcome, boost, pledge, buyer, fee }
 //   save.seen = keys used this season, so stories don't repeat too soon
 
-import { tableName, getClub } from '../data.js';
+import { tableName, getClub, getSquad, allClubIds } from '../data.js';
 import { available, shortName } from './squad.js';
 import { userEleven, userBench, condition } from './club.js';
-import { nudge } from './board.js';
+import { nudge, target } from './board.js';
 import { userFixture } from './season.js';
+import { windowOpen, sellBlocked, sellTo, valueFor, fee as money, MAX_SQUAD } from './transfers.js';
+import { contracts } from './contracts.js';
+import { unhappy } from './dressing.js';
 
 // helpers for the stories below
 const fitness = (save, names, delta) => {
@@ -35,7 +39,26 @@ const WHO = {
   bench: (save) => outfield(userBench(save))[0],
   // a starter, at random
   starter: (save) => sample(outfield(userEleven(save)), 1)[0],
+  // a star who wants out (dressing.js), or else one of your eight best who
+  // could be sold (transfers.js), at random
+  wanted: (save) => {
+    const list = contracts(save).filter((p) => !sellBlocked(save, p));
+    const out = new Set(unhappy(save).filter((u) => u.wantsOut).map((u) => u.name));
+    return sample(list.filter((p) => out.has(p.name)), 1)[0] ??
+      sample(list.filter((p) => p.pos !== 'GK').sort((a, b) => b.rating - a.rating).slice(0, 8), 1)[0];
+  },
 };
+
+// who bids, and how much: a club at least as big as yours, paying over the odds
+function makeBid(save, name) {
+  const p = contracts(save).find((x) => x.name === name);
+  const size = target(save.clubId).place;
+  const clubs = allClubIds().filter((id) => id !== save.clubId && getSquad(id).length < MAX_SQUAD);
+  const bigger = clubs.filter((id) => target(id).place <= size);
+  const buyer = sample(bigger.length ? bigger : clubs, 1)[0];
+  const offer = valueFor(p.rating) * (1.1 + Math.random() * 0.3);
+  return { buyer, fee: offer >= 10 ? Math.round(offer) : Math.round(offer * 10) / 10 };
+}
 
 // { title, text, who, options: [{ label, hint, pick(save, ctx) -> outcome }] }
 // ctx = { p / P: the player's short name (P in capitals), name: his full
@@ -148,6 +171,26 @@ export const EVENTS = {
       { label: 'REFUSE', hint: 'Board -5', pick: (s) => (nudge(s, { board: -5 }), 'The sponsor is not amused.') },
     ],
   },
+  bid: {
+    who: 'wanted',
+    when: (save) => windowOpen(save),
+    title: (c) => `${c.buyerShort} BID ${c.fee} FOR ${c.P}`,
+    text: (c) => `${c.buyer} want ${c.p} today, and he would like to go.`,
+    options: [
+      { label: 'SELL HIM', hint: (c) => `Kitty +${c.fee}, morale -4`, pick: (s, c) => {
+        const p = contracts(s).find((x) => x.name === c.name);
+        if (!p || sellBlocked(s, p)) return `The deal is off: you can't spare ${c.p}.`;
+        sellTo(s, c.name, s.week.buyer, s.week.fee);
+        nudge(s, { morale: -4, board: 3 });
+        return `${c.p} joins ${c.buyer}. ${c.fee} in the kitty.`;
+      } },
+      { label: 'NOT FOR SALE', hint: (c) => `Board +2, ${c.p} unsettled`, pick: (s, c) => {
+        nudge(s, { board: 2, morale: -2 });
+        fitness(s, [c.name], -10);
+        return `${c.p} stays, but his head is turned.`;
+      } },
+    ],
+  },
   scout: {
     title: () => 'EXTRA SCOUTING?',
     text: (c) => `The scouts offer a full video report on ${c.opp}.`,
@@ -175,13 +218,18 @@ export function thisWeek(save) {
     if (!who || player) break;
     save.seen = [...(save.seen ?? []), key]; // nobody fits this story: skip it
   }
-  save.seen = [...(save.seen ?? []), key];
+  if (key !== 'bid') save.seen = [...(save.seen ?? []), key];
   save.week = { md, key, player, choice: null, outcome: '', boost: 1, pledge: null };
+  if (key === 'bid') Object.assign(save.week, makeBid(save, player));
   return save.week;
 }
 
 function nextKey(save) {
-  const pool = Object.keys(EVENTS).filter((k) => k !== 'speech');
+  // a window is open: half the time, someone bids for one of yours (always,
+  // if a star has asked to leave)
+  const wantsOut = unhappy(save).some((u) => u.wantsOut);
+  if (EVENTS.bid.when(save) && (wantsOut || Math.random() < 0.5)) return 'bid';
+  const pool = Object.keys(EVENTS).filter((k) => k !== 'speech' && k !== 'bid');
   let fresh = pool.filter((k) => !(save.seen ?? []).includes(k));
   if (!fresh.length) {
     save.seen = [];
@@ -198,7 +246,7 @@ export function story(save, week = thisWeek(save)) {
   return {
     title: event.title(ctx),
     text: event.text(ctx),
-    options: event.options.map((o) => ({ label: o.label, hint: o.hint })),
+    options: event.options.map((o) => ({ label: o.label, hint: typeof o.hint === 'function' ? o.hint(ctx) : o.hint })),
   };
 }
 
@@ -206,7 +254,8 @@ function context(save, week) {
   const fixture = userFixture(save.season, save.clubId, week.md);
   const opp = fixture ? tableName(fixture.home === save.clubId ? fixture.away : fixture.home) : 'them';
   const p = week.player ? shortName(week.player) : '';
-  return { p, P: p.toUpperCase(), name: week.player, opp, club: getClub(save.clubId)?.name ?? '' };
+  const bid = week.buyer ? { buyer: getClub(week.buyer).name, buyerShort: getClub(week.buyer).short, fee: money(week.fee) } : {};
+  return { p, P: p.toUpperCase(), name: week.player, opp, club: getClub(save.clubId)?.name ?? '', ...bid };
 }
 
 // Answer this week's story. Returns the outcome text.

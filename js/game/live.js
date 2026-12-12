@@ -20,6 +20,8 @@ import {
 } from './engine.js';
 import { moraleBoost, afterMatchday } from './board.js';
 import { weekBoost, resolveWeek } from './events.js';
+import { boardWeek } from './boardroom.js';
+import { known, roomEffect, dressingWeek } from './dressing.js';
 import { styleOf } from './scout.js';
 import { homeEdge, derby, travelTiredness } from './home.js';
 import { getClub } from '../data.js';
@@ -85,6 +87,8 @@ export function kickOff(weather = null, km = 0) {
       eleven, bench, tactics, manual: true, travel: travel(side),
       boost: moraleBoost(save) * weekBoost(save),
       sharp: sharpness(save),
+      familiar: { ...known(save) },
+      room: roomEffect(save),
     },
     [side === 'home' ? 'away' : 'home']: { style: styleOf(opponent), travel: travel(side === 'home' ? 'away' : 'home') },
     weather,
@@ -229,7 +233,12 @@ function finish() {
   // promises from this week's news, then the board's verdict; both go in
   // the match feed under the full-time score
   const fixture = { md: live.md, home: live.home, away: live.away, hg: result.hg, ag: result.ag };
-  const news = [...resolveWeek(save, fixture, result, live.side), ...afterMatchday(save, fixture)];
+  const news = [
+    ...resolveWeek(save, fixture, result, live.side),
+    ...afterMatchday(save, fixture),
+    ...boardWeek(save, fixture),
+    ...dressingWeek(save, save.xi ?? [], live.formations[live.side]),
+  ];
   const t = live.match.t - 1;
   for (const { type, text } of news) {
     live.match.events.push({ t, minute: 'FT', side: null, type, text, player: null });

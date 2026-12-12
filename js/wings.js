@@ -1,0 +1,156 @@
+// The wings: the screen is widescreen, the teletext page sits in the middle,
+// and the spaces either side show pictures for what is on the page:
+// club badges and player photos (data/photos.json, from TheSportsDB).
+//
+//   your club + your best player   |  page  |  the next opponent + his best
+//
+// A page can put someone in the right wing instead (a player in contract
+// talks, a transfer target, a club on P200) with showFeature(). Redrawn
+// whenever the TV draws a page or a page says its state changed.
+
+import { loadSave, atTitle } from './save.js';
+import { getClub, getSquad, allClubIds, photoOf } from './data.js';
+import { shortName } from './game/squad.js';
+import { userFixture, MATCHDAYS } from './game/season.js';
+import { getReplay } from './game/live.js';
+
+const left = document.querySelector('#wing-left');
+const right = document.querySelector('#wing-right');
+const page = document.querySelector('#page');
+
+let feature = null; // { club, player? } chosen by the page on screen
+let shown = '';     // what the wings show now, so nothing redraws for no reason
+
+// e.g. showFeature({ player: 'Pedri', club: 133739 }) or showFeature(null)
+export function showFeature(f) {
+  feature = f;
+  update();
+}
+
+const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// a head and shoulders, for players without a photo
+const NOBODY = '<svg viewBox="0 0 100 110" aria-hidden="true">' +
+  '<circle cx="50" cy="34" r="20"/><path d="M8 110c0-30 18-48 42-48s42 18 42 48z"/></svg>';
+
+function badge(clubId, big = false) {
+  const club = getClub(clubId);
+  if (!club) return '';
+  const img = club.badge ? `<img src="${club.badge}/small" alt="" decoding="async">` : '';
+  return `<div class="wing-badge${big ? ' big' : ''}">${img}<span>${esc(club.short)}</span></div>`;
+}
+
+function player(p, glow = 'white') {
+  if (!p) return '';
+  const photo = photoOf(p.name);
+  const face = photo ? `<img src="${photo}/small" alt="" decoding="async" data-face>` : NOBODY;
+  return `<div class="wing-player" style="--glow: var(--tt-${glow})">` +
+    `<div class="wing-photo">${face}</div>` +
+    `<div class="wing-name">${esc(shortName(p.name))}</div>` +
+    `<div class="wing-meta">${p.pos} <b>${p.rating}</b></div></div>`;
+}
+
+// a club's best player (your players' growth counts)
+function star(clubId, save) {
+  const plus = (name) => (clubId === save?.clubId ? save.squadState?.[name]?.plus ?? 0 : 0);
+  return getSquad(clubId)
+    .map((p) => ({ ...p, rating: p.rating + plus(p.name) }))
+    .sort((a, b) => b.rating - a.rating)[0];
+}
+
+function find(name, clubId, save) {
+  const p = getSquad(clubId).find((x) => x.name === name);
+  return p && { ...p, rating: p.rating + (clubId === save?.clubId ? save.squadState?.[name]?.plus ?? 0 : 0) };
+}
+
+const label = (text) => `<div class="wing-label">${esc(text)}</div>`;
+const side = (clubId, save, glow, tag) => (tag ? label(tag) : '') + badge(clubId) + player(star(clubId, save), glow);
+
+// two clubs for the front page and the title screen, chosen once
+const pair = (() => {
+  let ids = null;
+  return () => {
+    if (!ids) {
+      const all = allClubIds();
+      const a = all[Math.floor(Math.random() * all.length)];
+      const rest = all.filter((id) => id !== a);
+      ids = [a, rest[Math.floor(Math.random() * rest.length)]];
+    }
+    return ids;
+  };
+})();
+
+function view() {
+  const number = Number(location.hash.match(/^#p(\d{3})$/)?.[1] ?? 100);
+  const save = loadSave();
+  const mine = save?.clubId;
+  const glow = save?.colour ?? 'cyan';
+
+  // a page has picked someone to show on the right
+  if (feature?.player && feature.club) {
+    const p = find(feature.player, feature.club, save);
+    const theirs = feature.club !== mine;
+    return [
+      badge(mine ?? feature.club, true),
+      (theirs ? badge(feature.club) : '') + player(p, theirs ? 'white' : glow),
+    ];
+  }
+  if (feature?.club) return [label('SCOUTING') + badge(feature.club, true), label('KEY MAN') + player(star(feature.club, save))];
+
+  // no club yet, or the title screen: two clubs, face to face
+  if (!mine || atTitle()) {
+    const [a, b] = mine ? [mine, pair()[1] === mine ? pair()[0] : pair()[1]] : pair();
+    return [side(a, save, mine ? glow : 'cyan'), side(b, save, 'magenta')];
+  }
+  if (save.sacked) return [badge(mine, true) + label('SACKED'), ''];
+
+  // a match on: home on the left, away on the right
+  const replay = getReplay();
+  if (replay && !replay.done && number === 302) {
+    return [side(replay.home, save, replay.home === mine ? glow : 'white', 'HOME'),
+      side(replay.away, save, replay.away === mine ? glow : 'white', 'AWAY')];
+  }
+
+  // otherwise: you, and who you play next
+  const fixture = save.season.played < MATCHDAYS && userFixture(save.season, mine);
+  if (!fixture) return [side(mine, save, glow, 'YOU'), label('SEASON OVER')];
+  const home = fixture.home === mine;
+  const them = home ? fixture.away : fixture.home;
+  return [side(mine, save, glow, 'YOU'), side(them, save, 'white', `NEXT · ${home ? 'HOME' : 'AWAY'}`)];
+}
+
+function update() {
+  if (!left || !right) return;
+  let html;
+  try {
+    html = view();
+  } catch {
+    return; // data not loaded yet
+  }
+  const key = html.join('|');
+  if (key === shown) return;
+  shown = key;
+  for (const [wing, content] of [[left, html[0]], [right, html[1]]]) {
+    if (wing.innerHTML === content) continue;
+    wing.classList.add('fading');
+    setTimeout(() => {
+      wing.innerHTML = content;
+      // no photo after all (offline, or gone from TheSportsDB): the outline
+      wing.querySelectorAll('img[data-face]').forEach((img) => {
+        img.addEventListener('error', () => img.replaceWith(document.createRange().createContextualFragment(NOBODY)));
+      });
+      wing.classList.remove('fading');
+    }, 160);
+  }
+}
+
+export function setupWings() {
+  if (!page) return;
+  new MutationObserver(update).observe(page, { childList: true });
+  document.addEventListener('ttfc:nav', update);
+  // a new page starts with nothing featured
+  window.addEventListener('hashchange', () => {
+    feature = null;
+  });
+  update();
+}

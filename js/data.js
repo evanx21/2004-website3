@@ -14,10 +14,13 @@ let baseSquads = null;
 let movesKey = '[]';
 
 export async function loadData() {
-  const [clubs, squads] = await Promise.all([
+  const [clubs, squads, faces] = await Promise.all([
     fetch('data/clubs.json').then((r) => r.json()),
     fetch('data/squads.json').then((r) => r.json()),
+    // photos are a nice extra: the game works without them
+    fetch('data/photos.json').then((r) => r.json()).catch(() => ({})),
   ]);
+  photos = faces;
   data.competition = clubs.competition;
   data.season = clubs.season;
   data.leagues = clubs.leagues;
@@ -50,6 +53,14 @@ function applyMoves(moves = []) {
     if (from) data.squads[from] = (data.squads[from] ?? []).filter((p) => p.name !== player.name);
     if (to) (data.squads[to] ??= []).push({ ...player });
   }
+}
+
+// A player's photo: a cutout PNG from TheSportsDB, looked up once by name
+// and kept in data/photos.json ({ name: url }). Academy kids have none.
+let photos = {};
+
+export function photoOf(name) {
+  return photos[name] ?? null;
 }
 
 // Every player name in the league (academy names must not clash).
