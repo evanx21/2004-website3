@@ -12,6 +12,7 @@
 
 import { getClub } from './data.js';
 import { MATCHDAYS, userFixture, table, ordinal } from './game/season.js';
+import { matchDate, dayMonth } from './game/dates.js';
 import { getReplay } from './game/live.js';
 import { userEleven, squadNews, tacticsOf } from './game/club.js';
 import { rating } from './game/squad.js';
@@ -68,7 +69,7 @@ function matchTile(save) {
   return tile({
     page: today ? 302 : 110, name: 'match', title: 'MATCH', colour: 'green', alert: today,
     fact: `v ${them.short} (${home ? 'H' : 'A'})`,
-    chart: today ? 'KICK OFF TODAY' : `SAT · MD ${fixture.md + 1}/${MATCHDAYS}`,
+    chart: today ? 'KICK OFF TODAY' : `MD${fixture.md + 1} · ${dayMonth(matchDate(save.season, fixture.md)).toUpperCase()}`,
   });
 }
 
@@ -99,7 +100,7 @@ function squadTile(save) {
   const fact = roomLost(save) ? 'ROOM LOST!' : sulking ? `${sulking} UNHAPPY`
     : out ? `XI ${Math.round(rating(xi))} · ${out} OUT` : `XI RATED ${Math.round(rating(xi))}`;
   return tile({
-    page: 310, name: 'squad', title: 'SQUAD', colour: roomLost(save) ? 'red' : 'yellow', alert: out > 0 || sulking > 0 || roomLost(save),
+    page: 130, name: 'squad', title: 'SQUAD', colour: roomLost(save) ? 'red' : 'yellow', alert: out > 0 || sulking > 0 || roomLost(save),
     fact,
     chart: bar(fitness, fitness >= 85 ? 'green' : fitness >= 70 ? 'yellow' : 'red') + ` ${fitness}%`,
   });

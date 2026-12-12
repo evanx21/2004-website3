@@ -2,11 +2,12 @@
 // (game/career.js), and one long-term goal: win the title with as many of
 // the 20 clubs as you can.
 
-import { row, bigRow, blank, fg, esc } from '../teletext.js';
+import { row, bigRow, blank, fg, esc, meter } from '../teletext.js';
 import { getClub, allClubIds } from '../data.js';
 import { loadSave } from '../save.js';
 import { loadCareer, careerSummary } from '../game/career.js';
 import { ordinal, seasonLabel } from '../game/season.js';
+import { reputation, repWord } from '../game/reputation.js';
 
 const SHOWN = 12;
 
@@ -15,6 +16,7 @@ function entryRow(e) {
   const short = getClub(e.clubId)?.short ?? '???';
   const season = e.season.replace(/^\d\d/, '');
   const mark = e.sacked ? fg('red', 'SACKED')
+    : e.place === 1 && e.tier === 2 ? fg('green', '★ 2ND DIV')
     : e.place === 1 ? fg('yellow', '★ TITLE')
       : e.met ? fg('green', '✓') : fg('red', '✗');
   return row(' ' + fg('white', season) + '  ' + fg('cyan', short) + '  ' +
@@ -36,7 +38,7 @@ export default {
     const save = loadSave();
     const now = save?.clubId && !save.sacked
       ? row(fg('green', ` Now: ${getClub(save.clubId).name}, ${seasonLabel(save.season)}, MD ${save.season.played}`))
-      : row(fg('green', ' Now: out of work. Pick a club on 200.'));
+      : row(fg('green', ' Now: out of work. Find a job on 180.'));
 
     const rows = [
       row(fg('white', ' CAREER RECORD'), 'blue'),
@@ -45,7 +47,8 @@ export default {
         fg('white', ` · ${sum.seasons} SEASON${sum.seasons === 1 ? '' : 'S'}`)),
       row(fg('white', ` Targets met ${sum.targetsMet} · Sacked ${sum.sackings}`)),
       row(fg('cyan', ` Champions with ${sum.titleClubs} of ${allClubIds().length} clubs.`)),
-      blank(),
+      row(fg('cyan', ' REPUTATION ') + meter(reputation(), 'Reputation', 'short') +
+        fg('white', ` ${String(reputation()).padStart(2)} `) + fg('yellow', repWord())),
     ];
 
     if (!list.length) {

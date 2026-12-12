@@ -19,7 +19,7 @@
 // "not for sale". Stories about your own players are just talk; real bids
 // for them come in the weekly news (events.js).
 
-import { getSquad, getClub, allClubIds } from '../data.js';
+import { getSquad, getClub, allClubIds, secondClubIds, tierOf } from '../data.js';
 import { windowOpen, price, MAX_SQUAD, MIN_SQUAD } from './transfers.js';
 import { target, confidence } from './board.js';
 
@@ -67,9 +67,9 @@ export function wire(save) {
     }
   }
 
-  // a window always brings a surprise or two, straight to HERE WE GO
+  // each window week brings a surprise, straight to HERE WE GO
   if (open) {
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 1; i++) {
       const s = rumour(save, [...stories, ...items], false);
       if (s && move(save, s)) items.push({ ...s, kind: 'done', source: 'insider', stage: 'done' });
     }
@@ -100,12 +100,19 @@ export function wire(save) {
 function rumour(save, taken, mine) {
   const busy = new Set(taken.map((s) => s.player));
   const clubs = allClubIds().filter((id) => id !== save.clubId);
-  const from = mine ? save.clubId : pick(clubs);
-  const players = getSquad(from).filter((p) => p.rating >= 78 && !busy.has(p.name));
+  // a Second Division club now and then: its best young player wants a step up
+  const below = secondClubIds().filter((id) => id !== save.clubId);
+  const from = mine ? save.clubId : below.length && Math.random() < 0.3 ? pick(below) : pick(clubs);
+  const good = tierOf(from) === 2 ? 74 : 78;
+  const players = getSquad(from).filter((p) => p.rating >= good && !busy.has(p.name));
   if (!players.length) return null;
   const p = pick(players);
   const size = target(from).place;
-  const buyers = clubs.filter((id) => id !== from && target(id).place <= size + 2);
+  // a big name goes to a club as big or bigger; a Second Division talent
+  // to a Super League side that isn't one of the giants
+  const buyers = tierOf(from) === 2
+    ? clubs.filter((id) => target(id).place >= 5)
+    : clubs.filter((id) => id !== from && target(id).place <= size + 2);
   if (!buyers.length) return null;
   const to = pick(buyers);
   const { cost, untouchable } = price(save, from, p);
@@ -120,8 +127,8 @@ function move(save, s) {
   const p = seller.find((x) => x.name === s.player);
   if (!p || seller.length <= MIN_SQUAD || buyer.length >= MAX_SQUAD) return false;
   if (seller.filter((x) => x.pos === p.pos).length <= MIN_POS[p.pos]) return false;
-  const { name, pos, role, rating } = p;
-  (save.moves ??= []).push({ player: { name, pos, role, rating }, from: s.from, to: s.to });
+  const { name, pos, role, rating, nat, born } = p; // nat, born: academy kids (contracts.js)
+  (save.moves ??= []).push({ player: { name, pos, role, rating, nat, born }, from: s.from, to: s.to });
   return true;
 }
 

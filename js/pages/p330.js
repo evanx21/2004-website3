@@ -14,6 +14,7 @@ import { FORMATIONS, INSTRUCTIONS, tacticEffect } from '../game/tactics.js';
 import { STYLES, styleOf, matchup } from '../game/scout.js';
 import { userFixture } from '../game/season.js';
 import { getClub } from '../data.js';
+import { shortName, shapeOf } from '../game/squad.js';
 import { lineupPitch } from '../lineup.js';
 import { familiarity, familiarEffect, known } from '../game/dressing.js';
 
@@ -86,6 +87,11 @@ function noteRows(tactics) {
   return [0, 1].map((i) => (lines[i] ? row(fg('green', ' ' + esc(lines[i]))) : blank()));
 }
 
+const coachName = (id) => {
+  const name = getClub(id)?.coach?.name;
+  return name ? shortName(name).slice(0, 12) : 'Their coach';
+};
+
 // two rows: the opponent's style, then how your plan fares against it
 function scoutRows(save, tactics) {
   const fixture = !save.sacked && userFixture(save.season, save.clubId);
@@ -100,7 +106,9 @@ function scoutRows(save, tactics) {
     result === 'miss' ? fg('red', ` ✗ ${style.feeds.name} suits them. Change it!`) :
     fg('yellow', ' TIP ') + fg('white', style.tip);
   return [
-    row(fg('cyan', ' SCOUT ') + fg('magenta', getClub(opponent).short) + fg('white', ': ' + style.blurb)),
+    // " SCOUT MUN Pochettino · 4-2-3-1 PRESSING": their coach and his way
+    row(fg('cyan', ' SCOUT ') + fg('magenta', getClub(opponent).short) +
+      fg('white', ` ${coachName(opponent)} · ${shapeOf(opponent)} `) + fg('yellow', style.label)),
     row(verdict),
   ];
 }

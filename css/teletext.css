@@ -27,8 +27,10 @@
   --tt-cyan: #6fe6f2;
   --tt-white: #eef0f2;
   --tt-band: #2c48c9; /* the blue used behind text */
+  --ink: #0a0e1a;     /* the dark the club colours are mixed into */
 
-  --font: "Blocks", "JetBrains Mono", monospace;
+  --font: "Blocks", "IBM Plex Mono", "JetBrains Mono", monospace;
+  --head: "Space Grotesk", system-ui, sans-serif; /* big headings */
   --row: 1.12; /* row height, in em */
   --stretch: 1.2;
 }
@@ -43,7 +45,15 @@
   overflow: hidden;
   container-type: size;
   border-radius: 6px;
-  background: radial-gradient(ellipse at 50% 45%, #0d1012, #000 75%);
+  /* the club's colours, deep and dark: one glows from the top left, the
+     other from the bottom right (router.js sets --club-a / --club-b) */
+  --club-a: #2a3a7a;
+  --club-b: #3a2a6a;
+  background:
+    radial-gradient(ellipse 80% 90% at 0% 0%, color-mix(in srgb, var(--club-a) 72%, transparent), transparent 72%),
+    radial-gradient(ellipse 75% 85% at 100% 100%, color-mix(in srgb, var(--club-b) 65%, transparent), transparent 72%),
+    linear-gradient(155deg, color-mix(in srgb, var(--club-a) 30%, var(--ink)), var(--ink) 55%, color-mix(in srgb, var(--club-b) 25%, var(--ink)));
+  transition: background 600ms ease;
 }
 
 /* phones: a squarer screen, like a portable TV, so the text can be bigger */
@@ -62,9 +72,9 @@
   pointer-events: none;
   border-radius: inherit;
   background:
-    radial-gradient(ellipse 55% 35% at 28% 18%, rgb(255 255 255 / 0.07), transparent 70%),
-    radial-gradient(ellipse at center, transparent 70%, rgb(0 0 0 / 0.35) 100%);
-  box-shadow: inset 0 0 24px rgb(0 0 0 / 0.8);
+    radial-gradient(ellipse 55% 35% at 28% 18%, rgb(255 255 255 / 0.06), transparent 70%),
+    radial-gradient(ellipse at center, transparent 72%, rgb(0 0 0 / 0.25) 100%);
+  box-shadow: inset 0 0 24px rgb(0 0 0 / 0.55);
 }
 
 /* scanlines */
@@ -74,7 +84,7 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 3px);
+  background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 3px); /* faint now: a modern set */
 }
 
 .page-grid {
@@ -88,8 +98,8 @@
   color: var(--tt-white);
   transform: scaleX(var(--stretch));
   transform-origin: 50% 0;
-  /* a soft glow, like a screen, not a neon sign */
-  text-shadow: 0 0 0.35em color-mix(in srgb, currentColor 22%, transparent);
+  /* crisp text with a soft shadow, so it reads on any club colour */
+  text-shadow: 0 0.06em 0.18em rgb(0 0 0 / 0.45);
 }
 
 .row {
@@ -312,14 +322,21 @@
 }
 
 /* double height: the row takes two lines and the text is stretched down */
+/* big headings: a modern sans, twice the height of a row. The page is
+   stretched sideways, so squeeze the heading back to its real shape. */
 .row.dh {
   height: calc(2em * var(--row));
+  font-family: "Blocks", var(--head);
   font-weight: 700;
+  font-size: 1em;
 }
 
 .row.dh > span {
   display: inline-block;
-  transform: scaleY(2);
+  font-size: 1.55em;
+  line-height: calc(2 * var(--row) / 1.55);
+  letter-spacing: 0.01em;
+  transform: scaleX(calc(1 / var(--stretch)));
   transform-origin: 0 0;
 }
 
@@ -336,7 +353,7 @@
 .bg-red     { background: var(--tt-red); }
 .bg-green   { background: var(--tt-green); }
 .bg-yellow  { background: var(--tt-yellow); }
-.bg-blue    { background: var(--tt-band); }
+.bg-blue    { background: color-mix(in srgb, var(--club-a, var(--tt-band)) 45%, rgb(255 255 255 / 0.1)); } /* bands: glass tinted with the club colour */
 .bg-magenta { background: var(--tt-magenta); }
 .bg-cyan    { background: var(--tt-cyan); }
 .bg-white   { background: var(--tt-white); }
@@ -750,8 +767,13 @@
   column-gap: 1ch;
   min-width: 0;
   padding: 0 0.6ch 0 0.5ch;
+  /* frosted glass over the club gradient */
+  border: 1px solid rgb(255 255 255 / 0.12);
   border-left: 0.4ch solid var(--accent);
-  background: rgb(255 255 255 / 0.06);
+  border-radius: 0.35em;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.04));
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0.2em 0.6em rgb(0 0 0 / 0.22);
   color: var(--tt-white);
   text-decoration: none;
   white-space: nowrap;
@@ -804,7 +826,8 @@
 }
 
 .hub-text b {
-  font-weight: inherit;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--accent);
 }
 
@@ -904,3 +927,26 @@
 .board-trend polyline { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .board-trend polyline.up { stroke: var(--tt-green); }
 .board-trend polyline.down { stroke: var(--tt-red); }
+
+/* ---------- P160: the market's filters (club, nation, age) ----------
+   A native dropdown, dressed as teletext: cyan text on black, no box. */
+.tt-select {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  line-height: inherit;
+  color: var(--tt-cyan);
+  background: #000;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 9ch;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.tt-select[data-filter="nat"] { width: 13ch; }
+.tt-select.on { color: var(--tt-yellow); } /* a filter is on */
+.tt-select:hover,
+.tt-select:focus-visible { background: var(--tt-blue); color: var(--tt-white); outline: none; }
+.tt-select option { background: #000; color: var(--tt-white); }

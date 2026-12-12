@@ -6,51 +6,106 @@
       "key": "eng",
       "name": "England",
       "clubs": [
-        { "id": 133604, "ea": 1, "eaSlug": "arsenal", "name": "Arsenal",           "short": "ARS", "strength": 86, "style": "possession", "city": "London", "country": "GB", "stadium": "Emirates Stadium", "badge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png" },
-        { "id": 133610, "ea": 5, "eaSlug": "chelsea", "name": "Chelsea",           "short": "CHE", "strength": 82, "style": "counter", "city": "London", "country": "GB", "stadium": "Stamford Bridge", "badge": "https://r2.thesportsdb.com/images/media/team/badge/pbf4ul1782638263.png" },
-        { "id": 133602, "ea": 9, "eaSlug": "liverpool", "name": "Liverpool",         "short": "LIV", "strength": 85, "style": "press", "city": "Liverpool", "country": "GB", "stadium": "Anfield", "badge": "https://r2.thesportsdb.com/images/media/team/badge/kfaher1737969724.png" },
-        { "id": 133613, "ea": 10, "eaSlug": "manchester-city", "name": "Manchester City",   "short": "MCI", "strength": 86, "style": "possession", "city": "Manchester", "country": "GB", "stadium": "Etihad Stadium", "badge": "https://r2.thesportsdb.com/images/media/team/badge/vwpvry1467462651.png" },
-        { "id": 133612, "ea": 11, "eaSlug": "man-utd", "name": "Manchester United", "short": "MUN", "strength": 82, "style": "wings", "city": "Manchester", "country": "GB", "stadium": "Old Trafford", "badge": "https://r2.thesportsdb.com/images/media/team/badge/xzqdr11517660252.png" },
-        { "id": 133616, "ea": 18, "eaSlug": "spurs", "name": "Tottenham Hotspur", "short": "TOT", "strength": 80, "style": "press", "city": "London", "country": "GB", "stadium": "Tottenham Hotspur Stadium", "badge": "https://r2.thesportsdb.com/images/media/team/badge/dfyfhl1604094109.png" }
+        { "id": 133604, "ea": 1, "eaSlug": "arsenal", "name": "Arsenal",           "short": "ARS", "strength": 86, "style": "possession", "city": "London", "country": "GB", "stadium": "Emirates Stadium", "badge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png", "colours": ["#DB0007", "#FFFFFF"], "coach": {"name": "Mikel Arteta", "nat": "Spain", "formation": "4-3-3", "style": "possession", "blurb": "Control, set-piece threat"} },
+        { "id": 133610, "ea": 5, "eaSlug": "chelsea", "name": "Chelsea",           "short": "CHE", "strength": 82, "style": "counter", "city": "London", "country": "GB", "stadium": "Stamford Bridge", "badge": "https://r2.thesportsdb.com/images/media/team/badge/pbf4ul1782638263.png", "colours": ["#034694", "#FFFFFF"], "coach": {"name": "Xabi Alonso", "nat": "Spain", "formation": "3-5-2", "style": "possession", "blurb": "Patient build, wing-backs"} },
+        { "id": 133602, "ea": 9, "eaSlug": "liverpool", "name": "Liverpool",         "short": "LIV", "strength": 85, "style": "press", "city": "Liverpool", "country": "GB", "stadium": "Anfield", "badge": "https://r2.thesportsdb.com/images/media/team/badge/kfaher1737969724.png", "colours": ["#C8102E", "#FFFFFF"], "coach": {"name": "Andoni Iraola", "nat": "Spain", "formation": "4-2-3-1", "style": "press", "blurb": "Relentless high press"} },
+        { "id": 133613, "ea": 10, "eaSlug": "manchester-city", "name": "Manchester City",   "short": "MCI", "strength": 86, "style": "possession", "city": "Manchester", "country": "GB", "stadium": "Etihad Stadium", "badge": "https://r2.thesportsdb.com/images/media/team/badge/vwpvry1467462651.png", "colours": ["#6CABDD", "#FFFFFF"], "coach": {"name": "Enzo Maresca", "nat": "Italy", "formation": "4-2-3-1", "style": "possession", "blurb": "Slow build, keep the ball"} },
+        { "id": 133612, "ea": 11, "eaSlug": "man-utd", "name": "Manchester United", "short": "MUN", "strength": 82, "style": "wings", "city": "Manchester", "country": "GB", "stadium": "Old Trafford", "badge": "https://r2.thesportsdb.com/images/media/team/badge/xzqdr11517660252.png", "colours": ["#DA291C", "#000000"], "coach": {"name": "Mauricio Pochettino", "nat": "Argentina", "formation": "4-2-3-1", "style": "press", "blurb": "Energetic press, quick play"} },
+        { "id": 133616, "ea": 18, "eaSlug": "spurs", "name": "Tottenham Hotspur", "short": "TOT", "strength": 80, "style": "press", "city": "London", "country": "GB", "stadium": "Tottenham Hotspur Stadium", "badge": "https://r2.thesportsdb.com/images/media/team/badge/dfyfhl1604094109.png", "colours": ["#FFFFFF", "#132257"], "coach": {"name": "Roberto De Zerbi", "nat": "Italy", "formation": "4-2-3-1", "style": "possession", "blurb": "Baits the press, plays out"} }
       ]
     },
     {
       "key": "esp",
       "name": "Spain",
       "clubs": [
-        { "id": 133727, "ea": 448, "eaSlug": "athletic-club", "name": "Athletic Club",   "short": "ATH", "strength": 81, "style": "press", "city": "Bilbao", "country": "ES", "stadium": "San Mamés", "badge": "https://r2.thesportsdb.com/images/media/team/badge/68w7fe1639408210.png" },
-        { "id": 133729, "ea": 240, "eaSlug": "atletico-de-madrid", "name": "Atletico Madrid", "short": "ATM", "strength": 84, "style": "bus", "city": "Madrid", "country": "ES", "stadium": "Metropolitano", "badge": "https://r2.thesportsdb.com/images/media/team/badge/0ulh3q1719984315.png" },
-        { "id": 133739, "ea": 241, "eaSlug": "fc-barcelona", "name": "Barcelona",       "short": "BAR", "strength": 86, "style": "possession", "city": "Barcelona", "country": "ES", "stadium": "Spotify Camp Nou", "badge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png" },
-        { "id": 133738, "ea": 243, "eaSlug": "real-madrid", "name": "Real Madrid",     "short": "RMA", "strength": 87, "style": "counter", "city": "Madrid", "country": "ES", "stadium": "Santiago Bernabéu", "badge": "https://r2.thesportsdb.com/images/media/team/badge/vwvwrw1473502969.png" }
+        { "id": 133727, "ea": 448, "eaSlug": "athletic-club", "name": "Athletic Club",   "short": "ATH", "strength": 81, "style": "press", "city": "Bilbao", "country": "ES", "stadium": "San Mamés", "badge": "https://r2.thesportsdb.com/images/media/team/badge/68w7fe1639408210.png", "colours": ["#EE2523", "#FFFFFF"], "coach": {"name": "Edin Terzić", "nat": "Germany", "formation": "4-2-3-1", "style": "press", "blurb": "Intense press, fast wingers"} },
+        { "id": 133729, "ea": 240, "eaSlug": "atletico-de-madrid", "name": "Atletico Madrid", "short": "ATM", "strength": 84, "style": "bus", "city": "Madrid", "country": "ES", "stadium": "Metropolitano", "badge": "https://r2.thesportsdb.com/images/media/team/badge/0ulh3q1719984315.png", "colours": ["#CB3524", "#272E61"], "coach": {"name": "Diego Simeone", "nat": "Argentina", "formation": "4-4-2", "style": "bus", "blurb": "Compact block, fast breaks"} },
+        { "id": 133739, "ea": 241, "eaSlug": "fc-barcelona", "name": "Barcelona",       "short": "BAR", "strength": 86, "style": "possession", "city": "Barcelona", "country": "ES", "stadium": "Spotify Camp Nou", "badge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png", "colours": ["#A50044", "#004D98"], "coach": {"name": "Hansi Flick", "nat": "Germany", "formation": "4-2-3-1", "style": "press", "blurb": "Very high line, hard press"} },
+        { "id": 133738, "ea": 243, "eaSlug": "real-madrid", "name": "Real Madrid",     "short": "RMA", "strength": 87, "style": "counter", "city": "Madrid", "country": "ES", "stadium": "Santiago Bernabéu", "badge": "https://r2.thesportsdb.com/images/media/team/badge/vwvwrw1473502969.png", "colours": ["#FFFFFF", "#00529F"], "coach": {"name": "José Mourinho", "nat": "Portugal", "formation": "4-2-3-1", "style": "counter", "blurb": "Solid shape, lethal breaks"} }
       ]
     },
     {
       "key": "ita",
       "name": "Italy",
       "clubs": [
-        { "id": 133667, "ea": 131681, "eaSlug": "milano-fc", "name": "AC Milan", "short": "MIL", "strength": 82, "style": "wings", "city": "Milan", "country": "IT", "stadium": "San Siro", "badge": "https://r2.thesportsdb.com/images/media/team/badge/wvspur1448806617.png" },
-        { "id": 133681, "ea": 131682, "eaSlug": "lombardia-fc", "name": "Inter",    "short": "INT", "strength": 84, "style": "counter", "city": "Milan", "country": "IT", "stadium": "San Siro", "badge": "https://r2.thesportsdb.com/images/media/team/badge/ryhu6d1617113103.png" },
-        { "id": 133676, "ea": 45, "eaSlug": "juventus", "name": "Juventus", "short": "JUV", "strength": 81, "style": "bus", "city": "Turin", "country": "IT", "stadium": "Allianz Stadium", "badge": "https://r2.thesportsdb.com/images/media/team/badge/uxf0gr1742983727.png" },
-        { "id": 133670, "ea": 48, "eaSlug": "ssc-napoli", "name": "Napoli",   "short": "NAP", "strength": 82, "style": "counter", "city": "Naples", "country": "IT", "stadium": "Stadio Maradona", "badge": "https://r2.thesportsdb.com/images/media/team/badge/l8qyxv1742982541.png" }
+        { "id": 133667, "ea": 131681, "eaSlug": "milano-fc", "name": "AC Milan", "short": "MIL", "strength": 82, "style": "wings", "city": "Milan", "country": "IT", "stadium": "San Siro", "badge": "https://r2.thesportsdb.com/images/media/team/badge/wvspur1448806617.png", "colours": ["#FB090B", "#000000"], "coach": {"name": "Rúben Amorim", "nat": "Portugal", "formation": "3-5-2", "style": "press", "blurb": "Back three, fast transitions"} },
+        { "id": 133681, "ea": 131682, "eaSlug": "lombardia-fc", "name": "Inter",    "short": "INT", "strength": 84, "style": "counter", "city": "Milan", "country": "IT", "stadium": "San Siro", "badge": "https://r2.thesportsdb.com/images/media/team/badge/ryhu6d1617113103.png", "colours": ["#0068A8", "#000000"], "coach": {"name": "Cristian Chivu", "nat": "Romania", "formation": "3-5-2", "style": "wings", "blurb": "Wing-backs bomb forward"} },
+        { "id": 133676, "ea": 45, "eaSlug": "juventus", "name": "Juventus", "short": "JUV", "strength": 81, "style": "bus", "city": "Turin", "country": "IT", "stadium": "Allianz Stadium", "badge": "https://r2.thesportsdb.com/images/media/team/badge/uxf0gr1742983727.png", "colours": ["#FFFFFF", "#000000"], "coach": {"name": "Luciano Spalletti", "nat": "Italy", "formation": "3-5-2", "style": "possession", "blurb": "Fluid build-up, back three"} },
+        { "id": 133670, "ea": 48, "eaSlug": "ssc-napoli", "name": "Napoli",   "short": "NAP", "strength": 82, "style": "counter", "city": "Naples", "country": "IT", "stadium": "Stadio Maradona", "badge": "https://r2.thesportsdb.com/images/media/team/badge/l8qyxv1742982541.png", "colours": ["#12A0D7", "#FFFFFF"], "coach": {"name": "Massimiliano Allegri", "nat": "Italy", "formation": "3-5-2", "style": "counter", "blurb": "Pragmatic, sits and strikes"} }
       ]
     },
     {
       "key": "ger",
       "name": "Germany",
       "clubs": [
-        { "id": 133666, "ea": 32, "eaSlug": "leverkusen", "name": "Bayer Leverkusen",  "short": "LEV", "strength": 80, "style": "press", "city": "Leverkusen", "country": "DE", "stadium": "BayArena", "badge": "https://r2.thesportsdb.com/images/media/team/badge/3x9k851726760113.png" },
-        { "id": 133664, "ea": 21, "eaSlug": "fc-bayern-munchen", "name": "Bayern Munich",     "short": "BAY", "strength": 87, "style": "possession", "city": "Munich", "country": "DE", "stadium": "Allianz Arena", "badge": "https://r2.thesportsdb.com/images/media/team/badge/01ogkh1716960412.png" },
-        { "id": 133650, "ea": 22, "eaSlug": "borussia-dortmund", "name": "Borussia Dortmund", "short": "BVB", "strength": 83, "style": "press", "city": "Dortmund", "country": "DE", "stadium": "Signal Iduna Park", "badge": "https://r2.thesportsdb.com/images/media/team/badge/tqo8ge1716960353.png" }
+        { "id": 133666, "ea": 32, "eaSlug": "leverkusen", "name": "Bayer Leverkusen",  "short": "LEV", "strength": 80, "style": "press", "city": "Leverkusen", "country": "DE", "stadium": "BayArena", "badge": "https://r2.thesportsdb.com/images/media/team/badge/3x9k851726760113.png", "colours": ["#E32221", "#000000"], "coach": {"name": "Carles Martínez Novell", "nat": "Spain", "formation": "3-5-2", "style": "press", "blurb": "Young side, aggressive press"} },
+        { "id": 133664, "ea": 21, "eaSlug": "fc-bayern-munchen", "name": "Bayern Munich",     "short": "BAY", "strength": 87, "style": "possession", "city": "Munich", "country": "DE", "stadium": "Allianz Arena", "badge": "https://r2.thesportsdb.com/images/media/team/badge/01ogkh1716960412.png", "colours": ["#DC052D", "#FFFFFF"], "coach": {"name": "Vincent Kompany", "nat": "Belgium", "formation": "4-2-3-1", "style": "possession", "blurb": "Dominant, very high line"} },
+        { "id": 133650, "ea": 22, "eaSlug": "borussia-dortmund", "name": "Borussia Dortmund", "short": "BVB", "strength": 83, "style": "press", "city": "Dortmund", "country": "DE", "stadium": "Signal Iduna Park", "badge": "https://r2.thesportsdb.com/images/media/team/badge/tqo8ge1716960353.png", "colours": ["#FDE100", "#000000"], "coach": {"name": "Niko Kovač", "nat": "Croatia", "formation": "3-5-2", "style": "counter", "blurb": "Solid back three, direct"} }
       ]
     },
     {
       "key": "fra",
       "name": "France",
       "clubs": [
-        { "id": 133707, "ea": 219, "eaSlug": "om", "name": "Marseille", "short": "MAR", "strength": 77, "style": "bus", "city": "Marseille", "country": "FR", "stadium": "Stade Vélodrome", "badge": "https://r2.thesportsdb.com/images/media/team/badge/c6bazh1779212287.png" },
-        { "id": 133823, "ea": 69, "eaSlug": "as-monaco", "name": "Monaco",    "short": "MON", "strength": 78, "style": "wings", "city": "Monaco", "country": "MC", "stadium": "Stade Louis II", "badge": "https://r2.thesportsdb.com/images/media/team/badge/exjf5l1678808044.png" },
-        { "id": 133714, "ea": 73, "eaSlug": "paris-sg", "name": "Paris SG",  "short": "PSG", "strength": 88, "style": "possession", "city": "Paris", "country": "FR", "stadium": "Parc des Princes", "badge": "https://r2.thesportsdb.com/images/media/team/badge/rwqrrq1473504808.png" }
+        { "id": 133707, "ea": 219, "eaSlug": "om", "name": "Marseille", "short": "MAR", "strength": 77, "style": "bus", "city": "Marseille", "country": "FR", "stadium": "Stade Vélodrome", "badge": "https://r2.thesportsdb.com/images/media/team/badge/c6bazh1779212287.png", "colours": ["#FFFFFF", "#2FAEE0"], "coach": {"name": "Bruno Génésio", "nat": "France", "formation": "4-2-3-1", "style": "possession", "blurb": "Attacking, ball-playing"} },
+        { "id": 133823, "ea": 69, "eaSlug": "as-monaco", "name": "Monaco",    "short": "MON", "strength": 78, "style": "wings", "city": "Monaco", "country": "MC", "stadium": "Stade Louis II", "badge": "https://r2.thesportsdb.com/images/media/team/badge/exjf5l1678808044.png", "colours": ["#E7192E", "#FFFFFF"], "coach": {"name": "Filipe Luís", "nat": "Brazil", "formation": "4-2-3-1", "style": "possession", "blurb": "Short passing, high press"} },
+        { "id": 133714, "ea": 73, "eaSlug": "paris-sg", "name": "Paris SG",  "short": "PSG", "strength": 88, "style": "possession", "city": "Paris", "country": "FR", "stadium": "Parc des Princes", "badge": "https://r2.thesportsdb.com/images/media/team/badge/rwqrrq1473504808.png", "colours": ["#004170", "#DA291C"], "coach": {"name": "Luis Enrique", "nat": "Spain", "formation": "4-3-3", "style": "press", "blurb": "Fluid attack, swarm press"} }
       ]
     }
-  ]
+  ],
+  "second": {
+    "competition": "Second Division",
+    "leagues": [
+      {
+        "key": "eng",
+        "name": "England",
+        "clubs": [
+        { "id": 133601, "ea": 2, "eaSlug": "aston-villa", "name": "Aston Villa", "short": "AVL", "strength": 80, "style": "possession", "city": "Birmingham", "country": "GB", "stadium": "Villa Park", "badge": "https://r2.thesportsdb.com/images/media/team/badge/uwzw561787679026.png", "colours": ["#670E36", "#95BFE5"], "coach": {"name": "Unai Emery", "nat": "Spain", "formation": "4-2-3-1", "style": "possession", "blurb": "High line, offside trap"} },
+        { "id": 134777, "ea": 13, "eaSlug": "newcastle-utd", "name": "Newcastle United", "short": "NEW", "strength": 80, "style": "press", "city": "Newcastle", "country": "GB", "stadium": "St James' Park", "badge": "https://r2.thesportsdb.com/images/media/team/badge/kwaz8w1793219401.png", "colours": ["#000000", "#FFFFFF"], "coach": {"name": "Matthias Jaissle", "nat": "Germany", "formation": "4-4-2", "style": "press", "blurb": "RB-style press, vertical"} },
+        { "id": 133619, "ea": 1808, "eaSlug": "brighton", "name": "Brighton & Hove Albion", "short": "BHA", "strength": 78, "style": "possession", "city": "Brighton", "country": "GB", "stadium": "Amex Stadium", "badge": "https://r2.thesportsdb.com/images/media/team/badge/ywypts1448810904.png", "colours": ["#0057B8", "#FFFFFF"], "coach": {"name": "Fabian Hürzeler", "nat": "Germany", "formation": "4-2-3-1", "style": "possession", "blurb": "Brave build-up from back"} },
+        { "id": 133720, "ea": 14, "eaSlug": "nott-m-forest", "name": "Nottingham Forest", "short": "NFO", "strength": 80, "style": "counter", "city": "Nottingham", "country": "GB", "stadium": "City Ground", "badge": "https://r2.thesportsdb.com/images/media/team/badge/sar2y41781740886.png", "colours": ["#DD0000", "#FFFFFF"], "coach": {"name": "Oliver Glasner", "nat": "Austria", "formation": "3-5-2", "style": "counter", "blurb": "Back three, fast breaks"} }
+        ]
+      },
+      {
+        "key": "esp",
+        "name": "Spain",
+        "clubs": [
+        { "id": 133740, "ea": 483, "eaSlug": "villarreal-cf", "name": "Villarreal", "short": "VIL", "strength": 80, "style": "press", "city": "Villarreal", "country": "ES", "stadium": "Estadio de la Cerámica", "badge": "https://r2.thesportsdb.com/images/media/team/badge/vrypqy1473503073.png", "colours": ["#FFE114", "#005187"], "coach": {"name": "Iñigo Pérez", "nat": "Spain", "formation": "4-2-3-1", "style": "press", "blurb": "Intense, high-energy press"} },
+        { "id": 133722, "ea": 449, "eaSlug": "real-betis", "name": "Real Betis", "short": "BET", "strength": 80, "style": "possession", "city": "Seville", "country": "ES", "stadium": "La Cartuja", "badge": "https://r2.thesportsdb.com/images/media/team/badge/2oqulv1663245386.png", "colours": ["#00954C", "#FFFFFF"], "coach": {"name": "Manuel Pellegrini", "nat": "Chile", "formation": "4-2-3-1", "style": "possession", "blurb": "Technical, patient passing"} },
+        { "id": 133724, "ea": 457, "eaSlug": "real-sociedad", "name": "Real Sociedad", "short": "RSO", "strength": 79, "style": "press", "city": "San Sebastián", "country": "ES", "stadium": "Anoeta", "badge": "https://r2.thesportsdb.com/images/media/team/badge/vptvpr1473502986.png", "colours": ["#0067B1", "#FFFFFF"], "coach": {"name": "Pellegrino Matarazzo", "nat": "USA", "formation": "4-4-2", "style": "press", "blurb": "Compact, hard-running press"} },
+        { "id": 133735, "ea": 481, "eaSlug": "sevilla-fc", "name": "Sevilla", "short": "SEV", "strength": 76, "style": "counter", "city": "Seville", "country": "ES", "stadium": "Ramón Sánchez-Pizjuán", "badge": "https://r2.thesportsdb.com/images/media/team/badge/vpsqqx1473502977.png", "colours": ["#FFFFFF", "#D81920"], "coach": {"name": "Luis García Plaza", "nat": "Spain", "formation": "4-4-2", "style": "counter", "blurb": "Organised, quick to break"} }
+        ]
+      },
+      {
+        "key": "ita",
+        "name": "Italy",
+        "clubs": [
+        { "id": 133682, "ea": 52, "eaSlug": "as-roma", "name": "Roma", "short": "ROM", "strength": 81, "style": "press", "city": "Rome", "country": "IT", "stadium": "Stadio Olimpico", "badge": "https://r2.thesportsdb.com/images/media/team/badge/jwro2s1760820674.png", "colours": ["#8E1F2F", "#F0BC42"], "coach": {"name": "Gian Piero Gasperini", "nat": "Italy", "formation": "3-5-2", "style": "press", "blurb": "Man-to-man press all over"} },
+        { "id": 134782, "ea": 115845, "eaSlug": "bergamo-calcio", "name": "Atalanta", "short": "ATA", "strength": 80, "style": "possession", "city": "Bergamo", "country": "IT", "stadium": "Gewiss Stadium", "badge": "https://r2.thesportsdb.com/images/media/team/badge/qix5ku1780561327.png", "colours": ["#1E71B8", "#000000"], "coach": {"name": "Maurizio Sarri", "nat": "Italy", "formation": "4-3-3", "style": "possession", "blurb": "Sarriball, one-touch play"} },
+        { "id": 133668, "ea": 115841, "eaSlug": "ss-lazio", "name": "Lazio", "short": "LAZ", "strength": 78, "style": "press", "city": "Rome", "country": "IT", "stadium": "Stadio Olimpico", "badge": "https://r2.thesportsdb.com/images/media/team/badge/rwqyvs1448806608.png", "colours": ["#87D8F7", "#FFFFFF"], "coach": {"name": "Gennaro Gattuso", "nat": "Italy", "formation": "4-3-3", "style": "press", "blurb": "Grit, effort, high press"} },
+        { "id": 133674, "ea": 110374, "eaSlug": "fiorentina", "name": "Fiorentina", "short": "FIO", "strength": 78, "style": "counter", "city": "Florence", "country": "IT", "stadium": "Stadio Artemio Franchi", "badge": "https://r2.thesportsdb.com/images/media/team/badge/hc8nhu1656098030.png", "colours": ["#482E92", "#FFFFFF"], "coach": {"name": "Paolo Vanoli", "nat": "Italy", "formation": "3-5-2", "style": "counter", "blurb": "Back three, direct breaks"} }
+        ]
+      },
+      {
+        "key": "ger",
+        "name": "Germany",
+        "clubs": [
+        { "id": 134695, "ea": 112172, "eaSlug": "rb-leipzig", "name": "RB Leipzig", "short": "RBL", "strength": 80, "style": "press", "city": "Leipzig", "country": "DE", "stadium": "Red Bull Arena", "badge": "https://r2.thesportsdb.com/images/media/team/badge/zjgapo1594244951.png", "colours": ["#FFFFFF", "#DD0741"], "coach": {"name": "Martín Demichelis", "nat": "Argentina", "formation": "4-2-3-1", "style": "press", "blurb": "Intense press, quick play"} },
+        { "id": 133814, "ea": 1824, "eaSlug": "frankfurt", "name": "Eintracht Frankfurt", "short": "SGE", "strength": 76, "style": "counter", "city": "Frankfurt", "country": "DE", "stadium": "Deutsche Bank Park", "badge": "https://r2.thesportsdb.com/images/media/team/badge/rurwpy1473453269.png", "colours": ["#000000", "#E1000F"], "coach": {"name": "Adi Hütter", "nat": "Austria", "formation": "3-5-2", "style": "counter", "blurb": "Fast vertical transitions"} },
+        { "id": 133660, "ea": 36, "eaSlug": "vfb-stuttgart", "name": "VfB Stuttgart", "short": "VFB", "strength": 79, "style": "possession", "city": "Stuttgart", "country": "DE", "stadium": "MHPArena", "badge": "https://r2.thesportsdb.com/images/media/team/badge/yppyux1473454085.png", "colours": ["#FFFFFF", "#E32219"], "coach": {"name": "Sebastian Hoeneß", "nat": "Germany", "formation": "4-2-3-1", "style": "possession", "blurb": "Brave, possession-based"} },
+        { "id": 133653, "ea": 25, "eaSlug": "sc-freiburg", "name": "SC Freiburg", "short": "SCF", "strength": 77, "style": "wings", "city": "Freiburg", "country": "DE", "stadium": "Europa-Park Stadion", "badge": "https://r2.thesportsdb.com/images/media/team/badge/urwtup1473453288.png", "colours": ["#E2001A", "#000000"], "coach": {"name": "Julian Schuster", "nat": "Germany", "formation": "4-2-3-1", "style": "wings", "blurb": "Crosses and set pieces"} }
+        ]
+      },
+      {
+        "key": "fra",
+        "name": "France",
+        "clubs": [
+        { "id": 133713, "ea": 66, "eaSlug": "ol", "name": "Lyon", "short": "LYO", "strength": 77, "style": "possession", "city": "Lyon", "country": "FR", "stadium": "Groupama Stadium", "badge": "https://r2.thesportsdb.com/images/media/team/badge/blk9771656932845.png", "colours": ["#FFFFFF", "#1A4997"], "coach": {"name": "Carlos Vicens", "nat": "Spain", "formation": "4-3-3", "style": "possession", "blurb": "Guardiola-style control"} },
+        { "id": 133711, "ea": 65, "eaSlug": "losc-lille", "name": "Lille", "short": "LIL", "strength": 78, "style": "possession", "city": "Lille", "country": "FR", "stadium": "Stade Pierre-Mauroy", "badge": "https://r2.thesportsdb.com/images/media/team/badge/2giize1534005340.png", "colours": ["#E01E13", "#24216A"], "coach": {"name": "Davide Ancelotti", "nat": "Italy", "formation": "4-2-3-1", "style": "possession", "blurb": "Balanced, patient build"} },
+        { "id": 133712, "ea": 72, "eaSlug": "ogc-nice", "name": "Nice", "short": "NIC", "strength": 75, "style": "counter", "city": "Nice", "country": "FR", "stadium": "Allianz Riviera", "badge": "https://r2.thesportsdb.com/images/media/team/badge/msy7ly1621593859.png", "colours": ["#E30613", "#000000"], "coach": {"name": "Olivier Pantaloni", "nat": "France", "formation": "3-5-2", "style": "counter", "blurb": "Back five, quick counters"} },
+        { "id": 133822, "ea": 64, "eaSlug": "rc-lens", "name": "Lens", "short": "LEN", "strength": 77, "style": "wings", "city": "Lens", "country": "FR", "stadium": "Stade Bollaert-Delelis", "badge": "https://r2.thesportsdb.com/images/media/team/badge/3pxoum1598797195.png", "colours": ["#FFDD00", "#EC1C24"], "coach": {"name": "Didier Digard", "nat": "France", "formation": "3-5-2", "style": "wings", "blurb": "Wing-backs, crowd energy"} }
+        ]
+      }
+    ]
+  }
 }

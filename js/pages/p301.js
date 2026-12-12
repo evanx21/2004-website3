@@ -1,8 +1,10 @@
-// P301: the Super League table. Exactly 23 rows:
-// a double-height title (2), the column headings (1) and 20 clubs.
+// P301: the league tables. Subpage 1 is your division, subpage 2 the other
+// one. 23 rows: the title band, the column headings, 20 clubs, the subpage
+// arrows. Green numbers go up, red ones go down (game/divisions.js).
 
-import { row, bigRow, fg, esc, link, blank } from '../teletext.js';
-import { data } from '../data.js';
+import { row, bigRow, fg, esc, link, blank, subpageNav } from '../teletext.js';
+import { data, tierOf, divisionName } from '../data.js';
+import { MOVE } from '../game/divisions.js';
 import { loadSave } from '../save.js';
 import { MATCHDAYS, table, seasonLabel } from '../game/season.js';
 import { shownPlayed } from '../game/live.js';
@@ -21,6 +23,20 @@ function line(pos, r) {
     String(r.pts).padStart(3);
 }
 
+// the two divisions: yours first, then the other one
+function divisions(save) {
+  const mine = { season: save.season, tier: tierOf(save.clubId) };
+  if (!save.other) return [mine];
+  return [mine, { season: save.other, tier: mine.tier === 2 ? 1 : 2 }];
+}
+
+// green numbers for the places that go up, red for the ones that go down
+function zone(tier, pos, size) {
+  if (tier === 2 && pos <= MOVE) return 'green';
+  if (tier === 1 && data.second.length && pos > size - MOVE) return 'red';
+  return null;
+}
+
 export default {
   title: 'League table',
   get nav() {
@@ -29,7 +45,7 @@ export default {
       : { back: ['Index', 100], next: ['Start', 200] };
   },
 
-  render() {
+  render(sub = 1) {
     const save = loadSave();
     if (!save) {
       return [
@@ -41,19 +57,28 @@ export default {
       ];
     }
 
-    const played = shownPlayed(save.season);
-    const standings = table(save.season, played);
+    const all = divisions(save);
+    const page = Math.min(Math.max(1, sub), all.length);
+    const { season, tier } = all[page - 1];
+    // the other division's round is played at kick-off: don't show it early
+    const played = page === 1 ? shownPlayed(save.season) : Math.min(season.played, shownPlayed(save.season));
+    const standings = table(season, played);
     const when = played === 0 ? 'PRE-SEASON' : played === MATCHDAYS ? 'FINAL' : `AFTER ${played}/${MATCHDAYS}`;
+    const name = divisionName(tier).toUpperCase();
 
-    return [
-      bigRow(fg('yellow', ` SUPER LEAGUE ${seasonLabel(save.season)}`) + fg('cyan', ` ${when}`)),
+    const rows = [
+      row(fg('white', ` ${name} ${seasonLabel(season)}`.padEnd(39 - when.length) + when), 'blue'),
       row(fg('cyan', '    ' + 'CLUB'.padEnd(15) + '  P  W  D  L  GD PTS')),
       ...standings.map((r, i) => {
         const text = esc(line(i + 1, r));
         if (r.id === save.clubId) return row(fg('black', text), 'yellow');
+        const mark = played > 0 && zone(tier, i + 1, standings.length);
         // the leader gets a green number, like a title race graphic
+        if (mark) return row(fg(mark, text.slice(0, 3)) + fg('white', text.slice(3)));
         return row(fg(i === 0 && played > 0 ? 'green' : 'white', text));
       }),
     ];
+    if (all.length > 1) rows.push(subpageNav(page, all.length));
+    return rows;
   },
 };

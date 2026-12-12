@@ -13,7 +13,7 @@
 // Renewing costs a raise. The budget only grows if the board is happy, so
 // you can't keep everyone.
 
-import { getSquad, getClub, allPlayerNames } from '../data.js';
+import { data, getSquad, getClub, allPlayerNames } from '../data.js';
 import { confidence, morale, nudge } from './board.js';
 import { shortName } from './squad.js';
 import { has } from './boardroom.js';
@@ -121,7 +121,10 @@ const LAST = {
   FR: ['Bernard', 'Blanc', 'Durand', 'Fontaine', 'Garnier', 'Girard', 'Lambert', 'Mercier', 'Petit', 'Roux'],
 };
 
-function academyKid(leaver, country, taken, bonus = 0) {
+const NATION = { GB: 'England', ES: 'Spain', IT: 'Italy', DE: 'Germany', FR: 'France' };
+
+// born 17 or 18 years before the season he comes up in
+function academyKid(leaver, country, taken, bonus = 0, year = 2027) {
   const first = FIRST[country] ?? FIRST.GB;
   const last = LAST[country] ?? LAST.GB;
   let name;
@@ -129,7 +132,8 @@ function academyKid(leaver, country, taken, bonus = 0) {
     name = `${first[Math.floor(Math.random() * first.length)]} ${last[Math.floor(Math.random() * last.length)]}`;
   } while (taken.has(name));
   taken.add(name);
-  return { name, pos: leaver.pos, role: leaver.role, rating: 60 + bonus + Math.floor(Math.random() * 9) };
+  const born = `${year - 18 + Math.floor(Math.random() * 2)}-${String(1 + Math.floor(Math.random() * 12)).padStart(2, '0')}-15`;
+  return { name, pos: leaver.pos, role: leaver.role, rating: 60 + bonus + Math.floor(Math.random() * 9), nat: NATION[country] ?? 'England', born };
 }
 
 // What happens when NEW SEASON is pressed: the moves, contracts and budget
@@ -147,7 +151,8 @@ export function seasonEnd(save) {
       deals[p.name] = { years: p.years - 1, wage: p.wage };
       continue;
     }
-    const kid = academyKid(p, club.country, taken, has(save, 'academy') ? 5 : 0); // a youth academy (boardroom.js)
+    const year = parseInt(data.season, 10) + save.season.number; // next season
+    const kid = academyKid(p, club.country, taken, has(save, 'academy') ? 5 : 0, year); // a youth academy (boardroom.js)
     moves.push({ player: { name: p.name, pos: p.pos, role: p.role, rating: p.rating - plusOf(save, p.name) }, from: save.clubId, to: null });
     moves.push({ player: kid, from: null, to: save.clubId });
     deals[kid.name] = { years: NEW_YEARS, wage: wageFor(kid.rating) };

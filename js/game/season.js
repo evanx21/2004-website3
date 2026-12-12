@@ -1,42 +1,68 @@
 // The season: who plays whom, playing a matchday, and the league table.
 //
 // A season object is plain JSON so it can live in the save:
-//   { number: 1, played: 0, rounds: [ [ { home, away, hg, ag }, ...10 ], ...12 ] }
-// hg/ag stay null until the match is played.
+//   { number: 1, played: 0, rounds: [ [ { home, away, hg, ag }, ...10 ], ...38 ] }
+// hg/ag stay null until the match is played. A season is one division's:
+// its clubs are whoever plays in round 1. Your division is save.season; the
+// other one (save.other) is played alongside it, a round at a time.
 
-import { data, allClubIds, tableName } from '../data.js';
+import { data, allClubIds, divisionOf, getClub, tableName } from '../data.js';
 import { playMatch } from './engine.js';
 
-export const MATCHDAYS = 12;
+// A full league season: every club plays every other club twice, once at
+// home and once away. 20 clubs, 38 matchdays.
+export const MATCHDAYS = 38;
 
-// The fixtures come from a shuffled club list. Pure chance often gives you
-// two clubs from the same country in a row (85% of draws), which feels like
-// the list wasn't shuffled at all. So we draw again until your fixture list
-// mixes the leagues: never the same country two weeks running, and at least
-// two clubs from each of the other four leagues. That takes about 8 draws.
-export function newSeason(number = 1, clubId = null) {
+// The first 19 matchdays come from a shuffled club list (everyone meets once);
+// the last 19 are the same games again with home and away swapped, in the
+// same order, so the return game is always exactly half a season later.
+// Pure chance often puts three clubs from one country in a row on your
+// fixture list, which feels like the list wasn't shuffled. So we draw again
+// until yours never has the same country three weeks running.
+export function newSeason(number = 1, clubId = null, ids = clubId ? divisionOf(clubId) : allClubIds()) {
   let rounds;
   for (let tries = 0; tries < 500; tries++) {
-    rounds = roundRobin(shuffle(allClubIds())).slice(0, MATCHDAYS);
+    rounds = doubleRoundRobin(shuffle(ids));
     if (clubId === null || wellMixed(rounds, clubId)) break;
   }
   return { number, played: 0, rounds };
 }
 
-function wellMixed(rounds, clubId) {
-  const league = leagueOf();
-  const opponents = rounds.map((round) => {
-    const m = round.find((x) => x.home === clubId || x.away === clubId);
-    return league.get(m.home === clubId ? m.away : m.home);
-  });
-  if (opponents.some((l, i) => i > 0 && l === opponents[i - 1])) return false;
-  const count = (l) => opponents.filter((x) => x === l).length;
-  return data.leagues.every((l) => l.key === league.get(clubId) || count(l.key) >= 2);
+export function doubleRoundRobin(ids) {
+  const first = roundRobin(ids);
+  const second = first.map((round) => round.map((m) => ({ home: m.away, away: m.home, hg: null, ag: null })));
+  return [...first, ...second];
 }
 
-// club id -> league key
-function leagueOf() {
-  return new Map(data.leagues.flatMap((l) => l.clubs.map((c) => [c.id, l.key])));
+function wellMixed(rounds, clubId) {
+  const opponents = rounds.map((round) => {
+    const m = round.find((x) => x.home === clubId || x.away === clubId);
+    return m && getClub(m.home === clubId ? m.away : m.home)?.league;
+  });
+  return !opponents.some((l, i) => i > 1 && l === opponents[i - 1] && l === opponents[i - 2]);
+}
+
+// the clubs in a season: everyone in its first round
+export const clubsIn = (season) => season.rounds[0].flatMap((m) => [m.home, m.away]);
+
+// The other division: a whole round at once, nobody's match to watch.
+export function playRound(season) {
+  const results = [];
+  if (!season || season.played >= season.rounds.length) return results;
+  for (const match of season.rounds[season.played]) {
+    if (match.hg !== null) continue;
+    const result = playMatch(match.home, match.away);
+    match.hg = result.hg;
+    match.ag = result.ag;
+    results.push(result);
+  }
+  season.played += 1;
+  return results;
+}
+
+// Play out what is left of a season (after a sacking, before the next one).
+export function finishSeason(season) {
+  while (season && season.played < season.rounds.length) playRound(season);
 }
 
 // "2026/27" for season 1, "2027/28" for season 2 ...
@@ -47,7 +73,7 @@ export function seasonLabel(season) {
 
 // The "circle method": keep the first club still and rotate everyone else
 // one place each round. Every club meets every other club exactly once over
-// 19 rounds; we only play the first 12.
+// 19 rounds.
 function roundRobin(ids) {
   const n = ids.length;
   const rest = ids.slice(1);
@@ -58,8 +84,8 @@ function roundRobin(ids) {
     for (let i = 0; i < n / 2; i++) {
       let home = order[i];
       let away = order[n - 1 - i];
-      // swap every other pair so each club gets 6 home and 6 away games and
-      // never more than 2 home (or away) games in a row
+      // swap every other pair so home and away games take turns, never more
+      // than 2 home (or away) games in a row
       const swap = i === 0 ? r % 2 === 1 : i % 2 === 0;
       if (swap) [home, away] = [away, home];
       round.push({ home, away, hg: null, ag: null });
@@ -80,13 +106,17 @@ export function userFixture(season, clubId, md = season.played) {
 //   1. at kick-off, every other game of the matchday is played at once
 //   2. at full time, the user's score is written in and the matchday counts
 // Until then season.played doesn't move, so the table can't spoil anything.
+// Returns the match results (engine.js), for the stats (stats.js).
 export function playOtherMatches(season, clubId) {
+  const results = [];
   for (const match of season.rounds[season.played]) {
     if (match.home === clubId || match.away === clubId) continue;
     const result = playMatch(match.home, match.away);
     match.hg = result.hg;
     match.ag = result.ag;
+    results.push(result);
   }
+  return results;
 }
 
 export function finishMatchday(season, clubId, hg, ag) {
@@ -111,7 +141,7 @@ export function playMatchday(season, clubId, userSide = {}) {
 // The league table after `upTo` matchdays.
 // Sorted by points, then goal difference, then goals scored.
 export function table(season, upTo = season.played) {
-  const rows = new Map(allClubIds().map((id) => [id, {
+  const rows = new Map(clubsIn(season).map((id) => [id, {
     id, name: tableName(id), p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0,
   }]));
 

@@ -17,6 +17,7 @@ import {
   calendar, cycleSession, advance, blocker, forecast, nextKeyDay, sessionOn, canChange, weekFixture,
   DAYS, DAY_NAMES, MATCH_DAY, SHARP_CAP,
 } from '../game/calendar.js';
+import { dayDate, dayMonth } from '../game/dates.js';
 
 const fit = (text, max = 39) => esc(text.length > max ? text.slice(0, max - 1) + '…' : text);
 const cell = (text) => text.padEnd(4).slice(0, 4);
@@ -39,10 +40,17 @@ function strip(save, cal) {
     return `<button class="tt-btn" data-day="${i}" aria-label="${label}">${fg(i === cal.day ? 'yellow' : 'green', code)}</button>`;
   });
 
+  // the dates under the names: " 10   11   12 ..."
+  const dates = DAYS.map((d, i) => {
+    const date = String(dayDate(save.season, save.season.played, i).getUTCDate()).padStart(3);
+    return fg(i === cal.day ? 'yellow' : 'white', cell(date));
+  });
+
   const marks = DAYS.map((d, i) => cell(i < cal.day ? ' ✓' : i === cal.day ? ' ▲' : ''));
 
   return [
     row(' ' + names.join(' ')),
+    row(' ' + dates.join(' ')),
     row(' ' + sessions.join(' ')),
     row(' ' + fg('yellow', marks.join(' '))),
   ];
@@ -135,7 +143,8 @@ const PAGE = {
     if (!save?.clubId) {
       return [bigRow(fg('yellow', ' THIS WEEK')), blank(), row(fg('white', ' Pick a club first on page 200.'))];
     }
-    const header = row(fg('white', ' THIS WEEK'.padEnd(26) +
+    const monday = dayMonth(dayDate(save.season, Math.min(save.season.played, MATCHDAYS - 1), 0)).toUpperCase();
+    const header = row(fg('white', ` WEEK OF ${monday}`.padEnd(26) +
       `MATCHDAY ${String(Math.min(save.season.played + 1, MATCHDAYS)).padStart(2)}`), 'blue');
     if (save.sacked || save.season.played >= MATCHDAYS) {
       return [header, blank(), row(fg('white', save.sacked ? ' You no longer have a club.' : ' The season is over.'))];
@@ -152,7 +161,8 @@ const PAGE = {
       blank(),
       ...strip(save, cal),
       blank(),
-      bigRow(fg('yellow', ' ' + DAY_NAMES[cal.day].toUpperCase())),
+      bigRow(fg('yellow', ' ' + DAY_NAMES[cal.day].toUpperCase()) +
+        fg('white', ' ' + dayMonth(dayDate(save.season, save.season.played, cal.day)).toUpperCase())),
       ...today(save, cal),
       blank(),
       ...outlook(save),

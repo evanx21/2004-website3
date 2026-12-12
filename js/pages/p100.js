@@ -9,7 +9,7 @@
 // After SAVE & EXIT: the title screen, with the saved game and CONTINUE.
 
 import { row, bigRow, blockRow, blank, fg, esc, link, mosaic, blockText, meter } from '../teletext.js';
-import { getClub } from '../data.js';
+import { getClub, tierOf, divisionName } from '../data.js';
 import { loadSave, writeSave, atTitle, showTitle } from '../save.js';
 import { MATCHDAYS, table, ordinal, seasonLabel } from '../game/season.js';
 import { shownPlayed, getReplay, clearReplay, pause } from '../game/live.js';
@@ -130,9 +130,10 @@ function mountTitle(body, save) {
 function office(save) {
   const club = getClub(save.clubId);
   const played = shownPlayed(save.season);
-  const label = seasonLabel(save.season);
+  // "SUPER LEAGUE 2026/27" or "SECOND DIVISION 2026/27"
+  const label = `${divisionName(tierOf(save.clubId)).toUpperCase()} ${seasonLabel(save.season)}`;
   const rows = [
-    row(fg('white', " MANAGER'S OFFICE".padEnd(40 - label.length - 1) + label), 'blue'),
+    row(fg('white', " OFFICE".padEnd(40 - label.length - 1) + label), 'blue'),
     blank(),
     bigRow(fg(save.colour ?? 'white', ' ' + club.name.toUpperCase())),
     standing(save, played),
@@ -173,10 +174,11 @@ function sacked(save) {
     row(fg('cyan', ' Clear your desk. Football moves fast:')),
     row(fg('cyan', ' another club is always looking.')),
     blank(),
+    link('JOB CENTRE', 180, 'green'),
     link('CAREER RECORD', 150),
-    link('CLUB SELECT', 200),
+    link('START OVER ANYWHERE', 200),
     blank(),
-    row(fg('green', ' NEW JOB ▶ picks your next club.')),
+    row(fg('green', ' NEW JOB ▶ finds you your next club.')),
   ];
 }
 
@@ -208,7 +210,7 @@ export default {
     const back = ['Save & exit', exitGame];
     const replay = getReplay();
     if (save.sacked && !(replay && !replay.done)) {
-      return { back, next: ['New job', 200], links: [['Career', 150], ['Help', 101]] };
+      return { back, next: ['New job', 180], links: [['Career', 150], ['Help', 101]] };
     }
     let next = ['This week', 110];
     if (replay && !replay.done) next = [replay.paused ? 'Resume' : 'Match', 302];

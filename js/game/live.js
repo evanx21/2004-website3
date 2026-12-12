@@ -12,7 +12,7 @@
 // title screen; it carries on from the same minute next time.
 
 import { loadSave, writeSave } from '../save.js';
-import { playOtherMatches, finishMatchday, userFixture } from './season.js';
+import { playOtherMatches, finishMatchday, userFixture, playRound } from './season.js';
 import { userEleven, userBench, condition, tacticsOf, afterMatch } from './club.js';
 import {
   createMatch, stepMatch, matchResult, expectedGoals,
@@ -23,6 +23,8 @@ import { weekBoost, resolveWeek } from './events.js';
 import { boardWeek } from './boardroom.js';
 import { known, roomEffect, dressingWeek } from './dressing.js';
 import { styleOf } from './scout.js';
+import { shapeOf } from './squad.js';
+import { recordMatch } from './stats.js';
 import { homeEdge, derby, travelTiredness } from './home.js';
 import { getClub } from '../data.js';
 import { calendar, sharpness, endOfWeek, MATCH_DAY } from './calendar.js';
@@ -69,7 +71,10 @@ export function kickOff(weather = null, km = 0) {
 
   const fixture = userFixture(save.season, save.clubId);
   const side = fixture.home === save.clubId ? 'home' : 'away';
-  playOtherMatches(save.season, save.clubId);
+  const elsewhere = playOtherMatches(save.season, save.clubId);
+  // the other division plays its round on the same weekend
+  if (save.other && save.other.played === save.season.played) elsewhere.push(...playRound(save.other));
+  for (const r of elsewhere) recordMatch(save, r); // goals, assists, ratings (stats.js)
   // morale and this week's news lift (or sink) your side; the other side
   // plays its own way, which your tactics can exploit (scout.js)
   // home and away (game/home.js): the crowd, a derby, the away side's trip
@@ -108,8 +113,8 @@ export function kickOff(weather = null, km = 0) {
     match,
     ball: { ...CENTRE },
     formations: {
-      home: side === 'home' ? tactics.formation : '4-3-3',
-      away: side === 'away' ? tactics.formation : '4-3-3',
+      home: side === 'home' ? tactics.formation : shapeOf(fixture.home),
+      away: side === 'away' ? tactics.formation : shapeOf(fixture.away),
     },
   };
   writeSave(save);
@@ -229,6 +234,7 @@ function finish() {
   const save = loadSave();
   const result = matchResult(live.match);
   finishMatchday(save.season, save.clubId, result.hg, result.ag);
+  recordMatch(save, result);
   const grown = afterMatch(save, result, live.side);
   // promises from this week's news, then the board's verdict; both go in
   // the match feed under the full-time score

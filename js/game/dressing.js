@@ -64,7 +64,12 @@ export function stars(save) {
     .map((p) => ({ name: p.name, rating: p.rating + plus(p.name) }))
     .sort((a, b) => b.rating - a.rating)
     .slice(0, STARS)
-    .map((p) => p.name);
+    .map((p) => p.name)
+    // signings you promised a starting role (transfers.js) expect one too
+    .concat(getSquad(save.clubId)
+      .filter((p) => ['star', 'first'].includes(save.promises?.[p.name]))
+      .map((p) => p.name))
+    .filter((name, i, all) => all.indexOf(name) === i);
 }
 
 export const benched = (save, name) => save.squadState?.[name]?.benched ?? 0;

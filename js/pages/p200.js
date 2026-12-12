@@ -1,5 +1,6 @@
 // P200: club select. One subpage per country (England, Spain, Italy,
-// Germany, France); the tabs at the top jump between them.
+// Germany, France) for the Super League, then the same for the Second
+// Division; the tabs at the top jump between them.
 // Point at a club (mouse, Tab or arrow keys) to see its badge and details;
 // click or press Enter to take the job.
 
@@ -9,6 +10,7 @@ import { getTeam } from '../api/sportsdb.js';
 import { loadSave, writeSave, newGame, showTitle } from '../save.js';
 import { clearReplay } from '../game/live.js';
 import { showFeature } from '../wings.js';
+import { STYLES } from '../game/scout.js';
 
 // the club list always takes this many rows, so the info below it
 // stays in the same place (and clear of the badge) on every subpage
@@ -21,19 +23,21 @@ export default {
   },
 
   render(sub) {
-    const league = data.leagues[sub - 1];
+    const all = groups();
+    const league = all[Math.min(sub, all.length) - 1];
     const list = league.clubs.map(clubButton);
     while (list.length < LIST_ROWS) list.push(blank());
 
     return [
       bigRow(fg('yellow', ' CHOOSE YOUR CLUB')),
-      row(fg('white', ` ${data.competition.toUpperCase()} ${data.season}`) + fg('yellow', ` · ${league.name.toUpperCase()}`), 'blue'),
-      countryTabs(sub),
+      row(fg('white', ` ${(league.tier === 2 ? data.secondName : data.competition).toUpperCase()} ${data.season}`) +
+        fg('yellow', ` · ${league.name.toUpperCase()}`), 'blue'),
+      countryTabs(sub, league.tier),
       blank(),
       ...list,
       '<div id="club-info"></div>', // 4 rows, filled in by drawInfo()
       ...Array.from({ length: 5 }, blank),
-      subpageNav(sub, data.leagues.length),
+      subpageNav(sub, all.length),
     ];
   },
 
@@ -59,15 +63,28 @@ export default {
   },
 };
 
-// " ENG  ESP  ITA  GER  FRA ", with the current country highlighted.
+// Subpages 1-5: the Super League by country. 6-10: the Second Division.
+const groups = () => [
+  ...data.leagues.map((l) => ({ ...l, tier: 1 })),
+  ...data.second.map((l) => ({ ...l, tier: 2 })),
+];
+
+// " ENG  ESP  ITA  GER  FRA   2ND DIV ▶", with the current country
+// highlighted and a jump to the other division.
 // Clicking one uses the router's subpage buttons ([data-sub]).
-function countryTabs(sub) {
-  const tabs = data.leagues.map((league, i) => {
+function countryTabs(sub, tier) {
+  const first = tier === 2 ? data.leagues.length : 0;
+  const list = tier === 2 ? data.second : data.leagues;
+  const tabs = list.map((league, i) => {
     const label = ` ${league.key.toUpperCase()} `;
-    if (i + 1 === sub) return `<span class="fg-black bg-yellow">${label}</span>`;
-    return `<button class="tt-btn fg-cyan" data-sub="${i + 1}" aria-label="${league.name}">${label}</button>`;
+    if (first + i + 1 === sub) return `<span class="fg-black bg-yellow">${label}</span>`;
+    return `<button class="tt-btn fg-cyan" data-sub="${first + i + 1}" aria-label="${league.name}">${label}</button>`;
   });
-  return row(' ' + tabs.join(''));
+  const jump = !data.second.length ? ''
+    : tier === 2
+      ? `<button class="tt-btn fg-yellow" data-sub="1" aria-label="${data.competition}">◀ SUPER</button>`
+      : `<button class="tt-btn fg-yellow" data-sub="${data.leagues.length + 1}" aria-label="${data.secondName}">2ND DIV ▶</button>`;
+  return row(' ' + tabs.join('') + '  ' + jump);
 }
 
 function clubButton(club) {
@@ -129,7 +146,10 @@ function drawInfo(body, club, team, failed = false) {
   info.innerHTML = [
     row(' ' + fg(colour, club.name.toUpperCase().padEnd(26)) + fg('yellow', `STRENGTH ${club.strength}`)),
     row(fg('white', ' ' + esc(place.slice(0, 38)))),
-    row(fg('cyan', star ? ` Key man: ${esc(star.name)}`.slice(0, 39) : ' Squad list missing')),
+    row(club.coach
+      ? fg('cyan', ' Coach ') + fg('white', esc(`${club.coach.name} · ${club.coach.formation}`.slice(0, 23))) +
+        fg('yellow', ' ' + (STYLES[club.coach.style]?.label ?? '').slice(0, 8))
+      : fg('cyan', star ? ` Key man: ${esc(star.name)}`.slice(0, 39) : ' Squad list missing')),
     row(fg('green', ' Click or press Enter to take charge')),
   ].join('');
 }
@@ -168,7 +188,8 @@ function askToConfirm(body, id) {
 }
 
 // A new job means a new season: fresh fixtures, empty table.
-async function takeJob(id) {
+// The job centre (P180) starts it a season on, and keeps the transfers.
+export async function takeJob(id, seasonNumber = 1, carry = {}) {
   let colour = 'white';
   try {
     colour = teletextColour((await getTeam(id)).colours[0]);
@@ -176,7 +197,7 @@ async function takeJob(id) {
     // no API answer: plain white is fine
   }
   clearReplay();
-  writeSave(newGame(id, colour));
+  writeSave(newGame(id, colour, seasonNumber, undefined, carry));
   showTitle(false);
   location.hash = 'p100';
 }

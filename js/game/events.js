@@ -228,7 +228,7 @@ function nextKey(save) {
   // a window is open: half the time, someone bids for one of yours (always,
   // if a star has asked to leave)
   const wantsOut = unhappy(save).some((u) => u.wantsOut);
-  if (EVENTS.bid.when(save) && (wantsOut || Math.random() < 0.5)) return 'bid';
+  if (EVENTS.bid.when(save) && (wantsOut || Math.random() < 0.35)) return 'bid';
   const pool = Object.keys(EVENTS).filter((k) => k !== 'speech' && k !== 'bid');
   let fresh = pool.filter((k) => !(save.seen ?? []).includes(k));
   if (!fresh.length) {

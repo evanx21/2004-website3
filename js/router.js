@@ -7,6 +7,9 @@
 import { pages } from './pages/index.js';
 import { row, bigRow, blank, fg, link } from './teletext.js';
 import { resetReveal } from './tv.js';
+import { atTitle, loadSave } from './save.js';
+import { getClub } from './data.js';
+import { today, DAY, MONTH } from './game/dates.js';
 
 const header = document.querySelector('#header');
 const body = document.querySelector('#page');
@@ -123,6 +126,7 @@ function show(number) {
   resetReveal();
   render();
   drawHeader();
+  paintScreen();
 
   const title = current.title;
   document.title = number === 100 ? 'TELETEXT FC' : `P${number} ${title} · TELETEXT FC`;
@@ -135,6 +139,44 @@ function render() {
   drawNav();
 }
 
+// ---------- the screen's colours ----------
+//
+// The screen behind the page is a dark gradient in the colours of the club
+// you manage (clubs.json "colours"), or a plain navy with no club.
+// teletext.css mixes --club-a and --club-b into the background.
+
+const SCREEN = document.querySelector('#screen');
+const TT_HEX = {
+  red: '#c8102e', blue: '#2346c8', yellow: '#e2b400', green: '#14935a',
+  cyan: '#0e9fb8', magenta: '#b51c80', white: '#9aa3b5',
+};
+
+// White and black kits make a grey glow, not a club colour: keep only
+// colours with some colour in them, and darken the first if one is left.
+// (Juventus, all black and white, get a cool grey.)
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const chroma = (hex) => Math.max(...rgb(hex)) - Math.min(...rgb(hex)); // 0 for white, grey, black
+const shade = (hex, by) => '#' + rgb(hex).map((c) => Math.round(c * by).toString(16).padStart(2, '0')).join('');
+
+function screenColours(kit) {
+  const usable = kit.filter((hex) => /^#[0-9a-f]{6}$/i.test(hex) && chroma(hex) > 60);
+  if (!usable.length) return null;
+  return [usable[0], usable[1] ?? shade(usable[0], 0.55)];
+}
+
+function paintScreen() {
+  let colours = null;
+  try {
+    const save = loadSave();
+    const club = save?.clubId && !save.sacked && !atTitle() && getClub(save.clubId);
+    if (club) colours = screenColours(club.colours ?? []) ?? [TT_HEX[save.colour] ?? TT_HEX.white, '#1b2340'];
+  } catch {
+    colours = null;
+  }
+  SCREEN.style.setProperty('--club-a', colours?.[0] ?? '#2a3a7a');
+  SCREEN.style.setProperty('--club-b', colours?.[1] ?? '#3a2a6a');
+}
+
 // ---------- header and fastext ----------
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -143,13 +185,29 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 // " TELETEXT FC              Sat 12 Dec 00:45": the name and the clock.
 // While you type a number or the set is searching, the clock makes way for
 // "PAGE 1--" / the rolling page counter, so you can see it working.
+// the game's date, or null with no game on (or at the title screen)
+function gameDay() {
+  try {
+    const save = JSON.parse(localStorage.getItem('ttfc-save'));
+    if (!save?.season || atTitle()) return null;
+    return today(save);
+  } catch {
+    return null;
+  }
+}
+
 function drawHeader() {
   const two = (n) => String(n).padStart(2, '0');
   const now = new Date();
   let right;
   if (typed) right = fg('green', `PAGE ${typed.padEnd(3, '-')}`);
   else if (searching) right = fg('green', `PAGE ${counter}`);
-  else {
+  else if (gameDay()) {
+    // in a game the header shows the game's own date, not the real one
+    const d = gameDay();
+    right = fg('white', `${DAY[(d.getUTCDay() + 6) % 7].toUpperCase()} ${two(d.getUTCDate())} ${MONTH[d.getUTCMonth()].toUpperCase()} `) +
+      fg('yellow', String(d.getUTCFullYear()));
+  } else {
     right = fg('white', `${DAYS[now.getDay()]} ${two(now.getDate())} ${MONTHS[now.getMonth()]} `) +
       fg('yellow', `${two(now.getHours())}:${two(now.getMinutes())}`);
   }

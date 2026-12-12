@@ -14,30 +14,48 @@
 // Morale moves with results (and this week's news, events.js) and is worth
 // up to 8% more or fewer goals in a match.
 
-import { allClubIds } from '../data.js';
+import { tierOf, divisionOf } from '../data.js';
 import { bestEleven, rating } from './squad.js';
 import { baseGoals } from './engine.js';
 import { derby, HOME_EDGE } from './home.js';
 import { table, MATCHDAYS, seasonLabel, ordinal } from './season.js';
 import { addCareer } from './career.js';
+import { matchRep, seasonRep } from './reputation.js';
 
 export const START_CONFIDENCE = 60;
 export const START_MORALE = 60;
 
 // The target comes from how good the squad really is: its rank among the 20
-// best elevens, plus two places of slack (12 games is a short season).
-// The strongest squad must finish in the top three; the weakest four just
-// have to stay up.
-let ranks = null;
+// best elevens of its division, plus two places of slack for injuries and
+// bad luck. In the Super League the strongest squad must finish in the top
+// three and the weakest four just have to stay up. In the Second Division
+// the best squads must go up (top three); nobody can go down from there.
+const rankCache = new Map(); // "id,id,..." -> ids, strongest first
+
+function ranksOf(ids) {
+  const key = ids.join(',');
+  if (!rankCache.has(key)) {
+    rankCache.set(key, [...ids]
+      .map((id) => ({ id, r: rating(bestEleven(id)) }))
+      .sort((a, b) => b.r - a.r)
+      .map((x) => x.id));
+  }
+  return rankCache.get(key);
+}
 
 export function target(clubId) {
-  ranks ??= allClubIds()
-    .map((id) => ({ id, r: rating(bestEleven(id)) }))
-    .sort((a, b) => b.r - a.r)
-    .map((x) => x.id);
-  const place = Math.min(17, ranks.indexOf(clubId) + 3);
-  if (place >= 17) return { place, short: 'survival', long: 'stay out of the bottom three' };
+  const second = tierOf(clubId) === 2;
+  const place = Math.min(second ? 12 : 17, clubRank(clubId) + (second ? 2 : 3)); // the two best go for promotion
+  if (second && place <= 3) return { place, short: 'promotion', long: 'go up: finish in the top three' };
+  if (!second && place >= 17) return { place, short: 'survival', long: 'stay out of the bottom three' };
   return { place, short: `top ${place}`, long: `finish ${ordinal(place)} or better` };
+}
+
+// 0 for the strongest squad in its division, 19 for the weakest
+export function clubRank(clubId) {
+  const ranks = ranksOf(divisionOf(clubId));
+  const r = ranks.indexOf(Number(clubId));
+  return r === -1 ? ranks.length : r;
 }
 
 export const confidence = (save) => save.board?.confidence ?? START_CONFIDENCE;
@@ -89,10 +107,13 @@ export function afterMatchday(save, fixture) {
   const lines = [];
 
   // the result against the odds, then where you stand against the target
-  let delta = Math.round((points - expectedPoints(fixture.home, fixture.away, save.clubId)) * 7);
-  if (save.season.played >= 4) {
-    if (position > goal.place + 4) delta -= 3;
-    else if (position <= goal.place) delta += 2;
+  // (sized for a 38-game season: one bad result hurts, a bad run sacks you)
+  const expected = expectedPoints(fixture.home, fixture.away, save.clubId);
+  matchRep(points, expected); // the football world is watching too (reputation.js)
+  let delta = Math.round((points - expected) * 4.5);
+  if (save.season.played >= 6) {
+    if (position > goal.place + 4) delta -= 2;
+    else if (position <= goal.place) delta += 1;
   }
   // a derby counts one and a half times, for the board and the dressing room
   const isDerby = Boolean(derby(fixture.home, fixture.away));
@@ -117,10 +138,12 @@ export function afterMatchday(save, fixture) {
         : `Target missed: ${goal.short}. Last chance.`;
     lines.push({ type: out ? 'sacked' : 'board', text: save.board.seasonVerdict });
     record(save, standings, position, goal, met, out);
+    lines.push(repLine(seasonRep({ place: position, target: goal.place, met, sacked: out })));
     if (out) save.sacked = { md: save.season.played, position, why: 'season' };
   } else if (confidence(save) <= 0) {
     lines.push({ type: 'sacked', text: 'The board has seen enough. You are sacked.' });
     record(save, standings, position, goal, false, true);
+    lines.push(repLine(seasonRep({ place: position, target: goal.place, met: false, sacked: true })));
     save.sacked = { md: save.season.played, position, why: 'results' };
   } else if (confidence(save) < 25) {
     lines.push({ type: 'board', text: 'One more bad run and you are out.' });
@@ -128,10 +151,14 @@ export function afterMatchday(save, fixture) {
   return lines;
 }
 
+const repLine = (delta) => ({ type: delta >= 0 ? 'board' : 'sacked', text: `Your reputation ${signed(Math.round(delta))}. Jobs on 180.` });
+
 function record(save, standings, position, goal, met, sacked) {
   const me = standings[position - 1];
   addCareer({
+    of: save.season.rounds.length, // matchdays in that season
     clubId: save.clubId,
+    tier: tierOf(save.clubId), // 2 = Second Division
     season: seasonLabel(save.season),
     place: position,
     pts: me.pts, w: me.w, d: me.d, l: me.l, gf: me.gf, ga: me.ga,

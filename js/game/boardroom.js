@@ -172,7 +172,7 @@ export function boardWeek(save, fixture) {
   contracts(save);
   const r = room(save);
   const [us, them] = fixture.home === save.clubId ? [fixture.hg, fixture.ag] : [fixture.ag, fixture.hg];
-  const prize = (save.wages.base / 40) * (us > them ? 0.03 : us === them ? 0.01 : 0);
+  const prize = (save.wages.base / 40) * (us > them ? 0.012 : us === them ? 0.004 : 0);
   if (prize >= 0.1) {
     const m = Math.round(prize * 10) / 10;
     save.wages.kitty = Math.round((save.wages.kitty + m) * 10) / 10;

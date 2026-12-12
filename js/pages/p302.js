@@ -7,15 +7,17 @@
 // the game pauses and the pitch and feed make way for a panel with three
 // tabs: SUBS, TACTICS and TEAM TALK.
 
+import { matchDate, short } from '../game/dates.js';
 import { row, bigRow, blank, fg, esc, link, subpageNav, navChanged } from '../teletext.js';
 import { matchView, updateMatchView } from '../pitch.js';
-import { getClub, tableName } from '../data.js';
+import { getClub, tableName, divisionName } from '../data.js';
 import { loadSave, writeSave, newGame } from '../save.js';
-import { bestEleven, rating, shortName } from '../game/squad.js';
+import { bestEleven, rating, shortName, shapeOf } from '../game/squad.js';
 import { userEleven, tacticsOf } from '../game/club.js';
 import { INSTRUCTIONS, tacticEffect } from '../game/tactics.js';
 import { subsLeft, talkWait, TALKS } from '../game/engine.js';
 import { MATCHDAYS, userFixture, seasonLabel, table, ordinal } from '../game/season.js';
+import { whoMoves, nextDivisions } from '../game/divisions.js';
 import { STYLES, styleOf } from '../game/scout.js';
 import { confidence, morale } from '../game/board.js';
 import { matchWeather, knownWeather, weatherNow, tripKm, knownTrip } from '../api/weather.js';
@@ -74,7 +76,7 @@ function preMatch(save) {
   const homeXI = home.id === save.clubId ? mine : bestEleven(home.id);
   const awayXI = away.id === save.clubId ? mine : bestEleven(away.id);
   // the other side: its shape and the way it plays (the scout report on 330)
-  const shape = (id) => (id === save.clubId ? myShape : `4-3-3 ${STYLES[styleOf(id)]?.label ?? ''}`.trim());
+  const shape = (id) => (id === save.clubId ? myShape : `${shapeOf(id)} ${STYLES[styleOf(id)]?.label ?? ''}`.trim());
   const strength = (xi) => String(Math.round(rating(xi)));
 
   const player = (p) =>
@@ -95,7 +97,7 @@ function preMatch(save) {
       : fg('green', ' Ready? Press KICK OFF ▶ at the bottom.');
 
   return [
-    bigRow(fg('yellow', ` MATCHDAY ${fixture.md + 1} OF ${MATCHDAYS}`) + fg('white', `  ${seasonLabel(save.season)}`)),
+    bigRow(fg('yellow', ` MATCHDAY ${fixture.md + 1}`) + fg('white', `  ${short(matchDate(save.season, fixture.md)).toUpperCase()}`)),
     weatherRow(weather),
     bigRow(' ' + fg(clubColour(save, home.id), home.short) + fg('white', ' v ') + fg(clubColour(save, away.id), away.short)),
     row(fg('cyan', ' ' + esc(home.stadium ?? ''))),
@@ -352,6 +354,18 @@ function actionRow(save, replay) {
   return ' ' + speed + '  ' + button('MANAGE', 'manage', 'yellow') + '  ' + button('SKIP TO FULL TIME', 'skip');
 }
 
+// promoted or relegated? { title, line, news, colour } or null
+function fateOf(save) {
+  const { up, down } = whoMoves(save);
+  if (up.includes(save.clubId)) {
+    return { title: 'PROMOTED!', colour: 'green', line: ` Up to the ${divisionName(1)}!`, news: `Promoted to the ${divisionName(1)}!` };
+  }
+  if (down.includes(save.clubId)) {
+    return { title: 'RELEGATED:', colour: 'red', line: ` down to the ${divisionName(2)}.`, news: `Relegated to the ${divisionName(2)}.` };
+  }
+  return null;
+}
+
 function seasonOver(save) {
   const standings = table(save.season);
   const position = standings.findIndex((r) => r.id === save.clubId) + 1;
@@ -362,7 +376,7 @@ function seasonOver(save) {
   const verdict = save.board?.seasonVerdict ?? 'The board would like a word.';
   const mark = '<span data-season-over></span>';
   const last = save.sacked
-    ? [row(mark + fg('red', ' The board has let you go.')), row(fg('green', ' NEW JOB ▶ picks your next club.'))]
+    ? [row(mark + fg('red', ' The board has let you go.')), row(fg('green', ' NEW JOB ▶ the job centre, page 180.'))]
     : [row(mark + fg('green', ' NEW SEASON ▶ same club, new fixtures.')), row(fg('green', ' Board and morale carry over.'))];
 
   return [
@@ -374,9 +388,11 @@ function seasonOver(save) {
     row(fg('white', ` Won ${me.w}, drew ${me.d}, lost ${me.l}. Goals ${me.gf}-${me.ga}.`)),
     row(fg('white', ` Champions: ${champion.name}, ${champion.pts} pts.`)),
     row(fg(save.sacked ? 'red' : 'green', ' ' + verdict)),
-    position === 1 ? row(fg('yellow', ' Champions! Book the open-top bus.')) : blank(),
+    fateOf(save) ? row(fg(fateOf(save).colour, ' ' + fateOf(save).title + fateOf(save).line))
+      : position === 1 ? row(fg('yellow', ' Champions! Book the open-top bus.')) : blank(),
     link('FINAL TABLE', 301),
     link('CAREER RECORD', 150),
+    link(save.sacked ? 'JOB CENTRE' : 'JOB CENTRE: MOVE ON?', 180, 'green'),
     blank(),
     ...(save.sacked ? [] : leavers(save)),
     ...last,
@@ -486,7 +502,11 @@ function fixtures(save) {
   const club = getClub(save.clubId);
   const shown = shownPlayed(save.season);
 
-  const lines = save.season.rounds.map((round, md) => {
+  // 16 of the 38 at a time: a few played, then the next ones
+  const total = save.season.rounds.length;
+  const from = Math.max(0, Math.min(shown - 4, total - 16));
+  const lines = save.season.rounds.slice(from, from + 16).map((round, i) => {
+    const md = from + i;
     const m = round.find((x) => x.home === save.clubId || x.away === save.clubId);
     const atHome = m.home === save.clubId;
     const opponent = tableName(atHome ? m.away : m.home);
@@ -504,6 +524,8 @@ function fixtures(save) {
     bigRow(fg(save.colour ?? 'white', ` ${club.short}`) + fg('yellow', ` FIXTURES ${seasonLabel(save.season)}`)),
     blank(),
     ...lines,
+    blank(),
+    row(fg('cyan', ` MATCHDAYS ${from + 1}-${from + lines.length} OF ${total}`)),
   ];
 }
 
@@ -523,8 +545,8 @@ export default {
     const replay = getReplay();
     if (replay && !replay.done) return { back: ['Save & exit', leave], links };
     if (replay) return { next: [save.season.played >= MATCHDAYS ? 'Review' : 'Next week', ACTIONS.next], links };
-    if (save.sacked) return { back: office, next: ['New job', 200], links };
-    if (save.season.played >= MATCHDAYS) return { back: office, next: ['New season', ACTIONS['new-season']], links };
+    if (save.sacked) return { back: office, next: ['New job', 180], links };
+    if (save.season.played >= MATCHDAYS) return { back: office, next: ['New season', ACTIONS['new-season']], links: [...links, ['Jobs', 180]] };
     if (calendar(save).day !== MATCH_DAY) return { back: ['Tactics', 330], next: ['This week', 110], links };
     return { back: ['Tactics', 330], next: ['Kick off', ACTIONS.kickoff], links };
   },
@@ -614,7 +636,11 @@ const ACTIONS = {
     if (save.sacked) return;
     // contracts run down a year; anyone with none left goes (contracts.js)
     const { moves, contracts, wages, news } = seasonEnd(save);
+    // the bottom three go down, the top three of the Second Division come up
+    const fate = fateOf(save);
+    if (fate) news.push(fate.news);
     const next = newGame(save.clubId, save.colour, save.season.number + 1, save.tactics, {
+      divisions: nextDivisions(save),
       confidence: Math.max(50, confidence(save)),
       morale: morale(save),
       moves,

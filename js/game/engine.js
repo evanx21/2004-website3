@@ -103,6 +103,7 @@ function newSide(clubId, o = {}) {
     sentOff: [],
     subsUsed: 0,
     minutes: {},
+    positions: Object.fromEntries([...eleven, ...bench].map((p) => [p.name, p.pos])), // for stats.js
     scorers: [],
     injuries: [],
     talk: null, // { until, own, opp, calm }
@@ -213,7 +214,7 @@ function playMinute(match, side, t) {
     addEvent(match, t, side, 'goal',
       `${fill(GOAL_LINES, { p: shortName(scorer.name) })} ${match.score.home}-${match.score.away}.${assist}`,
       shortName(scorer.name));
-    us.scorers.push({ name: scorer.name, minute });
+    us.scorers.push({ name: scorer.name, minute, assist: helper?.name ?? null });
   } else if (!quiet && Math.random() < perMinute * 4) {
     match.quietUntil = t + 1;
     const shooter = pick(onPitch(us), (p) => (p.pos === 'GK' ? 0 : SCORE_WEIGHT[p.pos] + 0.5));
@@ -352,7 +353,7 @@ export function teamTalk(match, side, kind) {
 
 export function matchResult(match) {
   const side = (key) => match.sides[key];
-  const played = (s) => Object.entries(s.minutes).map(([name, minutes]) => ({ name, minutes: Math.min(90, minutes) }));
+  const played = (s) => Object.entries(s.minutes).map(([name, minutes]) => ({ name, pos: s.positions?.[name] ?? 'MF', minutes: Math.min(90, minutes) }));
   return {
     hg: match.score.home,
     ag: match.score.away,

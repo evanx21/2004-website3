@@ -6,8 +6,8 @@
 // base his EA rating and rating what he is worth today: lower when he is
 // tired or playing out of position.
 
-import { getSquad } from '../data.js';
-import { slotsFor } from './tactics.js';
+import { getSquad, getClub } from '../data.js';
+import { slotsFor, FORMATIONS } from './tactics.js';
 
 // rating lost for playing in the wrong group
 const OUT_OF_POSITION = {
@@ -83,8 +83,14 @@ export function benchFor(clubId, eleven, condition = FRESH) {
 }
 
 // Other clubs (and Stage 3 code) just play their best 4-3-3.
+// The shape a club plays: its head coach's favourite (clubs.json "coach").
+export function shapeOf(clubId) {
+  const shape = getClub(clubId)?.coach?.formation;
+  return FORMATIONS[shape] ? shape : '4-3-3';
+}
+
 export function bestEleven(clubId) {
-  return pickEleven(clubId, '4-3-3');
+  return pickEleven(clubId, shapeOf(clubId));
 }
 
 // Team rating = average rating of the eleven on the pitch.

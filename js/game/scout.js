@@ -65,7 +65,9 @@ const MISS = { own: 0.92, opp: 1.12 };
 const EVEN = { own: 1, opp: 1 };
 
 export function styleOf(clubId) {
-  const key = getClub(clubId)?.style;
+  // the head coach decides how a club plays; the club's old way otherwise
+  const club = getClub(clubId);
+  const key = STYLES[club?.coach?.style] ? club.coach.style : club?.style;
   return STYLES[key] ? key : null;
 }
 

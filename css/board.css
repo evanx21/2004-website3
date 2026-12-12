@@ -107,7 +107,9 @@ body {
 /* very wide screens: title and plan either side of the TV */
 @media (min-width: 1800px) {
   :root {
-    --tile: clamp(29px, 2.05vw, 40px);
+    /* 8 tiles + gaps + shadows must fit the 340px column (312px inside its
+       padding), or "TELETEXT" runs into the TV: 34px at most */
+    --tile: clamp(26px, 1.75vw, 34px);
   }
 
   body {

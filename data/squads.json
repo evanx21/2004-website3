@@ -1,4 +1,204 @@
 {
+ "133601": [
+  {
+   "name": "Emiliano Martínez",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 85
+  },
+  {
+   "name": "Marco Bizot",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 77
+  },
+  {
+   "name": "Zion Suzuki",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 76
+  },
+  {
+   "name": "Matty Cash",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 81
+  },
+  {
+   "name": "Pau Torres",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 81
+  },
+  {
+   "name": "Ian Maatsen",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 79
+  },
+  {
+   "name": "Matteo Ruggeri",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 78
+  },
+  {
+   "name": "Aaron Wan-Bissaka",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 78
+  },
+  {
+   "name": "Victor Lindelöf",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 77
+  },
+  {
+   "name": "Tyrone Mings",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 77
+  },
+  {
+   "name": "Modou Kéba Cissé",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 68
+  },
+  {
+   "name": "Triston Rowe",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 65
+  },
+  {
+   "name": "Josh Feeney",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 64
+  },
+  {
+   "name": "Boubacar Kamara",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 84
+  },
+  {
+   "name": "John McGinn",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 83
+  },
+  {
+   "name": "Amadou Onana",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 81
+  },
+  {
+   "name": "Johan Manzambi",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 80
+  },
+  {
+   "name": "Emiliano Buendía",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 80
+  },
+  {
+   "name": "João Gomes",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 78
+  },
+  {
+   "name": "Ross Barkley",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 77
+  },
+  {
+   "name": "Leon Bailey",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 77
+  },
+  {
+   "name": "Alejandro Garnacho",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 77
+  },
+  {
+   "name": "Lamare Bogarde",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 74
+  },
+  {
+   "name": "Alysson",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 70
+  },
+  {
+   "name": "George Hemmings",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 65
+  },
+  {
+   "name": "Jamaldeen Jimoh-Aloba",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 65
+  },
+  {
+   "name": "Tommi O'Reilly",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 65
+  },
+  {
+   "name": "Bradley Burrowes",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 65
+  },
+  {
+   "name": "Ben Broggio",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 63
+  },
+  {
+   "name": "Aidan Borland",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 59
+  },
+  {
+   "name": "Ollie Watkins",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 83
+  },
+  {
+   "name": "Tammy Abraham",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 77
+  },
+  {
+   "name": "Brian Madjo",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 65
+  }
+ ],
  "133602": [
   {
    "name": "Alisson",
@@ -1211,6 +1411,212 @@
    "rating": 65
   }
  ],
+ "133619": [
+  {
+   "name": "Bart Verbruggen",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 81
+  },
+  {
+   "name": "Jason Steele",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 73
+  },
+  {
+   "name": "Tom McGill",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 62
+  },
+  {
+   "name": "Luka Vušković",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 81
+  },
+  {
+   "name": "Ferdi Kadıoğlu",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 80
+  },
+  {
+   "name": "Mats Wieffer",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 79
+  },
+  {
+   "name": "Maxim De Cuyper",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 78
+  },
+  {
+   "name": "Olivier Boscagli",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 78
+  },
+  {
+   "name": "Lewis Dunk",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 77
+  },
+  {
+   "name": "Pascal Struijk",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 76
+  },
+  {
+   "name": "Costinha",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 75
+  },
+  {
+   "name": "Igor Julio",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 75
+  },
+  {
+   "name": "Michael Svoboda",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 72
+  },
+  {
+   "name": "Eíran Cashin",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 71
+  },
+  {
+   "name": "Kaoru Mitoma",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 81
+  },
+  {
+   "name": "Carlos Baleba",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 80
+  },
+  {
+   "name": "Yankuba Minteh",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 80
+  },
+  {
+   "name": "Yasin Ayari",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 79
+  },
+  {
+   "name": "Pascal Groß",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 79
+  },
+  {
+   "name": "Diego Gómez",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 78
+  },
+  {
+   "name": "Georginio Rutter",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 77
+  },
+  {
+   "name": "Jack Hinshelwood",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 77
+  },
+  {
+   "name": "Matt O'Riley",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 77
+  },
+  {
+   "name": "Ibrahim Osman",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 72
+  },
+  {
+   "name": "Malick Yalcouyé",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 70
+  },
+  {
+   "name": "Amario Cozier-Duberry",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 69
+  },
+  {
+   "name": "Zadok Yohanna",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 67
+  },
+  {
+   "name": "Kamari Doyle",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 65
+  },
+  {
+   "name": "Promise David",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 76
+  },
+  {
+   "name": "Evan Ferguson",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 74
+  },
+  {
+   "name": "Charalampos Kostoulas",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 73
+  },
+  {
+   "name": "Stefanos Tzimas",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 73
+  },
+  {
+   "name": "Mark O'Mahony",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 63
+  },
+  {
+   "name": "Caylan Vickers",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 62
+  }
+ ],
  "133650": [
   {
    "name": "Gregor Kobel",
@@ -1385,6 +1791,388 @@
    "pos": "FW",
    "role": "ST",
    "rating": 78
+  }
+ ],
+ "133653": [
+  {
+   "name": "Noah Atubolu",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 79
+  },
+  {
+   "name": "Mio Backhaus",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 77
+  },
+  {
+   "name": "Florian Müller",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 73
+  },
+  {
+   "name": "Jannik Huth",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 69
+  },
+  {
+   "name": "Matthias Ginter",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 83
+  },
+  {
+   "name": "Philipp Lienhart",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 79
+  },
+  {
+   "name": "Philipp Treu",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 76
+  },
+  {
+   "name": "Christian Günter",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 75
+  },
+  {
+   "name": "Lukas Kübler",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 75
+  },
+  {
+   "name": "Max Rosenfelder",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 73
+  },
+  {
+   "name": "Jordy Makengo",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 72
+  },
+  {
+   "name": "Berkay Yilmaz",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 72
+  },
+  {
+   "name": "Bruno Ogbus",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 72
+  },
+  {
+   "name": "Anthony Jung",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 70
+  },
+  {
+   "name": "Karl Steinmann",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 63
+  },
+  {
+   "name": "Vincenzo Grifo",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 79
+  },
+  {
+   "name": "Jan-Niklas Beste",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 77
+  },
+  {
+   "name": "Yuito Suzuki",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 77
+  },
+  {
+   "name": "Maximilian Eggestein",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 76
+  },
+  {
+   "name": "Patrick Osterhage",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 74
+  },
+  {
+   "name": "Yannik Engelhardt",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 74
+  },
+  {
+   "name": "Derry Scherhant",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 73
+  },
+  {
+   "name": "Rihito Yamamoto",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 72
+  },
+  {
+   "name": "Florent Muslija",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 72
+  },
+  {
+   "name": "Cyriaque Irié",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 70
+  },
+  {
+   "name": "Rouven Tarnutzer",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 60
+  },
+  {
+   "name": "Igor Matanović",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 77
+  },
+  {
+   "name": "Lucas Höler",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 72
+  },
+  {
+   "name": "Keisuke Gotō",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 72
+  }
+ ],
+ "133660": [
+  {
+   "name": "Dennis Seimen",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 72
+  },
+  {
+   "name": "Fabian Bredlow",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 71
+  },
+  {
+   "name": "Marius Funk",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 68
+  },
+  {
+   "name": "Stefan Drljača",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 66
+  },
+  {
+   "name": "Maximilian Mittelstädt",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 83
+  },
+  {
+   "name": "Julian Chabot",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 81
+  },
+  {
+   "name": "Ramon Hendriks",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 76
+  },
+  {
+   "name": "Josha Vagnoman",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 75
+  },
+  {
+   "name": "Lorenz Assignon",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 75
+  },
+  {
+   "name": "Finn Jeltsch",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 75
+  },
+  {
+   "name": "Dan-Axel Zagadou",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 73
+  },
+  {
+   "name": "Luca Jaquez",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 72
+  },
+  {
+   "name": "Leonidas Stergiou",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 71
+  },
+  {
+   "name": "Ameen Al Dakhil",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 71
+  },
+  {
+   "name": "Angelo Stiller",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 83
+  },
+  {
+   "name": "Jamie Leweling",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 78
+  },
+  {
+   "name": "Chris Führich",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 78
+  },
+  {
+   "name": "Bilal El Khannouss",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 78
+  },
+  {
+   "name": "Grischa Prömel",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 77
+  },
+  {
+   "name": "Tiago Tomás",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 76
+  },
+  {
+   "name": "Atakan Karazor",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 76
+  },
+  {
+   "name": "Nikolas Nartey",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 74
+  },
+  {
+   "name": "Chema",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 74
+  },
+  {
+   "name": "Badredine Bouanani",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 74
+  },
+  {
+   "name": "Justin Diehl",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 66
+  },
+  {
+   "name": "Jarzinho Malanga",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 65
+  },
+  {
+   "name": "Mirza Ćatović",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 64
+  },
+  {
+   "name": "Lazar Jovanović",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 64
+  },
+  {
+   "name": "Ertugrul Yigit",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 58
+  },
+  {
+   "name": "Deniz Undav",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 85
+  },
+  {
+   "name": "Ermedin Demirović",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 80
+  },
+  {
+   "name": "Dženan Pejčinović",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 75
+  },
+  {
+   "name": "Leo Sauer",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 73
+  },
+  {
+   "name": "Jeremy Arévalo Mera",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 66
   }
  ],
  "133664": [
@@ -1939,6 +2727,194 @@
    "rating": 66
   }
  ],
+ "133668": [
+  {
+   "name": "Christos Mandas",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 74
+  },
+  {
+   "name": "Edoardo Motta",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 69
+  },
+  {
+   "name": "Davide Renzetti",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 62
+  },
+  {
+   "name": "Alessio Furlanetto",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 61
+  },
+  {
+   "name": "Alessio Romagnoli",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 81
+  },
+  {
+   "name": "Danilho Doekhi",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 79
+  },
+  {
+   "name": "Adam Marušić",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 78
+  },
+  {
+   "name": "Nuno Tavares",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 76
+  },
+  {
+   "name": "Pedraza",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 76
+  },
+  {
+   "name": "Josip Šutalo",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 76
+  },
+  {
+   "name": "Manuel Lazzari",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 75
+  },
+  {
+   "name": "Samuel Gigot",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 75
+  },
+  {
+   "name": "Luca Pellegrini",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 74
+  },
+  {
+   "name": "Patric",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 74
+  },
+  {
+   "name": "Oliver Provstgaard",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 70
+  },
+  {
+   "name": "Filipe Bordon",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 66
+  },
+  {
+   "name": "Davide Frattesi",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 80
+  },
+  {
+   "name": "Kenneth Taylor",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 78
+  },
+  {
+   "name": "Nicolò Rovella",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 78
+  },
+  {
+   "name": "Danilo Cataldi",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 78
+  },
+  {
+   "name": "Fisayo Dele-Bashiru",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 74
+  },
+  {
+   "name": "Romano Floriani Mussolini",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 68
+  },
+  {
+   "name": "Reda Belahyane",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 67
+  },
+  {
+   "name": "Adrian Przyborek",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 66
+  },
+  {
+   "name": "Mattia Zaccagni",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 82
+  },
+  {
+   "name": "Boulaye Dia",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 78
+  },
+  {
+   "name": "Gustav Isaksen",
+   "pos": "FW",
+   "role": "RW",
+   "rating": 76
+  },
+  {
+   "name": "Matteo Cancellieri",
+   "pos": "FW",
+   "role": "RW",
+   "rating": 74
+  },
+  {
+   "name": "Tijjani Noslin",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 74
+  },
+  {
+   "name": "Gabriele Artistico",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 68
+  },
+  {
+   "name": "Petar Ratkov",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 68
+  }
+ ],
  "133670": [
   {
    "name": "Alex Meret",
@@ -2143,6 +3119,170 @@
    "pos": "FW",
    "role": "ST",
    "rating": 65
+  }
+ ],
+ "133674": [
+  {
+   "name": "De Gea",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 83
+  },
+  {
+   "name": "Oliver Christensen",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 71
+  },
+  {
+   "name": "Luca Lezzerini",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 69
+  },
+  {
+   "name": "Álex Jiménez",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 79
+  },
+  {
+   "name": "Dodô",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 78
+  },
+  {
+   "name": "João Mário",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 76
+  },
+  {
+   "name": "Fabiano Parisi",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 75
+  },
+  {
+   "name": "Luca Ranieri",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 75
+  },
+  {
+   "name": "Radu Drăgușin",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 74
+  },
+  {
+   "name": "Marin Pongračić",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 73
+  },
+  {
+   "name": "Viery",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 70
+  },
+  {
+   "name": "Víctor Valdepeñas",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 66
+  },
+  {
+   "name": "Eman Košpo",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 61
+  },
+  {
+   "name": "Rolando Mandragora",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 77
+  },
+  {
+   "name": "Franco Mastantuono",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 77
+  },
+  {
+   "name": "Arthur Atta",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 76
+  },
+  {
+   "name": "Nicolò Fagioli",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 76
+  },
+  {
+   "name": "Riccardo Sottil",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 74
+  },
+  {
+   "name": "Giovanni Fabbian",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 73
+  },
+  {
+   "name": "Antonín Barák",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 72
+  },
+  {
+   "name": "Christ Ravynel Inao Oulaï",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 72
+  },
+  {
+   "name": "Cher Ndour",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 72
+  },
+  {
+   "name": "Marco Brescianini",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 72
+  },
+  {
+   "name": "Moise Kean",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 82
+  },
+  {
+   "name": "Albert Guðmundsson",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 77
+  },
+  {
+   "name": "M'Bala Nzola",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 73
+  },
+  {
+   "name": "Mateo Pellegrino",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 71
   }
  ],
  "133676": [
@@ -2485,6 +3625,164 @@
    "rating": 77
   }
  ],
+ "133682": [
+  {
+   "name": "Mile Svilar",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 85
+  },
+  {
+   "name": "Pierluigi Gollini",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 74
+  },
+  {
+   "name": "Devis Vásquez",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 72
+  },
+  {
+   "name": "Gianluca Mancini",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 84
+  },
+  {
+   "name": "Evan Ndicka",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 83
+  },
+  {
+   "name": "Mario Hermoso",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 81
+  },
+  {
+   "name": "Wesley",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 80
+  },
+  {
+   "name": "Nahuel Molina",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 77
+  },
+  {
+   "name": "Konstantinos Koulierakis",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 76
+  },
+  {
+   "name": "Anass Salah-Eddine",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 75
+  },
+  {
+   "name": "Daniele Ghilardi",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 74
+  },
+  {
+   "name": "Jan Ziółkowski",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 70
+  },
+  {
+   "name": "Mattia Mannini",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 65
+  },
+  {
+   "name": "Paulo Dybala",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 85
+  },
+  {
+   "name": "Kouadio Manu Koné",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 81
+  },
+  {
+   "name": "Bryan Cristante",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 81
+  },
+  {
+   "name": "Matías Soulé",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 80
+  },
+  {
+   "name": "Lorenzo Pellegrini",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 78
+  },
+  {
+   "name": "Neil El Aynaoui",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 77
+  },
+  {
+   "name": "Rodrigo Mora",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 77
+  },
+  {
+   "name": "Devyne Rensch",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 75
+  },
+  {
+   "name": "Niccolò Pisilli",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 74
+  },
+  {
+   "name": "Donyell Malen",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 83
+  },
+  {
+   "name": "Santiago Castro",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 77
+  },
+  {
+   "name": "Robinio Vaz",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 71
+  },
+  {
+   "name": "Antonio Arena",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 63
+  }
+ ],
  "133707": [
   {
    "name": "Jeffrey de Lange",
@@ -2635,6 +3933,552 @@
    "pos": "FW",
    "role": "ST",
    "rating": 71
+  }
+ ],
+ "133711": [
+  {
+   "name": "Berke Özer",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 79
+  },
+  {
+   "name": "Arnaud Bodart",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 72
+  },
+  {
+   "name": "Romain Perraud",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 78
+  },
+  {
+   "name": "Alexsandro",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 78
+  },
+  {
+   "name": "Nathan Ngoy",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 77
+  },
+  {
+   "name": "Tiago Santos",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 75
+  },
+  {
+   "name": "Calvin Verdonk",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 73
+  },
+  {
+   "name": "Tanguy Nianzou",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 71
+  },
+  {
+   "name": "Isaac Cossier",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 66
+  },
+  {
+   "name": "Loun Srdanovic",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 65
+  },
+  {
+   "name": "Ayyoub Bouaddi",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 80
+  },
+  {
+   "name": "Benjamin André",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 80
+  },
+  {
+   "name": "Hákon Arnar Haraldsson",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 78
+  },
+  {
+   "name": "Nabil Bentaleb",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 77
+  },
+  {
+   "name": "Félix Correia",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 75
+  },
+  {
+   "name": "Gaëtan Perrin",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 75
+  },
+  {
+   "name": "Osame Sahraoui",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 75
+  },
+  {
+   "name": "Ethan Mbappé",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 74
+  },
+  {
+   "name": "Başar Önal",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 74
+  },
+  {
+   "name": "Ngal'ayel Mukau",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 73
+  },
+  {
+   "name": "Noah Edjouma",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 69
+  },
+  {
+   "name": "Soriba Diaoune",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 67
+  },
+  {
+   "name": "Matias Fernandez-Pardo",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 78
+  },
+  {
+   "name": "Olivier Giroud",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 77
+  },
+  {
+   "name": "Hamza Igamane",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 76
+  },
+  {
+   "name": "Mohamed Bayo",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 74
+  },
+  {
+   "name": "Tiago Morais",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 69
+  }
+ ],
+ "133712": [
+  {
+   "name": "Yehvann Diouf",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 76
+  },
+  {
+   "name": "Teddy Boulhendi",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 64
+  },
+  {
+   "name": "Martin Ponsot",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 62
+  },
+  {
+   "name": "Jonathan Clauss",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 77
+  },
+  {
+   "name": "Melvin Bard",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 76
+  },
+  {
+   "name": "Ali Abdi",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 75
+  },
+  {
+   "name": "Youssouf Ndayishimiye",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 75
+  },
+  {
+   "name": "Moïse Bombito",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 74
+  },
+  {
+   "name": "Kojo Peprah Oppong",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 74
+  },
+  {
+   "name": "Antoine Mendy",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 73
+  },
+  {
+   "name": "Mohamed Abdelmonem",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 72
+  },
+  {
+   "name": "Brad-Hamilton Mantsounga",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 63
+  },
+  {
+   "name": "Hamza Koutoune",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 61
+  },
+  {
+   "name": "Laurent Abergel",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 76
+  },
+  {
+   "name": "Gauthier Hein",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 76
+  },
+  {
+   "name": "Axel Witsel",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 76
+  },
+  {
+   "name": "Hicham Boudaoui",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 75
+  },
+  {
+   "name": "Morgan Sanson",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 75
+  },
+  {
+   "name": "Nathan Ngoumou",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 72
+  },
+  {
+   "name": "Salis Abdul Samed",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 72
+  },
+  {
+   "name": "Issiaga Camara",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 66
+  },
+  {
+   "name": "Everton Pereira",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 64
+  },
+  {
+   "name": "Djibril Coulibaly",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 61
+  },
+  {
+   "name": "Xavier Junior Mandza",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 60
+  },
+  {
+   "name": "Sofiane Diop",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 76
+  },
+  {
+   "name": "Mohamed-Ali Cho",
+   "pos": "FW",
+   "role": "RW",
+   "rating": 74
+  },
+  {
+   "name": "Isak Jansson",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 71
+  },
+  {
+   "name": "Zoumana Diallo",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 64
+  },
+  {
+   "name": "Victor Orakpo",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 63
+  }
+ ],
+ "133713": [
+  {
+   "name": "Dominik Greif",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 81
+  },
+  {
+   "name": "Rémy Descamps",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 75
+  },
+  {
+   "name": "Lassine Diarra",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 64
+  },
+  {
+   "name": "Justin Bengui",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 61
+  },
+  {
+   "name": "Moussa Niakhaté",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 81
+  },
+  {
+   "name": "Nicolás Tagliafico",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 78
+  },
+  {
+   "name": "Ainsley Maitland-Niles",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 77
+  },
+  {
+   "name": "Clinton Mata",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 77
+  },
+  {
+   "name": "Abner Vinícius",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 76
+  },
+  {
+   "name": "Ruben Kluivert",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 75
+  },
+  {
+   "name": "Duje Ćaleta-Car",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 74
+  },
+  {
+   "name": "Felix Bacher",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 72
+  },
+  {
+   "name": "Mohamed Ouédraogo",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 69
+  },
+  {
+   "name": "Zachary Athekame",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 68
+  },
+  {
+   "name": "Noham Kamara",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 68
+  },
+  {
+   "name": "Steeve Kango",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 66
+  },
+  {
+   "name": "Corentin Tolisso",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 82
+  },
+  {
+   "name": "Tyler Morton",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 79
+  },
+  {
+   "name": "Pavel Šulc",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 79
+  },
+  {
+   "name": "Malick Fofana",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 77
+  },
+  {
+   "name": "Tanner Tessmann",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 75
+  },
+  {
+   "name": "Ernest Nuamah",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 74
+  },
+  {
+   "name": "Mads Bidstrup",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 73
+  },
+  {
+   "name": "Khalis Merah",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 73
+  },
+  {
+   "name": "Julien Duranville",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 72
+  },
+  {
+   "name": "Noah Nartey",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 71
+  },
+  {
+   "name": "Kaïl Boudache",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 71
+  },
+  {
+   "name": "Paul Akouokou",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 69
+  },
+  {
+   "name": "Mathys De Carvalho",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 68
+  },
+  {
+   "name": "Mahamadou Diawara",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 67
+  },
+  {
+   "name": "Adil Hamdani",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 64
+  },
+  {
+   "name": "Loïs Openda",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 80
+  },
+  {
+   "name": "Rémi Himbert",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 70
+  },
+  {
+   "name": "Alejandro Gomes Rodríguez",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 64
   }
  ],
  "133714": [
@@ -2811,6 +4655,486 @@
    "pos": "FW",
    "role": "LW",
    "rating": 70
+  }
+ ],
+ "133720": [
+  {
+   "name": "Matz Sels",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 81
+  },
+  {
+   "name": "John Victor",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 71
+  },
+  {
+   "name": "Steven Benda",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 68
+  },
+  {
+   "name": "Murillo",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 82
+  },
+  {
+   "name": "Ousmane Diomande",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 81
+  },
+  {
+   "name": "Neco Williams",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 80
+  },
+  {
+   "name": "Nikola Milenković",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 80
+  },
+  {
+   "name": "Ola Aina",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 79
+  },
+  {
+   "name": "Nicolò Savona",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 75
+  },
+  {
+   "name": "Jair Cunha",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 75
+  },
+  {
+   "name": "Morato",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 75
+  },
+  {
+   "name": "Luca Netz",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 73
+  },
+  {
+   "name": "Tyler Bindon",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 70
+  },
+  {
+   "name": "Zach Abbott",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 63
+  },
+  {
+   "name": "Eric da Silva Moreira",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 61
+  },
+  {
+   "name": "Morgan Gibbs-White",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 83
+  },
+  {
+   "name": "Xaver Schlager",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 78
+  },
+  {
+   "name": "Nicolás Domínguez",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 78
+  },
+  {
+   "name": "Ibrahim Sangaré",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 78
+  },
+  {
+   "name": "Callum Hudson-Odoi",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 78
+  },
+  {
+   "name": "Dan Ndoye",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 77
+  },
+  {
+   "name": "Omari Hutchinson",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 76
+  },
+  {
+   "name": "Dilane Bakwa",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 76
+  },
+  {
+   "name": "Ryan Yates",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 75
+  },
+  {
+   "name": "James McAtee",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 73
+  },
+  {
+   "name": "Chris Wood",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 81
+  },
+  {
+   "name": "Arnaud Kalimuendo",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 78
+  },
+  {
+   "name": "Igor Jesus",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 77
+  }
+ ],
+ "133722": [
+  {
+   "name": "Álvaro Valles",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 77
+  },
+  {
+   "name": "Diego Conde",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 76
+  },
+  {
+   "name": "Manu González",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 64
+  },
+  {
+   "name": "Bartra",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 79
+  },
+  {
+   "name": "Diego Llorente",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 79
+  },
+  {
+   "name": "Natan",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 79
+  },
+  {
+   "name": "Fran García",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 77
+  },
+  {
+   "name": "Héctor Bellerín",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 76
+  },
+  {
+   "name": "Valentín Gómez",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 76
+  },
+  {
+   "name": "Junior Firpo",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 74
+  },
+  {
+   "name": "Ángel Ortiz",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 70
+  },
+  {
+   "name": "Isco",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 83
+  },
+  {
+   "name": "Fornals",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 81
+  },
+  {
+   "name": "Giovani Lo Celso",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 80
+  },
+  {
+   "name": "Marc Roca",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 78
+  },
+  {
+   "name": "Aitor Ruibal",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 77
+  },
+  {
+   "name": "Fidalgo",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 77
+  },
+  {
+   "name": "Riquelme",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 76
+  },
+  {
+   "name": "Nelson Deossa",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 75
+  },
+  {
+   "name": "Facundo Bernal",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 74
+  },
+  {
+   "name": "Iker Losada",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 72
+  },
+  {
+   "name": "Antony",
+   "pos": "FW",
+   "role": "RW",
+   "rating": 81
+  },
+  {
+   "name": "Abde",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 81
+  },
+  {
+   "name": "Cucho Hernández",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 79
+  },
+  {
+   "name": "Troy Parrott",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 78
+  },
+  {
+   "name": "Pablo García",
+   "pos": "FW",
+   "role": "RW",
+   "rating": 70
+  },
+  {
+   "name": "Gonzalo Petit",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 69
+  }
+ ],
+ "133724": [
+  {
+   "name": "Álex Remiro",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 81
+  },
+  {
+   "name": "Unai Marrero",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 74
+  },
+  {
+   "name": "Sergio Gómez",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 78
+  },
+  {
+   "name": "Jon Martín",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 78
+  },
+  {
+   "name": "Zubeldia",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 77
+  },
+  {
+   "name": "Jon Mikel Aramburu",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 77
+  },
+  {
+   "name": "Pacheco",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 74
+  },
+  {
+   "name": "Aihen Muñoz",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 73
+  },
+  {
+   "name": "Odriozola",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 73
+  },
+  {
+   "name": "Takefusa Kubo",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 80
+  },
+  {
+   "name": "Carlos Soler",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 79
+  },
+  {
+   "name": "Yangel Herrera",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 78
+  },
+  {
+   "name": "Gorrotxa",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 78
+  },
+  {
+   "name": "Luka Sučić",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 76
+  },
+  {
+   "name": "Turrientes",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 76
+  },
+  {
+   "name": "Pablo Marín",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 73
+  },
+  {
+   "name": "Arsen Zakharyan",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 73
+  },
+  {
+   "name": "Mikel Goti",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 69
+  },
+  {
+   "name": "Job Nguono Ochieng",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 68
+  },
+  {
+   "name": "Oyarzabal",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 84
+  },
+  {
+   "name": "Guedes",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 80
+  },
+  {
+   "name": "Barrenetxea",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 79
+  },
+  {
+   "name": "Orri Óskarsson",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 74
+  },
+  {
+   "name": "Karrikaburu",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 67
   }
  ],
  "133727": [
@@ -3195,6 +5519,164 @@
    "rating": 63
   }
  ],
+ "133735": [
+  {
+   "name": "Odysseas Vlachodimos",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 79
+  },
+  {
+   "name": "Fran González",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 65
+  },
+  {
+   "name": "Rafa Romero",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 62
+  },
+  {
+   "name": "Carmona",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 77
+  },
+  {
+   "name": "Juan Iglesias",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 76
+  },
+  {
+   "name": "Kike Salas",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 76
+  },
+  {
+   "name": "Adrià Pedrosa",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 74
+  },
+  {
+   "name": "Gabriel Suazo",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 74
+  },
+  {
+   "name": "Arouna Sangante",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 74
+  },
+  {
+   "name": "Oso",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 73
+  },
+  {
+   "name": "Marcão",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 73
+  },
+  {
+   "name": "Andrés Castrín",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 73
+  },
+  {
+   "name": "Fábio Cardoso",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 73
+  },
+  {
+   "name": "Julio Díaz",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 68
+  },
+  {
+   "name": "Lucien Agoumé",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 76
+  },
+  {
+   "name": "Giorgi Kochorashvili",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 74
+  },
+  {
+   "name": "Peque",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 74
+  },
+  {
+   "name": "Guridi",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 73
+  },
+  {
+   "name": "Manu Bueno",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 67
+  },
+  {
+   "name": "Nico Guillén",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 63
+  },
+  {
+   "name": "Rubén Vargas",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 78
+  },
+  {
+   "name": "Chidera Ejuke",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 76
+  },
+  {
+   "name": "Alfon",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 75
+  },
+  {
+   "name": "Isaac Romero",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 74
+  },
+  {
+   "name": "Robbie Ure",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 71
+  },
+  {
+   "name": "Miguel Sierra",
+   "pos": "FW",
+   "role": "RW",
+   "rating": 65
+  }
+ ],
  "133738": [
   {
    "name": "Thibaut Courtois",
@@ -3565,6 +6047,504 @@
    "rating": 65
   }
  ],
+ "133740": [
+  {
+   "name": "Péter Gulácsi",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 82
+  },
+  {
+   "name": "Luiz Júnior",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 78
+  },
+  {
+   "name": "Rubén Gómez",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 63
+  },
+  {
+   "name": "Carlos Romero",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 80
+  },
+  {
+   "name": "Sergi Cardona",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 79
+  },
+  {
+   "name": "Juan Foyth",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 79
+  },
+  {
+   "name": "Renato Veiga",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 78
+  },
+  {
+   "name": "Santiago Mouriño",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 78
+  },
+  {
+   "name": "Logan Costa",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 76
+  },
+  {
+   "name": "Pau Navarro",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 74
+  },
+  {
+   "name": "Alex Freeman",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 73
+  },
+  {
+   "name": "Willy Kambwala",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 72
+  },
+  {
+   "name": "Moleiro",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 82
+  },
+  {
+   "name": "Pape Gueye",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 80
+  },
+  {
+   "name": "Santi Comesaña",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 79
+  },
+  {
+   "name": "Tajon Buchanan",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 76
+  },
+  {
+   "name": "Carlos Macià",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 65
+  },
+  {
+   "name": "Alassane Diatta",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 62
+  },
+  {
+   "name": "Gerard Moreno",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 81
+  },
+  {
+   "name": "Nicolas Pépé",
+   "pos": "FW",
+   "role": "RW",
+   "rating": 81
+  },
+  {
+   "name": "Ayoze",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 80
+  },
+  {
+   "name": "Georges Mikautadze",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 79
+  },
+  {
+   "name": "Ilias Akhomach",
+   "pos": "FW",
+   "role": "RW",
+   "rating": 75
+  },
+  {
+   "name": "Tani Oluwaseyi",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 71
+  }
+ ],
+ "133814": [
+  {
+   "name": "Michael Zetterer",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 75
+  },
+  {
+   "name": "Kauã Santos",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 71
+  },
+  {
+   "name": "Jens Grahl",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 63
+  },
+  {
+   "name": "Amil Šiljević",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 60
+  },
+  {
+   "name": "Robin Koch",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 79
+  },
+  {
+   "name": "Arthur Theate",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 78
+  },
+  {
+   "name": "Nnamdi Collins",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 74
+  },
+  {
+   "name": "Elias Baum",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 71
+  },
+  {
+   "name": "Keita Kosugi",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 69
+  },
+  {
+   "name": "Jeremiaha Maluze",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 64
+  },
+  {
+   "name": "Timmy Chandler",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 63
+  },
+  {
+   "name": "Otávio",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 63
+  },
+  {
+   "name": "Julian Etse",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 59
+  },
+  {
+   "name": "Ritsu Doan",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 80
+  },
+  {
+   "name": "Raphael Onyedika",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 78
+  },
+  {
+   "name": "Can Uzun",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 78
+  },
+  {
+   "name": "Hugo Larsson",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 77
+  },
+  {
+   "name": "Mario Götze",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 77
+  },
+  {
+   "name": "Farès Chaïbi",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 76
+  },
+  {
+   "name": "Ansgar Knauff",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 76
+  },
+  {
+   "name": "Jean-Mattéo Bahoya",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 76
+  },
+  {
+   "name": "Oscar Højlund",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 74
+  },
+  {
+   "name": "Noël Aséko",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 72
+  },
+  {
+   "name": "Niels Nkounkou",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 72
+  },
+  {
+   "name": "Ayoube Amaimouni",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 72
+  },
+  {
+   "name": "Love Arrhov",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 65
+  },
+  {
+   "name": "Jonathan Burkardt",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 82
+  },
+  {
+   "name": "Elye Wahi",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 76
+  },
+  {
+   "name": "Younes Ebnoutalib",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 70
+  },
+  {
+   "name": "Jessic Ngankam",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 68
+  },
+  {
+   "name": "Malik Pimpong",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 64
+  }
+ ],
+ "133822": [
+  {
+   "name": "Robin Risser",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 81
+  },
+  {
+   "name": "Mathieu Gorgelin",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 70
+  },
+  {
+   "name": "Régis Gurtner",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 69
+  },
+  {
+   "name": "Ilan Jourdren",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 62
+  },
+  {
+   "name": "Matthieu Udol",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 81
+  },
+  {
+   "name": "Samson Baidoo",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 78
+  },
+  {
+   "name": "Saud Abdulhamid",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 77
+  },
+  {
+   "name": "Ismaëlo Ganiou",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 77
+  },
+  {
+   "name": "Ruben Aguilar",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 77
+  },
+  {
+   "name": "Jonathan Gradit",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 77
+  },
+  {
+   "name": "Nidal Čelik",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 71
+  },
+  {
+   "name": "Jhoanner Chávez",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 70
+  },
+  {
+   "name": "Maik Nawrocki",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 70
+  },
+  {
+   "name": "Kyllian Antonio",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 69
+  },
+  {
+   "name": "Souleymane Sagnan",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 66
+  },
+  {
+   "name": "Amadou Haidara",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 75
+  },
+  {
+   "name": "Thorgan Hazard",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 75
+  },
+  {
+   "name": "Yacine Titraoui",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 73
+  },
+  {
+   "name": "Andrija Bulatović",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 73
+  },
+  {
+   "name": "Michaël Cuisance",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 72
+  },
+  {
+   "name": "Florian Thauvin",
+   "pos": "FW",
+   "role": "RW",
+   "rating": 82
+  },
+  {
+   "name": "Odsonne Édouard",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 78
+  },
+  {
+   "name": "Franjo Ivanović",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 75
+  },
+  {
+   "name": "Florian Sotoca",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 74
+  },
+  {
+   "name": "Abdallah Sima",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 73
+  },
+  {
+   "name": "Rayan Fofana",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 73
+  },
+  {
+   "name": "Michał Skóraś",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 71
+  }
+ ],
  "133823": [
   {
    "name": "Lukáš Hrádecký",
@@ -3733,6 +6713,534 @@
    "pos": "FW",
    "role": "ST",
    "rating": 66
+  }
+ ],
+ "134695": [
+  {
+   "name": "Maarten Vandevoordt",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 78
+  },
+  {
+   "name": "Ørjan Nyland",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 74
+  },
+  {
+   "name": "Leopold Zingerle",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 69
+  },
+  {
+   "name": "David Raum",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 83
+  },
+  {
+   "name": "Willi Orbán",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 83
+  },
+  {
+   "name": "Castello Lukeba",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 81
+  },
+  {
+   "name": "Ridle Baku",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 79
+  },
+  {
+   "name": "Benjamin Henrichs",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 78
+  },
+  {
+   "name": "Maxime Estève",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 76
+  },
+  {
+   "name": "Lukas Klostermann",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 75
+  },
+  {
+   "name": "El Chadaille Bitshiabu",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 75
+  },
+  {
+   "name": "Max Finkgräfe",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 72
+  },
+  {
+   "name": "Abdoul Koné",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 69
+  },
+  {
+   "name": "Christoph Baumgartner",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 82
+  },
+  {
+   "name": "Nicolas Seiwald",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 81
+  },
+  {
+   "name": "Rocco Reitz",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 77
+  },
+  {
+   "name": "Brajan Gruda",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 77
+  },
+  {
+   "name": "Assan Ouédraogo",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 76
+  },
+  {
+   "name": "Arthur Vermeeren",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 76
+  },
+  {
+   "name": "Ezechiel Banzuzi",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 73
+  },
+  {
+   "name": "Tidiam Gomis",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 71
+  },
+  {
+   "name": "Viggo Gebel",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 63
+  },
+  {
+   "name": "Joyeux Masanka Bungi",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 60
+  },
+  {
+   "name": "Benno Kaltefleiter",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 59
+  },
+  {
+   "name": "Antonio Nusa",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 78
+  },
+  {
+   "name": "Rômulo",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 78
+  },
+  {
+   "name": "Johan Bakayoko",
+   "pos": "FW",
+   "role": "RW",
+   "rating": 76
+  },
+  {
+   "name": "Conrad Harder",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 75
+  },
+  {
+   "name": "Andrija Maksimović",
+   "pos": "FW",
+   "role": "RW",
+   "rating": 71
+  },
+  {
+   "name": "Suleman Sani",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 68
+  },
+  {
+   "name": "Ayodele Thomas",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 64
+  },
+  {
+   "name": "Samba Konaté",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 59
+  }
+ ],
+ "134777": [
+  {
+   "name": "Nick Pope",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 78
+  },
+  {
+   "name": "Lukáš Horníček",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 77
+  },
+  {
+   "name": "Ewen Jaouen",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 70
+  },
+  {
+   "name": "Mark Gillespie",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 62
+  },
+  {
+   "name": "Aidan Harris",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 59
+  },
+  {
+   "name": "Lewis Hall",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 83
+  },
+  {
+   "name": "Tino Livramento",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 81
+  },
+  {
+   "name": "Fabian Schär",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 81
+  },
+  {
+   "name": "Malick Thiaw",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 81
+  },
+  {
+   "name": "Sven Botman",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 81
+  },
+  {
+   "name": "Dan Burn",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 79
+  },
+  {
+   "name": "Amar Dedić",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 76
+  },
+  {
+   "name": "Leo Shahar",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 60
+  },
+  {
+   "name": "Joelinton",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 80
+  },
+  {
+   "name": "Jacob Ramsey",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 78
+  },
+  {
+   "name": "Lewis Miley",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 77
+  },
+  {
+   "name": "Joe Willock",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 76
+  },
+  {
+   "name": "Sean Steur",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 72
+  },
+  {
+   "name": "Aladji Bamba",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 72
+  },
+  {
+   "name": "Harvey Barnes",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 80
+  },
+  {
+   "name": "Nick Woltemade",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 80
+  },
+  {
+   "name": "Yoane Wissa",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 80
+  },
+  {
+   "name": "Jacob Murphy",
+   "pos": "FW",
+   "role": "RW",
+   "rating": 79
+  },
+  {
+   "name": "Anthony Elanga",
+   "pos": "FW",
+   "role": "RW",
+   "rating": 79
+  },
+  {
+   "name": "Bazoumana Touré",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 78
+  },
+  {
+   "name": "William Osula",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 75
+  },
+  {
+   "name": "Park Seung Soo",
+   "pos": "FW",
+   "role": "LW",
+   "rating": 62
+  },
+  {
+   "name": "Sean Neave",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 59
+  }
+ ],
+ "134782": [
+  {
+   "name": "Marco Carnesecchi",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 86
+  },
+  {
+   "name": "Marco Sportiello",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 76
+  },
+  {
+   "name": "Francesco Rossi",
+   "pos": "GK",
+   "role": "GK",
+   "rating": 62
+  },
+  {
+   "name": "Odilon Kossounou",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 79
+  },
+  {
+   "name": "Giorgio Scalvini",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 79
+  },
+  {
+   "name": "Isak Hien",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 79
+  },
+  {
+   "name": "Raoul Bellanova",
+   "pos": "DF",
+   "role": "RB",
+   "rating": 78
+  },
+  {
+   "name": "Sead Kolašinac",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 78
+  },
+  {
+   "name": "Honest Ahanor",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 74
+  },
+  {
+   "name": "Thomas Kristensen",
+   "pos": "DF",
+   "role": "CB",
+   "rating": 74
+  },
+  {
+   "name": "Mitchel Bakker",
+   "pos": "DF",
+   "role": "LB",
+   "rating": 73
+  },
+  {
+   "name": "Éderson",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 82
+  },
+  {
+   "name": "Charles De Ketelaere",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 81
+  },
+  {
+   "name": "Marten de Roon",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 80
+  },
+  {
+   "name": "Davide Zappacosta",
+   "pos": "MF",
+   "role": "RM",
+   "rating": 79
+  },
+  {
+   "name": "Mario Pašalić",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 79
+  },
+  {
+   "name": "Nicola Zalewski",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 78
+  },
+  {
+   "name": "Lazar Samardžić",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 78
+  },
+  {
+   "name": "Eljif Elmas",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 76
+  },
+  {
+   "name": "Gianluca Gaetano",
+   "pos": "MF",
+   "role": "CAM",
+   "rating": 74
+  },
+  {
+   "name": "Kamaldeen Sulemana",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 74
+  },
+  {
+   "name": "Ibrahim Sulemana",
+   "pos": "MF",
+   "role": "CDM",
+   "rating": 73
+  },
+  {
+   "name": "Lorenzo Bernasconi",
+   "pos": "MF",
+   "role": "LM",
+   "rating": 71
+  },
+  {
+   "name": "Federico Zuccon",
+   "pos": "MF",
+   "role": "CM",
+   "rating": 66
+  },
+  {
+   "name": "Giacomo Raspadori",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 78
+  },
+  {
+   "name": "Gianluca Scamacca",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 78
+  },
+  {
+   "name": "Nikola Krstović",
+   "pos": "FW",
+   "role": "ST",
+   "rating": 76
   }
  ],
  "_readme": "Player ratings from the EA SPORTS FC 27 ratings pages, fetched 2026-12-10 by tools/fetch-ea-squads.mjs. Edit freely; re-running the script overwrites this file."
