@@ -68,7 +68,7 @@ export function step(direction) {
   goTo(numbers[next]);
 }
 
-// The coloured keys on the remote press the four parts of the bottom row:
+// The R G Y B keys press the four parts of the bottom row:
 // red = BACK, green = NEXT, yellow and blue = the two links in the middle.
 export function pressFastext(index) {
   const target = navSlots()[index];
@@ -177,12 +177,6 @@ function navSlots() {
 
 function drawNav() {
   const [back, next, ...links] = navSlots();
-  const remoteKeys = document.querySelectorAll('[data-fastext]');
-  const names = ['Back', 'Next', 'Link', 'Link'];
-  [back, next, ...links].forEach((target, i) => {
-    remoteKeys[i].setAttribute('aria-label', target ? `${names[i]}: ${target[0]}` : 'Not used on this page');
-  });
-
   const label = (text) => text.toUpperCase();
   fastextRow.innerHTML =
     (back

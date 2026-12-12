@@ -1,0 +1,604 @@
+/* Everything around the TV: a bold matchday poster on a cream wall.
+   Three strong colours (teletext blue, signal yellow, ink), thick borders,
+   square corners and hard shadows with no blur. Buttons move in little
+   steps, like an old arcade machine.
+   Wide screens: title left of the TV, game plan right. Smaller: under it. */
+
+:root {
+  --ink: #17172b;
+  --paper: #fffdf6;
+  --blue: #2742d6;
+  --yellow: #ffd23f;
+  --red: #f0432f;
+  --cream: #f2ead8;
+  --tile: 40px;
+  --poster: "Rubik Mono One", "Arial Black", sans-serif;
+  --plain: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --step: steps(3, end);
+}
+
+/* ---------- the wall ---------- */
+
+body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "ticker" "room" "left" "right";
+  justify-items: center;
+  align-content: start;
+  color: var(--ink);
+  font-family: var(--plain);
+  /* a faint grid, like squared paper */
+  background:
+    linear-gradient(rgb(23 23 43 / 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgb(23 23 43 / 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--cream);
+}
+
+::selection {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.room {
+  grid-area: room;
+  position: relative;
+  z-index: 1;
+  width: min(900px, 100%);
+}
+
+/* ---------- the ticker ---------- */
+
+.ticker {
+  grid-area: ticker;
+  width: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  border-bottom: 4px solid var(--yellow);
+  color: var(--paper);
+  font: 400 13px/1 var(--poster);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker 40s linear infinite;
+}
+
+.ticker-track span {
+  padding: 11px 26px 10px 0;
+  white-space: nowrap;
+}
+
+.ticker-track span:nth-child(odd) {
+  color: var(--yellow);
+}
+
+@keyframes ticker {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- layout ---------- */
+
+.plan {
+  position: relative;
+  z-index: 1;
+  width: min(440px, 100%);
+  padding: 8px 24px 48px;
+}
+
+.plan-left { grid-area: left; }
+.plan-right { grid-area: right; }
+
+@media (min-width: 761px) {
+  body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "ticker ticker" "room room" "left right";
+    column-gap: 24px;
+  }
+
+  .plan-left { justify-self: end; }
+  .plan-right { justify-self: start; }
+}
+
+/* wide screens: title and plan either side of the TV */
+@media (min-width: 1360px) {
+  :root {
+    --tile: clamp(29px, 2.05vw, 40px);
+  }
+
+  body {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: "ticker ticker ticker" "left room right";
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    column-gap: 0;
+    min-height: 100vh;
+  }
+
+  .room {
+    width: min(900px, calc(100vw - 640px));
+    padding-inline: 16px;
+  }
+
+  .plan {
+    width: min(400px, 100%);
+    padding: 0 8px;
+  }
+
+  .plan-left { justify-self: end; padding-left: 20px; }
+  .plan-right { justify-self: start; padding-right: 20px; }
+}
+
+/* ---------- left: the tile title ---------- */
+
+.tiles {
+  display: grid;
+  gap: calc(var(--tile) * 0.3);
+  margin: 0 0 22px;
+  font: 400 calc(var(--tile) * 0.62) / 1 var(--poster);
+}
+
+.tiles-row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--tile) * 0.08);
+  padding-top: calc(var(--tile) * 1.1); /* room for the ball */
+}
+
+.tiles-row.big {
+  padding-top: 0;
+  font-size: calc(var(--tile) * 1.15);
+  gap: calc(var(--tile) * 0.12);
+}
+
+/* one letter on a square tile, tipped at its own angle */
+.tile {
+  display: grid;
+  place-items: center;
+  width: var(--tile);
+  height: var(--tile);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: translateY(var(--y)) rotate(var(--r));
+  animation:
+    tile-in 0.5s calc(var(--i) * 60ms) cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    tile-hit 4.5s calc(var(--i) * 0.45s + 0.8s) infinite;
+}
+
+.tiles-row.big .tile {
+  width: calc(var(--tile) * 1.75);
+  height: calc(var(--tile) * 1.75);
+  border-width: 4px;
+  box-shadow: 6px 6px 0 var(--ink);
+  animation: tile-in 0.5s calc(var(--i) * 60ms) cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.tile.blue   { background: var(--blue); color: var(--paper); }
+.tile.yellow { background: var(--yellow); color: var(--ink); }
+.tile.white  { background: var(--paper); color: var(--ink); }
+
+/* hover a tile: it jumps, in steps */
+.tile:hover {
+  animation: none;
+  transform: translateY(calc(var(--y) - 6px)) rotate(calc(var(--r) * -1));
+  transition: transform 0.15s var(--step);
+}
+
+@keyframes tile-in {
+  from { opacity: 0; transform: translateY(-40px) rotate(calc(var(--r) * 3)); }
+  to { opacity: 1; transform: translateY(var(--y)) rotate(var(--r)); }
+}
+
+/* the ball lands on it: the tile dips */
+@keyframes tile-hit {
+  0% { transform: translateY(var(--y)) rotate(var(--r)); }
+  3% { transform: translateY(calc(var(--y) + 5px)) rotate(calc(var(--r) * 0.4)); }
+  9%, 100% { transform: translateY(var(--y)) rotate(var(--r)); }
+}
+
+/* the ball: rolls along the tiles one bounce per tile (left), hops off the
+   end, and comes back in from the start. One bounce = 0.45s, 8 tiles. */
+.ball-path {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--tile) * 8.56);
+  height: calc(var(--tile) * 1.1);
+  pointer-events: none;
+}
+
+.ball {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--tile) * 0.22);
+  width: calc(var(--tile) * 0.56);
+  height: calc(var(--tile) * 0.56);
+  animation:
+    ball-along 4.5s 0.8s linear infinite,
+    ball-bounce 0.45s 0.8s infinite;
+}
+
+.ball svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  animation: ball-spin 1.2s 0.8s linear infinite;
+}
+
+.ball .patch {
+  fill: var(--ink);
+}
+
+@keyframes ball-along {
+  0% { left: calc(var(--tile) * 0.22); opacity: 1; }
+  70% { left: calc(var(--tile) * 7.78); opacity: 1; }
+  80% { left: calc(var(--tile) * 8.86); opacity: 0; }
+  96% { left: calc(var(--tile) * -0.6); opacity: 0; }
+  100% { left: calc(var(--tile) * 0.22); opacity: 1; }
+}
+
+@keyframes ball-bounce {
+  0%, 100% { transform: translateY(0) scale(1.12, 0.88); animation-timing-function: ease-out; }
+  12% { transform: translateY(-4px) scale(1); }
+  50% { transform: translateY(calc(var(--tile) * -0.55)); animation-timing-function: ease-in; }
+}
+
+@keyframes ball-spin {
+  to { transform: rotate(360deg); }
+}
+
+.stamp {
+  align-self: center;
+  margin-left: calc(var(--tile) * 0.3);
+  padding: 6px 8px;
+  border: 3px solid var(--red);
+  color: var(--red);
+  font: 400 calc(var(--tile) * 0.3) / 1.25 var(--poster);
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+}
+
+.plan-lede {
+  margin: 0 0 22px;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* the word that shakes now and then */
+.shake {
+  display: inline-block;
+  margin-left: 0.15em;
+  font-family: var(--poster);
+  font-size: 0.9em;
+  text-transform: uppercase;
+  color: var(--red);
+  animation: shake 5s 2s ease-in-out infinite;
+}
+
+@keyframes shake {
+  0%, 24%, 100% { transform: scale(1) rotate(0); }
+  3%, 9%, 15%, 21% { transform: scale(1.2) rotate(-4deg); }
+  6%, 12%, 18% { transform: scale(1.2) rotate(4deg); }
+}
+
+.plan-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* chunky buttons with a hard shadow; they rise in steps on hover */
+.pbtn {
+  display: inline-block;
+  padding: 13px 16px 12px;
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  font: 400 14px/1 var(--poster);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 0.15s var(--step), box-shadow 0.15s var(--step);
+}
+
+.pbtn.blue   { background: var(--blue); color: var(--paper); }
+.pbtn.yellow { background: var(--yellow); color: var(--ink); }
+
+.pbtn:hover,
+.pbtn:focus-visible {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 var(--ink);
+  outline: none;
+}
+
+.pbtn:active {
+  transform: translate(5px, 5px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.pbtn:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+
+/* ---------- right: the game plan card and the ticket ---------- */
+
+.plan-right {
+  display: grid;
+  gap: 26px;
+}
+
+.card {
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  box-shadow: 9px 9px 0 var(--yellow), 9px 9px 0 4px var(--ink);
+}
+
+.card-head {
+  margin: 0;
+  padding: 12px 16px 10px;
+  background: var(--blue);
+  border-bottom: 4px solid var(--ink);
+  color: var(--paper);
+  font: 400 16px/1 var(--poster);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.plan-steps {
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+}
+
+.plan-steps a {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  column-gap: 12px;
+  align-items: center;
+  padding: 7px 14px;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.15s var(--step), background-color 0.15s;
+}
+
+.plan-steps a:hover,
+.plan-steps a:focus-visible {
+  background: var(--yellow);
+  transform: translateX(6px);
+  outline: none;
+}
+
+.plan-steps a:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+.num {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font: 400 14px/1 var(--poster);
+  transition: transform 0.15s var(--step), background-color 0.15s;
+}
+
+.plan-steps li:nth-child(even) .num {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.plan-steps a:hover .num,
+.plan-steps a:focus-visible .num {
+  background: var(--paper);
+  color: var(--ink);
+  transform: rotate(-8deg);
+}
+
+.plan-steps b {
+  font: 400 13px/1.2 var(--poster);
+  text-transform: uppercase;
+}
+
+.plan-steps small {
+  font-size: 15px;
+  line-height: 1.25;
+  color: #4b4b60;
+}
+
+/* a match ticket: the main part, a torn line, and a stub */
+.ticket {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--yellow);
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  transform: rotate(-1.5deg);
+  transition: transform 0.15s var(--step), box-shadow 0.15s var(--step);
+}
+
+.ticket:hover,
+.ticket:focus-visible {
+  transform: rotate(0deg) translate(-3px, -3px);
+  box-shadow: 9px 9px 0 var(--ink);
+  outline: none;
+}
+
+.ticket:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+
+.ticket-main {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+}
+
+.sticky-tag {
+  font: 400 11px/1 var(--poster);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--red);
+}
+
+.sticky-title {
+  font: 400 17px/1.15 var(--poster);
+  text-transform: uppercase;
+}
+
+.sticky-line {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.ticket-stub {
+  display: grid;
+  place-items: center;
+  padding: 0 14px;
+  border-left: 4px dashed var(--ink);
+  background: var(--blue);
+  color: var(--paper);
+  font: 400 14px/1 var(--poster);
+  writing-mode: vertical-rl;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- the badge wall (left) ---------- */
+
+.league-card {
+  margin-top: 30px;
+}
+
+.league-card,
+.pages-card {
+  box-shadow: 9px 9px 0 var(--blue), 9px 9px 0 4px var(--ink);
+}
+
+.badge-wall {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 14px;
+}
+
+/* a club sticker: its badge, or its short name until the badge arrives */
+.badge-sticker {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 5px;
+  /* a shade darker than the card, so white badges (Juventus) still show */
+  background: #e9e1cc;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  font: 400 10px/1 var(--poster);
+  text-decoration: none;
+  transform: rotate(var(--r));
+  transition: transform 0.15s var(--step), box-shadow 0.15s var(--step), background-color 0.15s;
+}
+
+.badge-sticker img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.badge-sticker:hover,
+.badge-sticker:focus-visible {
+  z-index: 1;
+  background: var(--yellow);
+  transform: rotate(0deg) scale(1.25);
+  box-shadow: 4px 4px 0 var(--ink);
+  outline: none;
+}
+
+/* ---------- the page tiles (right) ---------- */
+
+.card-head.yellow {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.page-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 9px;
+  padding: 16px 14px;
+}
+
+/* chunky chips, as wide as their word */
+.page-tiles a {
+  flex: 1 0 auto;
+  padding: 10px 11px 9px;
+  text-align: center;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: var(--ink);
+  font: 400 11px/1 var(--poster);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 0.15s var(--step), box-shadow 0.15s var(--step), background-color 0.15s;
+}
+
+.page-tiles a:nth-child(3n + 2) { background: var(--yellow); }
+
+.page-tiles a:hover,
+.page-tiles a:focus-visible {
+  background: var(--blue);
+  color: var(--paper);
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+  outline: none;
+}
+
+.page-tiles a:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 760px) {
+  :root {
+    --tile: min(34px, 9vw);
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track,
+  .tile,
+  .tiles-row.big .tile,
+  .ball,
+  .ball svg,
+  .shake {
+    animation: none;
+  }
+
+  .ball {
+    display: none;
+  }
+
+  .pbtn,
+  .plan-steps a,
+  .num,
+  .ticket,
+  .badge-sticker,
+  .page-tiles a {
+    transition: none;
+  }
+}

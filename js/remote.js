@@ -1,47 +1,46 @@
-// Remote control buttons and keyboard shortcuts.
-// Both end up calling press(), so a key press also "presses" the button
-// on the remote you can see.
+// The controls: keyboard shortcuts, and the power and sound buttons on the
+// TV itself (any element with data-action). There is no remote on screen any
+// more; the coloured keys are the BACK / NEXT row at the bottom of the page,
+// and page numbers can be typed or picked from the tiles beside the TV.
 
 import { goTo, typeDigit, step, pressFastext } from './router.js';
 import { isOn, togglePower, toggleReveal, toggleMute } from './tv.js';
 import { click } from './sound.js';
 
-const remote = document.querySelector('.remote');
-
-// keyboard key -> remote button selector
+// keyboard key -> what it does
 const KEYS = {
-  r: '[data-fastext="0"]',
-  g: '[data-fastext="1"]',
-  y: '[data-fastext="2"]',
-  b: '[data-fastext="3"]',
-  '+': '[data-action="next"]',
-  '=': '[data-action="next"]', // same key as + without shift
-  '-': '[data-action="prev"]',
-  PageUp: '[data-action="prev"]',
-  PageDown: '[data-action="next"]',
-  i: '[data-action="index"]',
-  v: '[data-action="reveal"]',
-  m: '[data-action="mute"]',
-  p: '[data-action="power"]',
+  r: { fastext: 0 },
+  g: { fastext: 1 },
+  y: { fastext: 2 },
+  b: { fastext: 3 },
+  '+': { action: 'next' },
+  '=': { action: 'next' }, // same key as + without shift
+  '-': { action: 'prev' },
+  PageUp: { action: 'prev' },
+  PageDown: { action: 'next' },
+  i: { action: 'index' },
+  v: { action: 'reveal' },
+  m: { action: 'mute' },
+  p: { action: 'power' },
 };
 
 export function setupRemote() {
-  remote.addEventListener('click', (event) => {
-    const button = event.target.closest('.rbtn');
-    if (button) press(button);
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-action]');
+    if (button) press(button.dataset);
+    // hidden text on a page (P101's quiz): click its box to reveal it
+    if (event.target.closest('[data-reveal]')) toggleReveal();
   });
   document.addEventListener('keydown', onKey);
 }
 
-function press(button) {
-  const { digit, action, fastext } = button.dataset;
-
+function press({ digit, action, fastext }) {
   // with the TV off, only the power button does anything
   if (!isOn() && action !== 'power') return;
   click(action === 'power' ? 600 : 1400);
 
-  if (digit) typeDigit(digit);
-  else if (fastext) pressFastext(Number(fastext));
+  if (digit != null) typeDigit(digit);
+  else if (fastext != null) pressFastext(Number(fastext));
   else if (action === 'power') togglePower();
   else if (action === 'next') step(1);
   else if (action === 'prev') step(-1);
@@ -63,20 +62,12 @@ function onKey(event) {
     return;
   }
 
-  let selector = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
-  if (/^[0-9]$/.test(event.key)) selector = `[data-digit="${event.key}"]`;
-  if (!selector) return;
+  let command = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+  if (/^[0-9]$/.test(event.key)) command = { digit: event.key };
+  if (!command) return;
 
   event.preventDefault();
-  const button = remote.querySelector(selector);
-  flash(button);
-  press(button);
-}
-
-// show the remote button going down when the matching key is pressed
-function flash(button) {
-  button.classList.add('pressed');
-  setTimeout(() => button.classList.remove('pressed'), 120);
+  press(command);
 }
 
 // arrow keys walk through the links and buttons on the screen

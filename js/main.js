@@ -2,6 +2,7 @@ import { startRouter } from './router.js';
 import { setupRemote } from './remote.js';
 import { powerOnAnimation } from './tv.js';
 import { loadData } from './data.js';
+import { setupBoard } from './board.js';
 
 powerOnAnimation();
 try {
@@ -11,3 +12,4 @@ try {
 }
 startRouter();
 setupRemote();
+setupBoard();

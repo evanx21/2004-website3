@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TELETEXT FC">
   <meta property="og:title" content="TELETEXT FC">
-  <meta property="og:description" content="A pocket football manager that lives on a 1990s Teletext TV. Grab the remote and turn to page 100.">
+  <meta property="og:description" content="A pocket football manager that lives on a 1990s Teletext TV. Switch on and turn to page 100.">
   <meta property="og:url" content="https://evanx21.github.io/2004-website3/">
   <meta property="og:image" content="https://evanx21.github.io/2004-website3/img/og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -19,13 +19,22 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Rubik+Mono+One&family=Space+Grotesk:wght@500;700&display=swap">
   <link rel="preload" href="fonts/bedstead.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="css/tv.css">
   <link rel="stylesheet" href="css/teletext.css">
+  <link rel="stylesheet" href="css/board.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
+  <!-- a scrolling news ticker along the top of the wall (board.css) -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>★ 20 real clubs</span><span>★ Live matches, minute by minute</span><span>★ Real weather in every stadium</span><span>★ Win the league or get sacked</span><span>★ Turn to page 100</span>
+      <span>★ 20 real clubs</span><span>★ Live matches, minute by minute</span><span>★ Real weather in every stadium</span><span>★ Win the league or get sacked</span><span>★ Turn to page 100</span>
+    </div>
+  </div>
+
   <main class="room">
     <h1 class="sr-only">TELETEXT FC</h1>
 
@@ -50,52 +59,76 @@
         <div class="tv-panel">
           <span class="tv-brand">COLOUR&nbsp;21 <small>with teletext</small></span>
           <span class="grille" aria-hidden="true"></span>
+          <button class="tv-btn" data-action="mute" aria-label="Sound on or off (M)">SOUND</button>
+          <button class="tv-btn power" data-action="power" aria-label="Power (P)">&#x23FB;</button>
           <span class="led" id="led" aria-hidden="true"></span>
         </div>
       </div>
       <div class="tv-feet" aria-hidden="true"><span></span><span></span></div>
     </section>
 
-    <aside class="remote" aria-label="Remote control">
-      <div class="remote-top">
-        <span class="ir" aria-hidden="true"></span>
-        <button class="rbtn power" data-action="power" aria-label="Power">&#x23FB;</button>
-      </div>
-
-      <div class="keypad">
-        <button class="rbtn" data-digit="1">1</button>
-        <button class="rbtn" data-digit="2">2</button>
-        <button class="rbtn" data-digit="3">3</button>
-        <button class="rbtn" data-digit="4">4</button>
-        <button class="rbtn" data-digit="5">5</button>
-        <button class="rbtn" data-digit="6">6</button>
-        <button class="rbtn" data-digit="7">7</button>
-        <button class="rbtn" data-digit="8">8</button>
-        <button class="rbtn" data-digit="9">9</button>
-        <button class="rbtn key-0" data-digit="0">0</button>
-      </div>
-
-      <div class="remote-row">
-        <button class="rbtn small" data-action="mute">MUTE</button>
-        <button class="rbtn small" data-action="index">INDEX</button>
-        <button class="rbtn small" data-action="reveal">REVEAL</button>
-      </div>
-
-      <div class="rocker">
-        <button class="rbtn" data-action="next" aria-label="Next page">P+</button>
-        <button class="rbtn" data-action="prev" aria-label="Previous page">P&minus;</button>
-      </div>
-
-      <div class="fastext-keys">
-        <button class="rbtn fx red" data-fastext="0" aria-label="Red"></button>
-        <button class="rbtn fx green" data-fastext="1" aria-label="Green"></button>
-        <button class="rbtn fx yellow" data-fastext="2" aria-label="Yellow"></button>
-        <button class="rbtn fx blue" data-fastext="3" aria-label="Blue"></button>
-      </div>
-
-      <p class="remote-label">TELETEXT FC</p>
-    </aside>
   </main>
+
+  <!-- left of the TV: the title, in tiles a football bounces along -->
+  <section class="plan plan-left" aria-labelledby="plan-title">
+    <h2 class="tiles" id="plan-title" aria-label="Teletext FC">
+      <span class="tiles-row" aria-hidden="true">
+        <span class="tile blue" style="--i:0; --r:-6deg; --y:2px">T</span><span class="tile yellow" style="--i:1; --r:4deg; --y:-3px">E</span><span class="tile white" style="--i:2; --r:-3deg; --y:3px">L</span><span class="tile blue" style="--i:3; --r:5deg; --y:-1px">E</span><span class="tile yellow" style="--i:4; --r:-5deg; --y:4px">T</span><span class="tile white" style="--i:5; --r:3deg; --y:-2px">E</span><span class="tile blue" style="--i:6; --r:-4deg; --y:2px">X</span><span class="tile yellow" style="--i:7; --r:6deg; --y:-3px">T</span>
+        <span class="ball-path"><span class="ball"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path class="patch" d="M20 13 l6.7 4.9 -2.6 7.9 h-8.2 l-2.6 -7.9 z"/><path d="M20 13 v-11 M26.7 17.9 l10 -3.4 M24.1 25.8 l6.3 8.6 M15.9 25.8 l-6.3 8.6 M13.3 17.9 l-10 -3.4"/></svg></span></span>
+      </span>
+      <span class="tiles-row big" aria-hidden="true">
+        <span class="tile yellow" style="--i:8; --r:-4deg; --y:0px">F</span><span class="tile blue" style="--i:9; --r:5deg; --y:3px">C</span>
+        <span class="stamp">Est. 1993<br>Page 100</span>
+      </span>
+    </h2>
+    <p class="plan-lede">A football manager that lives on a 1990s TV. Win the league, or get <span class="shake">sacked</span>.</p>
+    <div class="plan-buttons">
+      <a class="pbtn blue" href="#p100">▶ Play now</a>
+      <a class="pbtn yellow" href="#p101">How to play</a>
+    </div>
+
+    <div class="card league-card">
+      <h3 class="card-head">The Super League</h3>
+      <div class="badge-wall" id="badge-wall"></div>
+    </div>
+  </section>
+
+  <!-- right of the TV: how to play, what's next, and the main pages -->
+  <section class="plan plan-right" aria-labelledby="steps-title">
+    <div class="card steps-card">
+      <h3 class="card-head" id="steps-title">The game plan</h3>
+      <ol class="plan-steps">
+        <li><a href="#p200"><span class="num">1</span><b>Take a job</b><small>20 real clubs, real squads</small></a></li>
+        <li><a href="#p310"><span class="num">2</span><b>Pick your XI</b><small>then shape, tempo, pressing</small></a></li>
+        <li><a href="#p302"><span class="num">3</span><b>Kick off live</b><small>subs and team talks as it happens</small></a></li>
+        <li><a href="#p400"><span class="num">4</span><b>Feel the weather</b><small>today's sky over the stadium</small></a></li>
+        <li><a href="#p100"><span class="num">5</span><b>Keep your job</b><small>miss the board's target: sacked</small></a></li>
+      </ol>
+    </div>
+
+    <a class="ticket" id="sticky" href="#p200">
+      <span class="ticket-main">
+        <span class="sticky-tag">To do</span>
+        <strong class="sticky-title">Take a job</strong>
+        <span class="sticky-line">Page 200: pick from 20 clubs</span>
+      </span>
+      <span class="ticket-stub" aria-hidden="true">GO ▶</span>
+    </a>
+
+    <nav class="card pages-card" aria-labelledby="pages-title">
+      <h3 class="card-head yellow" id="pages-title">Jump to</h3>
+      <div class="page-tiles">
+        <a href="#p100">Office</a>
+        <a href="#p200">Clubs</a>
+        <a href="#p310">Team</a>
+        <a href="#p330">Tactics</a>
+        <a href="#p302">Match</a>
+        <a href="#p301">Table</a>
+        <a href="#p400">Weather</a>
+        <a href="#p101">Help</a>
+      </div>
+    </nav>
+  </section>
 
   <p class="sr-only" id="status" aria-live="polite"></p>
 </body>
