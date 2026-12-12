@@ -2,7 +2,9 @@
 
 import p100 from './p100.js';
 import p101 from './p101.js';
+import p110 from './p110.js';
 import p120 from './p120.js';
+import p140 from './p140.js';
 import p150 from './p150.js';
 import p200 from './p200.js';
 import p301 from './p301.js';
@@ -14,7 +16,9 @@ import p400 from './p400.js';
 export const pages = {
   100: p100,
   101: p101,
+  110: p110,
   120: p120,
+  140: p140,
   150: p150,
   200: p200,
   301: p301,

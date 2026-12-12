@@ -8,6 +8,7 @@ import { getClub, allClubIds } from './data.js';
 import { getTeam } from './api/sportsdb.js';
 import { MATCHDAYS, userFixture, seasonLabel } from './game/season.js';
 import { getReplay } from './game/live.js';
+import { calendar, MATCH_DAY, DAY_NAMES } from './game/calendar.js';
 
 const sticky = document.querySelector('#sticky');
 
@@ -27,7 +28,9 @@ function note() {
   const fixture = userFixture(save.season, save.clubId);
   const home = fixture.home === save.clubId;
   const opponent = getClub(home ? fixture.away : fixture.home);
-  return [`Next up · MD ${save.season.played + 1}`, `v ${opponent.name}`, `${home ? 'Home' : 'Away'} · kick off on 302`, 302];
+  const day = calendar(save).day;
+  if (day === MATCH_DAY) return [`Matchday ${save.season.played + 1}`, `v ${opponent.name}`, `${home ? 'Home' : 'Away'} · kick off on 302`, 302];
+  return [`${DAY_NAMES[day]} · MD ${save.season.played + 1}`, `v ${opponent.name} on Sat`, 'Plan the week: page 110', 110];
 }
 
 function update() {

@@ -2,8 +2,9 @@
 // No club yet: the TELETEXT FC logo and the index.
 // With a club: the manager's office. Your club, your form, the board's
 // patience and the dressing room's mood, then the next match with a
-// checklist (this week's news 120 -> pick XI 310 -> tactics 330 -> kick
-// off 302); the rest of the index is pushed down and dimmed.
+// checklist (the week's calendar 110, pick XI 310, tactics 330, then the
+// news 120, or KICK OFF 302 on Saturday); the rest of the index is pushed
+// down and dimmed.
 // Sacked: the end of the job, and the way to a new one.
 // After SAVE & EXIT: the title screen, with the saved game and CONTINUE.
 
@@ -17,6 +18,8 @@ import { rating, shortName, bestEleven } from '../game/squad.js';
 import { getTeam } from '../api/sportsdb.js';
 import { target, confidence, morale, moraleWord } from '../game/board.js';
 import { thisWeek } from '../game/events.js';
+import { calendar, MATCH_DAY, DAY_NAMES } from '../game/calendar.js';
+import { expiring } from '../game/contracts.js';
 import { STYLES, styleOf } from '../game/scout.js';
 import { goTo } from '../router.js';
 import { attractView, startAttract } from '../attract.js';
@@ -147,8 +150,17 @@ function office(save) {
     blank(),
     dimmed(link('MATCHDAY WEATHER', 400, 'white')),
     dimmed(link('CAREER RECORD', 150, 'white')),
-    dimmed(link('CHANGE CLUB', 200, 'white')),
+    contractsLink(save),
   ];
+}
+
+// "CONTRACTS · 5 EXPIRING ......... 140" (yellow while anyone is in his
+// last season; dimmed once that is sorted)
+function contractsLink(save) {
+  const before = JSON.stringify([save.contracts, save.wages]);
+  const last = expiring(save).length;
+  if (JSON.stringify([save.contracts, save.wages]) !== before) writeSave(save);
+  return last ? link(`CONTRACTS · ${last} EXPIRING`, 140, 'yellow') : dimmed(link('CONTRACTS', 140, 'white'));
 }
 
 // two rows: the board's patience (and its target), the players' mood
@@ -251,15 +263,17 @@ function nextMatch(save, played) {
   const tactics = tacticsOf(save);
   const week = thisWeek(save);
   const style = STYLES[styleOf(opponent)];
+  const day = calendar(save).day;
+  const matchday = day === MATCH_DAY;
 
   return [
     row(fg('cyan', ` NEXT MATCH · MATCHDAY ${fixture.md + 1} OF ${MATCHDAYS}`)),
     row(fg('white', ` ${tableName(opponent)} (${atHome ? 'H' : 'A'}) · ${getClub(opponent).strength}`) +
       (style ? fg('white', ' · ') + fg('magenta', style.label) : '')),
-    step(week ? week.choice !== null : true, "THIS WEEK'S NEWS", 120),
+    step(matchday || null, `THIS WEEK · ${DAY_NAMES[day].toUpperCase()}`, 110),
     step(done.xi, 'PICK YOUR XI', 310),
     step(done.tactics, `SET TACTICS (${tactics.formation})`, 330),
-    step(null, 'KICK OFF', 302),
+    matchday ? step(null, 'KICK OFF', 302) : step(week ? week.choice !== null : true, "THIS WEEK'S NEWS", 120),
   ];
 }
 
@@ -303,7 +317,7 @@ function squadLines(save) {
 
 export default {
   title: 'Index',
-  // NEXT follows the matchday: pick XI -> tactics -> kick off
+  // NEXT goes to the week's calendar (110), or to the match on Saturday
   get nav() {
     const save = loadSave();
     if (!save?.clubId) return { next: ['Start', 200], links: [['Help', 101], ['Table', 301]] };
@@ -313,10 +327,10 @@ export default {
     if (save.sacked && !(replay && !replay.done)) {
       return { back, next: ['New job', 200], links: [['Career', 150], ['Help', 101]] };
     }
-    let next = ['Pick XI', 310];
+    let next = ['This week', 110];
     if (replay && !replay.done) next = [replay.paused ? 'Resume' : 'Match', 302];
     else if (save.season.played >= MATCHDAYS) next = ['Review', 302];
-    else if (thisWeek(save)?.choice === null) next = ['News', 120];
+    else if (calendar(save).day === MATCH_DAY) next = ['Kick off', 302];
     return { back, next, links: [['Table', 301], ['Help', 101]] };
   },
 

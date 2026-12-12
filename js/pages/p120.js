@@ -46,12 +46,12 @@ function quiet(save) {
 }
 
 const PAGE = {
-  title: 'This week',
+  title: 'News',
   get nav() {
     const save = loadSave();
     if (!save?.clubId) return { back: ['Index', 100], next: ['Start', 200] };
     if (save.sacked) return { back: ['Office', 100], next: ['New job', 200], links: [['Career', 150]] };
-    return { back: ['Office', 100], next: ['Pick XI', 310], links: [['Table', 301]] };
+    return { back: ['Office', 100], next: ['This week', 110], links: [['Table', 301]] };
   },
 
   render() {
@@ -63,7 +63,7 @@ const PAGE = {
     const week = thisWeek(save);
     if (save.week !== before) writeSave(save);
     const md = Math.min(save.season.played + 1, MATCHDAYS);
-    const header = row(fg('white', ' THIS WEEK'.padEnd(26) + `MATCHDAY ${String(md).padStart(2)}`), 'blue');
+    const header = row(fg('white', ' NEWS'.padEnd(26) + `MATCHDAY ${String(md).padStart(2)}`), 'blue');
     if (!week) return [header, blank(), ...quiet(save)];
 
     const news = story(save, week);
@@ -89,7 +89,7 @@ const PAGE = {
       row(fg('cyan', ' MORALE ') + meter(m, 'Morale') + fg('white', ` ${String(m).padStart(3)}%  ${moraleWord(m)}`)),
       blank(),
       row(week.choice === null ? fg('white', ' Pick an answer. It cannot be undone.')
-        : fg('green', ' NEXT ▶ picks your XI.')),
+        : fg('green', ' NEXT ▶ goes back to this week.')),
     ];
   },
 

@@ -24,12 +24,14 @@ const FITNESS_COST = 0.2;
 // always fresh and fit.
 const FRESH = () => ({ fitness: 100, out: 0 });
 
+// plus: rating points the player has gained from growth (club.js)
 export function onTheDay(player, slotPos, condition = FRESH) {
-  const { fitness } = condition(player.name);
-  const rating = player.rating
+  const { fitness, plus = 0 } = condition(player.name);
+  const base = player.rating + plus;
+  const rating = base
     - OUT_OF_POSITION[slotPos][player.pos]
     - Math.max(0, 100 - fitness) * FITNESS_COST;
-  return { ...player, pos: slotPos, natural: player.pos, base: player.rating, fitness, rating: Math.round(rating) };
+  return { ...player, pos: slotPos, natural: player.pos, base, fitness, rating: Math.round(rating) };
 }
 
 export function available(clubId, condition = FRESH) {

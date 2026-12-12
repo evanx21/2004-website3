@@ -21,6 +21,8 @@ import { confidence, morale } from '../game/board.js';
 import { matchWeather, knownWeather, weatherNow, tripKm, knownTrip } from '../api/weather.js';
 import { derby, crowd, homeEdge, edgePercent, HOME_EDGE } from '../game/home.js';
 import { weatherWarnings } from '../game/weather.js';
+import { calendar, MATCH_DAY, DAY_NAMES } from '../game/calendar.js';
+import { expiring, seasonEnd } from '../game/contracts.js';
 import { exitGame } from './p100.js';
 import {
   getReplay, onReplayStep, kickOff, setSpeed, skipToEnd, clearReplay, shownPlayed, DELAY,
@@ -84,9 +86,13 @@ function preMatch(save) {
   // means for your tactics
   const weather = knownWeather(save);
   const warning = weather && weatherWarnings(tacticsOf(save), weather)[0];
-  const ready = warning
-    ? fg('red', ' ✗ ' + warning.tip)
-    : fg('green', ' Ready? Press KICK OFF ▶ at the bottom.');
+  // matches are on Saturday: before then this page is only a preview
+  const day = calendar(save).day;
+  const ready = day !== MATCH_DAY
+    ? fg('yellow', ` It is ${DAY_NAMES[day]}. Kick-off is SATURDAY.`)
+    : warning
+      ? fg('red', ' ✗ ' + warning.tip)
+      : fg('green', ' Ready? Press KICK OFF ▶ at the bottom.');
 
   return [
     bigRow(fg('yellow', ` MATCHDAY ${fixture.md + 1} OF ${MATCHDAYS}`) + fg('white', `  ${seasonLabel(save.season)}`)),
@@ -372,7 +378,19 @@ function seasonOver(save) {
     link('FINAL TABLE', 301),
     link('CAREER RECORD', 150),
     blank(),
+    ...(save.sacked ? [] : leavers(save)),
     ...last,
+  ];
+}
+
+// two rows: who goes when the new season starts (contracts.js)
+function leavers(save) {
+  const out = expiring(save).map((p) => shortName(p.name));
+  if (!out.length) return [row(fg('green', ' Every contract runs on. Nobody leaves.')), blank()];
+  const names = out.join(', ');
+  return [
+    row(fg('yellow', ' Out of contract: ') + fg('white', esc(names.length > 21 ? names.slice(0, 20) + '…' : names))),
+    row(fg('white', ` ${out.length === 1 ? 'He leaves' : `All ${out.length} leave`}; academy kids step up.`)),
   ];
 }
 
@@ -504,9 +522,10 @@ export default {
 
     const replay = getReplay();
     if (replay && !replay.done) return { back: ['Save & exit', leave], links };
-    if (replay) return { next: [save.season.played >= MATCHDAYS ? 'Review' : 'Office', ACTIONS.next], links };
+    if (replay) return { next: [save.season.played >= MATCHDAYS ? 'Review' : 'Next week', ACTIONS.next], links };
     if (save.sacked) return { back: office, next: ['New job', 200], links };
     if (save.season.played >= MATCHDAYS) return { back: office, next: ['New season', ACTIONS['new-season']], links };
+    if (calendar(save).day !== MATCH_DAY) return { back: ['Tactics', 330], next: ['This week', 110], links };
     return { back: ['Tactics', 330], next: ['Kick off', ACTIONS.kickoff], links };
   },
 
@@ -546,6 +565,7 @@ const ACTIONS = {
     panel = null;
     const save = loadSave();
     if (!save) return;
+    if (calendar(save).day !== MATCH_DAY) { location.hash = 'p110'; return; }
     const fixture = userFixture(save.season, save.clubId);
     const late = new Promise((resolve) => setTimeout(resolve, 2000, 0));
     const [weather, km] = await Promise.all([
@@ -582,20 +602,32 @@ const ACTIONS = {
     panel = null;
     skipToEnd();
   },
-  // after full time: back to the office to get ready for the next one
+  // after full time: on to next week's calendar
   // (or the season review, if that was the last matchday)
   next() {
     clearReplay();
     if (loadSave().season.played >= MATCHDAYS) redrawAll();
-    else location.hash = 'p100';
+    else location.hash = 'p110';
   },
   'new-season'() {
     const save = loadSave();
     if (save.sacked) return;
-    writeSave(newGame(save.clubId, save.colour, save.season.number + 1, save.tactics, {
+    // contracts run down a year; anyone with none left goes (contracts.js)
+    const { moves, contracts, wages, news } = seasonEnd(save);
+    const next = newGame(save.clubId, save.colour, save.season.number + 1, save.tactics, {
       confidence: Math.max(50, confidence(save)),
       morale: morale(save),
-    }));
+      moves,
+      contracts,
+      wages,
+      // the first week's diary says who came and went
+      cal: { md: -1, plan: save.cal?.plan, next: news.slice(-6).map((text) => ({ day: 6, text, type: 'good' })) },
+    });
+    // fresh legs, but growth stays
+    for (const [name, s] of Object.entries(save.squadState ?? {})) {
+      if (contracts[name] && (s.plus || s.grow)) next.squadState[name] = { fitness: 100, out: 0, grow: s.grow ?? 0, plus: s.plus ?? 0 };
+    }
+    writeSave(next);
     redrawAll();
   },
 };

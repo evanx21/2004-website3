@@ -23,6 +23,7 @@ import { weekBoost, resolveWeek } from './events.js';
 import { styleOf } from './scout.js';
 import { homeEdge, derby, travelTiredness } from './home.js';
 import { getClub } from '../data.js';
+import { calendar, sharpness, endOfWeek, MATCH_DAY } from './calendar.js';
 
 export const DELAY = { normal: 350, fast: 60 }; // ms per minute of the match
 
@@ -56,12 +57,13 @@ export function onReplayStep(fn) {
 export function kickOff(weather = null, km = 0) {
   const save = loadSave();
   if (!save || save.live || save.sacked || save.season.played >= save.season.rounds.length) return;
+  if (calendar(save).day !== MATCH_DAY) return; // matches are on Saturday (P110)
 
   // your team: the saved team sheet (injured players swapped out) and tactics
   const eleven = userEleven(save);
   const tactics = tacticsOf(save);
   const cond = condition(save);
-  const bench = userBench(save, eleven).map((p) => ({ ...p, fitness: cond(p.name).fitness }));
+  const bench = userBench(save, eleven).map((p) => ({ ...p, rating: p.rating + cond(p.name).plus, fitness: cond(p.name).fitness }));
 
   const fixture = userFixture(save.season, save.clubId);
   const side = fixture.home === save.clubId ? 'home' : 'away';
@@ -79,7 +81,11 @@ export function kickOff(weather = null, km = 0) {
   const travel = (s) => (s === 'away' ? tired : 0);
 
   const match = createMatch(fixture.home, fixture.away, {
-    [side]: { eleven, bench, tactics, manual: true, boost: moraleBoost(save) * weekBoost(save), travel: travel(side) },
+    [side]: {
+      eleven, bench, tactics, manual: true, travel: travel(side),
+      boost: moraleBoost(save) * weekBoost(save),
+      sharp: sharpness(save),
+    },
     [side === 'home' ? 'away' : 'home']: { style: styleOf(opponent), travel: travel(side === 'home' ? 'away' : 'home') },
     weather,
     homeEdge: homeEdge(save.season, save.clubId, fixture),
@@ -219,7 +225,7 @@ function finish() {
   const save = loadSave();
   const result = matchResult(live.match);
   finishMatchday(save.season, save.clubId, result.hg, result.ag);
-  afterMatch(save, result, live.side);
+  const grown = afterMatch(save, result, live.side);
   // promises from this week's news, then the board's verdict; both go in
   // the match feed under the full-time score
   const fixture = { md: live.md, home: live.home, away: live.away, hg: result.hg, ag: result.ag };
@@ -232,6 +238,7 @@ function finish() {
     ...fixture, scorers: result.scorers, injuries: result.injuries[live.side], news,
   };
   delete save.live;
+  endOfWeek(save, grown); // Sunday off; the calendar moves to next Monday
   writeSave(save);
   live.done = true;
   live.paused = false;

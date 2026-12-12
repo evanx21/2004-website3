@@ -1,14 +1,17 @@
 // The saved game: one JSON object in localStorage.
 //   { version: 3, clubId, colour, season, lastMatch,
-//     squadState, xi, tactics, prep, board, morale, sacked, week, seen }
+//     squadState, xi, tactics, prep, board, morale, sacked, week, seen, cal,
+//     moves, contracts, wages }
 // season is described in game/season.js; squadState, xi, tactics and prep in
 // game/club.js; board, morale and sacked in game/board.js; week and seen in
-// game/events.js. lastMatch is the user's latest result
+// game/events.js; cal (the week's days and training) in game/calendar.js;
+// moves in data.js; contracts and wages in game/contracts.js. lastMatch is the user's latest result
 // ({ md, home, away, hg, ag, scorers, injuries }), kept for the press room.
 
 import { newSeason } from './game/season.js';
 import { DEFAULT_TACTICS } from './game/tactics.js';
 import { START_CONFIDENCE, START_MORALE } from './game/board.js';
+import { setMoves } from './data.js';
 
 const KEY = 'ttfc-save';
 
@@ -25,11 +28,13 @@ export function loadSave() {
     save = { ...newGame(save.clubId, save.colour), ...save, version: 3 };
     writeSave(save);
   }
+  setMoves(save?.moves); // who has left and joined (data.js)
   return save;
 }
 
 // A new job (or a new season at the same club): fresh legs, empty table.
-// carry = { confidence, morale } from last season at the same club.
+// carry = { confidence, morale, moves, contracts, wages, cal } from last
+// season at the same club.
 export function newGame(clubId, colour, seasonNumber = 1, tactics = DEFAULT_TACTICS, carry = {}) {
   return {
     version: 3,
@@ -46,10 +51,15 @@ export function newGame(clubId, colour, seasonNumber = 1, tactics = DEFAULT_TACT
     sacked: null,
     week: null,
     seen: [],
+    moves: carry.moves ?? [],
+    contracts: carry.contracts ?? null,
+    wages: carry.wages ?? null,
+    cal: carry.cal ?? null,
   };
 }
 
 export function writeSave(save) {
+  setMoves(save?.moves);
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
   } catch {

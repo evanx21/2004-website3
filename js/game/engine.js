@@ -92,6 +92,7 @@ function newSide(clubId, o = {}) {
     manual: Boolean(o.manual),
     style: o.style ?? null,
     boost: o.boost ?? 1,
+    sharp: o.sharp ?? { att: 0, def: 0 }, // the week's training (calendar.js)
     booked: [],
     sentOff: [],
     subsUsed: 0,
@@ -138,7 +139,10 @@ export function expectedGoals(match, side) {
   // your tactics against their style, and theirs against yours
   const edge = matchup(us.tactics, them.style).own * matchup(them.tactics, us.style).opp;
 
-  return base * ours.own * theirs.opp * edge * (us.boost ?? 1) * weatherEdge(us.tactics, match.weather) *
+  // sharpness from the week's training: ours up front, theirs at the back
+  const sharp = (1 + (us.sharp?.att ?? 0)) * (1 - (them.sharp?.def ?? 0));
+
+  return base * ours.own * theirs.opp * edge * (us.boost ?? 1) * sharp * weatherEdge(us.tactics, match.weather) *
     talk(us, 'own') * talk(them, 'opp') *
     0.7 ** us.sentOff.length * 1.15 ** them.sentOff.length *
     match.goalFactor;

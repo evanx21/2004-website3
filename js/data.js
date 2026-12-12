@@ -9,6 +9,10 @@ export const data = {
   squads: {},  // club id -> [{ name, pos: GK/DF/MF/FW, role: EA position, rating }]
 };
 
+// squads.json as it came, before anyone left or joined (see setMoves)
+let baseSquads = null;
+let movesKey = '[]';
+
 export async function loadData() {
   const [clubs, squads] = await Promise.all([
     fetch('data/clubs.json').then((r) => r.json()),
@@ -17,7 +21,40 @@ export async function loadData() {
   data.competition = clubs.competition;
   data.season = clubs.season;
   data.leagues = clubs.leagues;
-  data.squads = squads;
+  baseSquads = squads;
+  data.squads = structuredClone(squads);
+  applyMoves(pendingMoves);
+}
+
+// Players who left or joined a club during your career, kept in the save:
+//   save.moves = [{ player: { name, pos, role, rating }, from: id|null, to: id|null }]
+// from null = new to the league (an academy kid); to null = gone (out of
+// contract). The squads are rebuilt from squads.json plus the moves, in order,
+// whenever a save is loaded or written with a different list.
+let pendingMoves = [];
+
+export function setMoves(moves = []) {
+  if (!baseSquads) {
+    pendingMoves = moves;
+    return;
+  }
+  applyMoves(moves);
+}
+
+function applyMoves(moves = []) {
+  const key = JSON.stringify(moves);
+  if (key === movesKey) return;
+  movesKey = key;
+  data.squads = structuredClone(baseSquads);
+  for (const { player, from, to } of moves) {
+    if (from) data.squads[from] = (data.squads[from] ?? []).filter((p) => p.name !== player.name);
+    if (to) (data.squads[to] ??= []).push({ ...player });
+  }
+}
+
+// Every player name in the league (academy names must not clash).
+export function allPlayerNames() {
+  return new Set(allClubIds().flatMap((id) => getSquad(id).map((p) => p.name)));
 }
 
 export function getClub(id) {

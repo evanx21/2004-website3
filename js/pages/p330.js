@@ -5,6 +5,7 @@
 
 import { row, bigRow, blank, fg, esc } from '../teletext.js';
 import { loadSave, writeSave } from '../save.js';
+import { calendar, MATCH_DAY } from '../game/calendar.js';
 import { tacticsOf, reslot, markPrep, prep } from '../game/club.js';
 import { FORMATIONS, INSTRUCTIONS, tacticEffect } from '../game/tactics.js';
 import { STYLES, styleOf, matchup } from '../game/scout.js';
@@ -119,6 +120,7 @@ function confirmTactics() {
   if (!save?.clubId) return;
   markPrep(save, 'tactics');
   writeSave(save);
-  location.hash = 'p302';
+  // the match is on Saturday: until then, back to the week
+  location.hash = calendar(save).day === MATCH_DAY ? 'p302' : 'p110';
 }
 
