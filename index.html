@@ -30,6 +30,8 @@
   <link rel="stylesheet" href="css/cabinet.css">
   <link rel="stylesheet" href="css/paper.css">
   <link rel="stylesheet" href="css/manager.css">
+  <link rel="stylesheet" href="css/broadcast.css">
+  <link rel="stylesheet" href="css/about.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body data-view="home">
@@ -73,6 +75,10 @@
           <a class="pbtn play" id="play-now" href="#p200"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1v14l12-7Z" fill="currentColor"/></svg><span>Play now</span></a>
           <a class="pbtn how" href="#p101">How to play</a>
         </div>
+        <button type="button" class="about-link" data-about aria-haspopup="dialog">
+          <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M12 4Q7 1 2 2v13q5-1 10 2 5-3 10-2V2q-5-1-10 2v13M5 6l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></svg>
+          About Teletext FC <span aria-hidden="true">↗</span>
+        </button>
         <noscript>Turn on JavaScript to play Teletext FC.</noscript>
       </section>
       <section class="room" aria-label="Teletext game">
@@ -227,7 +233,86 @@
     </nav>
   </section>
 
-  <footer class="wrap foot"><span>Teletext FC &nbsp;/&nbsp; Evan Xia</span><a href="#p101/2">Game credits <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+  <footer class="wrap foot"><button type="button" data-about aria-haspopup="dialog">About &nbsp;/&nbsp; Evan Xia ↗</button><a href="#p101/2">Game credits <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+  <dialog id="programme" aria-labelledby="programme-title">
+    <div class="programme-fold">
+      <header class="programme-band">
+        <h2 id="programme-title">About Teletext FC</h2><i></i>
+        <button type="button" aria-label="Close About" data-end-programme><svg class="ico" aria-hidden="true"><use href="#close"/></svg></button>
+      </header>
+      <div class="programme-spread">
+        <div class="programme-art" aria-hidden="true">
+          <div class="programme-print">Matchday<br>Programme</div>
+          <svg viewBox="0 0 340 285" class="illustrated-set" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+            <g stroke-width="5">
+              <path d="M116 4l57 57 91-51" stroke="#fff6d9"/>
+              <path d="M134 58a39 20 0 0 1 78 0" fill="currentColor"/>
+              <path d="M36 244v23h24l8-23m202 0 9 23h23v-23" fill="#ffc938"/>
+              <rect x="24" y="65" width="307" height="189" rx="17" fill="currentColor"/>
+              <rect x="11" y="55" width="307" height="189" rx="15" fill="#fff6d9"/>
+              <rect x="24" y="69" width="226" height="160" rx="17" fill="#ee4836"/>
+              <rect x="33" y="78" width="208" height="142" rx="22" fill="#0a1737"/>
+              <circle cx="284" cy="98" r="17" fill="#ffc938"/><path d="M278 105l12-14"/>
+              <circle cx="284" cy="143" r="17" fill="#ffc938"/><path d="M277 137l14 12"/>
+              <path d="M271 184h27m-27 10h27m-27 10h27m-27 10h27"/>
+            </g>
+            <g class="prog-score" fill="#fff6d9" stroke="none" text-anchor="middle" font-family="Blocks,monospace">
+              <text x="137" y="113" font-size="17">LIVERPOOL</text>
+              <text x="137" y="172" font-size="68" fill="#ffd541">4–0</text>
+              <text x="137" y="202" font-size="17" fill="#73eedb">BARCELONA</text>
+            </g>
+            <g class="prog-select" stroke="none" font-family="Blocks,monospace" font-size="21">
+              <text x="137" y="114" fill="#73eedb" text-anchor="middle">SELECT CLUB</text>
+              <rect x="45" y="128" width="183" height="32" fill="#ffd541"/>
+              <text x="51" y="151" fill="#0a1737">▶ Barcelona</text>
+              <text x="76" y="188" fill="#fff6d9">Man United</text>
+            </g>
+            <g class="prog-pitch" stroke="#fff6d9" stroke-width="1.8">
+              <rect x="50" y="91" width="173" height="116" fill="#137459"/>
+              <path d="M136 91v116M50 119h25v60H50m173-60h-25v60h25"/>
+              <circle cx="136" cy="149" r="21"/>
+              <g fill="#ffd541" stroke="#141532" stroke-width="2.4">
+                <circle cx="63" cy="149" r="6.5"/>
+                <circle cx="96" cy="108" r="6.5"/><circle cx="96" cy="135" r="6.5"/>
+                <circle cx="96" cy="163" r="6.5"/><circle cx="96" cy="190" r="6.5"/>
+                <circle cx="139" cy="118" r="6.5"/><circle cx="129" cy="149" r="6.5"/><circle cx="139" cy="180" r="6.5"/>
+                <circle cx="181" cy="112" r="6.5"/><circle cx="197" cy="149" r="6.5"/><circle cx="181" cy="186" r="6.5"/>
+              </g>
+            </g>
+          </svg>
+          <span class="programme-stub">CSE 2004 <i></i> Evan Xia</span>
+        </div>
+        <div class="programme-copy">
+          <div class="programme-byline">Manager’s notes <i></i> By Evan Xia</div>
+          <div aria-live="polite" aria-atomic="true">
+            <article>
+              <h3>I had school in a few hours. I couldn’t sleep.</h3>
+              <p>I’m Evan Xia. I’ve been a Barça fan since <strong>2017–18</strong>, and the match I remember best is the one we lost 4–0 to Liverpool.</p>
+              <p>My high school roommate and I watched that Champions League game together in China. By the final whistle it was early morning. I knew I should get some sleep before school.</p>
+              <p>Instead, I lay there thinking about Messi, Suárez and the rest of those guys getting older. It took me a long time to get over that night.</p>
+            </article>
+            <article hidden>
+              <h3>Why Barça? Blame my tablet.</h3>
+              <p>As a kid I played <strong>Pro Evolution Soccer</strong> on my tablet. I forget which edition, but I remember the two teams to beat. Barcelona and Manchester United.</p>
+              <p>School got busy and I lost touch with football. Then my roommate walked me through the leagues, the Champions League and international matches. That’s when I remembered Barça.</p>
+              <p>Soon I was watching La Liga almost every week and following the Champions League and Spain. I’ve since toured stadiums across Europe and felt the crowd roar at a Barça league match. Football is my favourite sport to play, too.</p>
+            </article>
+            <article hidden>
+              <h3>What if Europe’s best shared one league?</h3>
+              <p>I’ve bought almost every edition of Football Manager on Steam since 2017. I’ve won back-to-back titles with big clubs and taken small ones up through the divisions to win it all.</p>
+              <p>For CSE 2004, I put <strong>40 European clubs</strong> into one league with two divisions. That’s the idea I’m proudest of. Whoever you support, imagine your club fighting mine for the same title.</p>
+              <p>The hardest part was helping new managers get started. I had my roommate to explain football to me. For your first week in charge, I had forty characters per line and a green Next button.</p>
+            </article>
+          </div>
+          <nav class="programme-turn" aria-label="Programme pages">
+            <button type="button" data-back-page>← Back</button>
+            <span aria-live="polite">01 / 03</span>
+            <button type="button" data-turn>Next page →</button>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </dialog>
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="guide-head"><h2 id="guide-title">Page index</h2><button aria-label="Close page index" class="icon-btn" data-close><svg class="ico" aria-hidden="true"><use href="#close"/></svg></button></div>
     <p class="guide-hint">Type three digits to turn straight to a page.</p>

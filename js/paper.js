@@ -7,6 +7,7 @@ import { table, ordinal, userFixture, seasonLabel, clubsIn } from './game/season
 import { MOVE } from './game/divisions.js';
 import { derby } from './game/home.js';
 import { esc } from './teletext.js';
+import { playerOfMatch } from './game/report.js';
 
 const KEY = 'ttfc-times';
 const KEEP = 8;
@@ -44,9 +45,7 @@ function copy(save, report) {
   const complete = goals.length === m.hg+m.ag;
   const late = complete && last && time(last.minute)>=85 &&
     (!win || (margin===1 && last.team===win.id));
-  const top = [...(report?.ratings?.home ?? []), ...(report?.ratings?.away ?? [])]
-    .filter(p => p.minutes && Number.isFinite(p.rating))
-    .sort((a,b) => b.rating-a.rating || b.goals-a.goals || b.assists-a.assists)[0];
+  const top = playerOfMatch(report);
   const counts = new Map();
   for (const g of goals) counts.set(g.name,(counts.get(g.name)||0)+1);
   const [gun, tally] = [...counts].sort((a,b)=>b[1]-a[1])[0] || [];

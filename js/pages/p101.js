@@ -57,7 +57,7 @@ function howItWorks() {
     ...credit('TYPEFACES', 'Plex, Grotesk, Barlow and Bedstead'),
     blank(),
     row(fg('green', ' Letter tiles set in Rubik Mono One.')),
-    row(fg('white', ' Game design by Evan Xia.')),
+    row(' <button class="tt-btn fg-yellow" type="button" data-about aria-haspopup="dialog">ABOUT · Evan Xia’s matchday notes ▶</button>'),
     blank(),
     row(fg('white', ' No accounts. Your save stays in this')),
     row(fg('white', ' browser. Plain HTML, CSS and JS.')),

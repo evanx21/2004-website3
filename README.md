@@ -10,6 +10,10 @@ The opening exhibition is a looping preview. It never records a match result or 
 
 ## Inside the game
 
+- Open About Teletext FC on the cover for Evan Xia’s three-page matchday programme. Turn the pages with the buttons or the left and right arrow keys. Escape returns to the game.
+- Before kick-off, the weather strip on page 302 shows the change in expected goals (xG) and energy cost compared with fine weather. Open page 400 to try five weather scenarios without changing the fixture. On page 330, change tempo or pressing to see how the weather affects your tactics. Conditions are fixed at kick-off. Estimates are identified separately from live API readings.
+- Goals and substitutions appear on the pitch. The line below it tracks the clock, goals and red cards. At half-time, compare the teams and choose Subs, Tactics or Team talk. At full time, use Player, Stats or Match log to see the top performance, final numbers or every event in reverse order.
+
 - After a dismissal, open Job Centre on page 180. Select a club to see its position, points and record before applying. If all five turn you down, another club offers you a job. A mid-season appointment keeps both leagues' results and fixtures, transfers and player statistics. After the last matchday, the next job starts in the new season with promotion and relegation applied. Club select on page 200 starts over if you confirm.
 - A strong run can bring a direct offer while you still have a job. After five games in charge, win four of the last five, or take at least ten points while in the top three or three places above your board target. Interested clubs consider your reputation and their own results. Look for the offer in the office or on page 180. Accept, decline or reply later, before the displayed matchday. Invitations are at least seven rounds apart in a season. Page 150 records a move with an arrow to your new club.
 - Edit your name on your Manager ID, the club selection screen or beside Coach on pages 150 and 180. The record shows games played and win rate this season. Select a club in the small table to see its squad or open page 301 for all 20 places.

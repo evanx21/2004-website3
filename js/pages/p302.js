@@ -10,7 +10,8 @@
 import { matchDate, short } from '../game/dates.js';
 import { row, bigRow, blank, fg, esc, link, subpageNav, navChanged } from '../teletext.js';
 import { matchView, updateMatchView } from '../pitch.js';
-import { weatherRow, withSky } from '../sky.js';
+import { weatherRows, withSky } from '../sky.js';
+import { atInterval, halfTimePanel, finalPanels, matchClockStrip } from '../broadcast.js';
 import { cupStamp } from '../moments.js';
 import { getClub, tableName, divisionName } from '../data.js';
 import { loadSave, writeSave, newGame } from '../save.js';
@@ -25,7 +26,6 @@ import { STYLES, styleOf } from '../game/scout.js';
 import { confidence, morale } from '../game/board.js';
 import { matchWeather, knownWeather, weatherNow, tripKm, knownTrip } from '../api/weather.js';
 import { derby, crowd, homeEdge, edgePercent, HOME_EDGE } from '../game/home.js';
-import { weatherWarnings } from '../game/weather.js';
 import { calendar, MATCH_DAY, DAY_NAMES } from '../game/calendar.js';
 import { expiring, seasonEnd } from '../game/contracts.js';
 import { exitGame } from './p100.js';
@@ -99,18 +99,15 @@ function preMatch(save) {
   // the weather (fetched in mount, then the page is redrawn) and what it
   // means for your tactics
   const weather = knownWeather(save);
-  const warning = weather && weatherWarnings(tacticsOf(save), weather)[0];
   // matches are on Saturday: before then this page is only a preview
   const day = calendar(save).day;
   const ready = day !== MATCH_DAY
-    ? fg('yellow', ` It is ${DAY_NAMES[day]}. Kick-off is SATURDAY.`)
-    : warning
-      ? fg('red', ' ✗ ' + warning.tip)
-      : fg('green', ' Ready? Press KICK OFF ▶ at the bottom.');
+    ? fg('yellow', ` ${DAY_NAMES[day]} · Kick-off Sat. `) + '<a class="tt-link fg-cyan" href="#p110">THIS WEEK ▶</a>'
+    : fg('green', ' Ready? Press KICK OFF ▶ at the bottom.');
 
   return [
-    bigRow(fg('yellow', ` MATCHDAY ${fixture.md + 1}`) + fg('white', `  ${short(matchDate(save.season, fixture.md)).toUpperCase()}`)),
-    weatherRow(weather, home),
+    row(fg('yellow', ` MATCHDAY ${fixture.md + 1}`) + fg('white', `  ${short(matchDate(save.season, fixture.md)).toUpperCase()}`), 'blue'),
+    ...weatherRows(weather, home, tacticsOf(save)),
     // " [badge] BAR  86 v 81  JUV [badge]": the two sides and their XI ratings
     bigRow(' ' + crest(home.id) + ' ' + fg(clubColour(save, home.id), home.short) +
       fg('yellow', `   ${strength(homeXI)}`) + fg('white', '  v  ') + fg('yellow', `${strength(awayXI)}   `) +
@@ -120,7 +117,6 @@ function preMatch(save) {
     row(' ' + standing(home) + ' ' + standing(away)),
     row(fg('cyan', ' ' + shape(home.id).padEnd(20) + shape(away.id))),
     ...homeXI.map((p, i) => row(' ' + player(p) + '  ' + player(awayXI[i]))),
-    blank(),
     row('<span data-prematch></span>' + ready),
     homeAwayRow(save, fixture),
   ];
@@ -165,6 +161,8 @@ function shotBar(home, away, [homeColour, awayColour]) {
 // picture (7 empty rows, drawn on top by pitch.js) and the event feed, or
 // the manage panel
 function liveRows(save, replay) {
+  // Reserve the same 20 lines so the remote and page arrows never jump.
+  if (atInterval(replay) && !panel) return [...Array(20).fill(blank()), halfTimePanel(replay)];
   const home = getClub(replay.home);
   const away = getClub(replay.away);
   const shown = replay.events;
@@ -200,6 +198,7 @@ function liveRows(save, replay) {
       fg('cyan', `MD ${replay.md + 1}/${MATCHDAYS}`)),
   ];
   if (panel && !replay.done) return [...top, ...padTo(managePanel(replay), PANEL_ROWS)];
+  if (replay.done) return [...top, ...Array(PANEL_ROWS).fill(blank()), finalPanels(save, replay)];
 
   // newest events at the bottom; only whole events, so a wrapped line is never cut in half
   const feed = [];
@@ -211,7 +210,7 @@ function liveRows(save, replay) {
   return [
     ...top,
     ...Array(7).fill(blank()), // the pitch picture goes here
-    blank(),
+    row(matchClockStrip(replay, ...teamColours(save, replay))),
     ...padTo(feed, FEED_ROWS),
   ];
 }
@@ -374,13 +373,13 @@ const mode = (replay) => (replay.done ? 'done' : `${replay.paused ? 'paused' : '
 
 function actionRow(save, replay) {
   if (replay.done) {
-    return fg('white', ' Full time. See the ') +
-      `<a class="tt-link" href="#p301">${fg('cyan', 'TABLE')} ${fg('yellow', '301')}</a>` +
-      fg('white', ' or go on ▶');
+    return '<span class="recap-tabs">' + [['star','★ PLAYER'], ['stats','STATS'], ['log','MATCH LOG']]
+      .map(([id,label]) => button(label, 'recap', 'cyan', ` data-recap="${id}" aria-pressed="${id === 'star'}"`))
+      .join('') + '</span>';
   }
   const halfTime = replay.clock[replay.step] === 'HT';
   const play = button(halfTime ? '2ND HALF ▶' : 'RESUME ▶', 'resume', 'green');
-  if (panel) return ' ' + play + '  ' + button('PITCH', 'pitch');
+  if (panel) return ' ' + play + '  ' + button(halfTime ? 'STATS' : 'PITCH', 'pitch');
   if (replay.paused) return ' ' + play + '  ' + button('MANAGE', 'manage', 'yellow') + '  ' + button('SKIP TO FT', 'skip');
   const speed = replay.speed === 'fast' ? button('NORMAL', 'speed') : button('FAST', 'speed');
   return ' ' + speed + '  ' + button('MANAGE', 'manage', 'yellow') + '  ' + button('SKIP TO FULL TIME', 'skip');
@@ -448,7 +447,7 @@ function matchPage(save) {
     if (replay.done) panel = null;
     return [
       `<div id="p302-live">${liveRows(save, replay).join('')}</div>`,
-      panel ? '' : withSky(matchView(pictureState(replay), ...teamColours(save, replay)), replay.match.weather, replay.home),
+      panel || atInterval(replay) ? '' : withSky(matchView(pictureState(replay), ...teamColours(save, replay)), replay.match.weather, replay.home),
       blank(),
       `<div class="row" id="p302-actions" data-mode="${mode(replay)}">${actionRow(save, replay)}</div>`,
     ];
@@ -490,6 +489,7 @@ function pictureState(replay) {
     step: replay.step,
     tick: DELAY[replay.speed],
     formations: replay.formations,
+    sides: replay.match.sides,
   };
 }
 
@@ -636,12 +636,18 @@ const ACTIONS = {
     setSpeed(replay.speed === 'fast' ? 'normal' : 'fast');
     btn.textContent = getReplay().speed === 'fast' ? 'NORMAL' : 'FAST';
   },
-  manage() {
-    panel = 'subs';
+  recap(btn) {
+    const key = btn.dataset.recap;
+    for (const p of document.querySelectorAll('#p302-live [data-recap-panel]')) p.hidden = p.dataset.recapPanel !== key;
+    for (const tab of btn.parentElement.children) tab.setAttribute('aria-pressed', String(tab === btn));
+    if (key === 'log') document.querySelector('#p302-live .ft-log').focus({preventScroll:true});
+  },
+  manage(btn) {
+    panel = btn?.dataset.panel ?? 'subs';
     subOff = null;
     talkReply = '';
     pause();
-    redrawAll('[data-tab="subs"]');
+    redrawAll(`[data-tab="${panel}"]`);
   },
   pitch() {
     panel = null;
@@ -756,6 +762,10 @@ onReplayStep(() => {
   const actions = document.querySelector('#p302-actions');
   if (kickoffShowing || (live && actions?.dataset.mode !== mode(replay))) {
     redrawAll();
+    if (replay.done || atInterval(replay)) {
+      // A tall match log can leave the TV above a phone's viewport.
+      document.querySelector('#screen')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
   } else if (live) {
     live.innerHTML = liveRows(loadSave(), replay).join('');
     refreshPicture(replay);

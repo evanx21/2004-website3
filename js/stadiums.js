@@ -1,6 +1,6 @@
 // The title screen samples five grounds, independently of the save and P400.
 import { currentWeather } from './api/weather.js';
-import { describe, EFFECTS } from './game/weather.js';
+import { describe, EFFECTS, matchImpact, penaltyNote, signedPercent } from './game/weather.js';
 import { esc } from './teletext.js';
 
 // Public stadium coordinates, rounded to the nearest 0.001 degree.
@@ -31,13 +31,16 @@ function icon(w, failed) {
 }
 
 function details(w) {
-  const advice = w.keys.map(key => {
-    const { note, tip } = EFFECTS[key];
-    return `<p>${note} ${tip}</p>`;
-  }).join('') || '<p>No weather penalties today. Play your preferred formation and tempo.</p>';
+  const { goals, drain } = matchImpact(w, {});
+  const advice = w.keys.map(key =>
+    `<p>${EFFECTS[key].note} ${penaltyNote(key, 'your expected goals')}</p>`
+  ).join('') || `<p>No weather penalty today. If it rains, ${penaltyNote('rain', 'your expected goals')}</p>`;
   return `<div class="forecast-readout">${icon(w)}<strong>${w.temp}°C</strong>
     <span>${esc(w.sky)} · Wind ${w.wind} km/h</span></div>
-    <h3>On the pitch</h3>${advice}<small>${esc(w.source)}</small>`;
+    <h3>Change from a clear day</h3>
+    <div class="forecast-impact"><span>Expected goals<b>${signedPercent(goals)}</b></span>
+      <span>Energy use<b>${signedPercent(drain)}</b></span></div>
+    ${advice}<small>Live API · ${esc(w.source)}</small>`;
 }
 
 export function setupStadiums() {

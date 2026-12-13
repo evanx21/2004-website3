@@ -95,6 +95,32 @@ function syncSound() {
 }
 
 export function setupBoard() {
+  const programme = $('#programme');
+  const articles = programme.querySelectorAll('article');
+  const turn = programme.querySelector('[data-turn]');
+  const back = programme.querySelector('[data-back-page]');
+  let current = 0;
+  function openPage(index) {
+    current = index;
+    articles.forEach((article, i) => { article.hidden = i !== index; });
+    programme.dataset.sheet = String(index + 1);
+    programme.querySelector('.programme-turn span').textContent = `0${index + 1} / 0${articles.length}`;
+    back.disabled = !index;
+    turn.textContent = index === articles.length - 1 ? 'Finish ✓' : 'Next page →';
+    programme.scrollTop = 0;
+  }
+  turn.onclick = () => current === articles.length - 1 ? programme.close() : openPage(current + 1);
+  back.onclick = () => openPage(current - 1);
+  programme.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' && current) openPage(current - 1);
+    if (e.key === 'ArrowRight' && current < articles.length - 1) openPage(current + 1);
+  });
+  programme.querySelector('[data-end-programme]').onclick = () => programme.close();
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-about]')) return;
+    openPage(0);
+    programme.showModal();
+  });
   document.addEventListener('ttfc:page',changeView);
   document.addEventListener('ttfc:sound',syncSound);
   syncSound();

@@ -56,6 +56,7 @@ function onKey(event) {
   const tag = event.target.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target.isContentEditable) return;
   if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.target.matches?.('.ft-log') && /^(ArrowUp|ArrowDown|PageUp|PageDown)$/.test(event.key)) return;
 
   if (event.key.startsWith('Arrow')) {
     event.preventDefault();

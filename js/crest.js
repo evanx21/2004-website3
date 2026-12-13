@@ -5,6 +5,8 @@
 import { getClub } from './data.js';
 
 export function crest(id) {
-  const badge = getClub(id)?.badge;
-  return `<span class="crest">${badge ? `<img src="${badge}/tiny" alt="" decoding="async">` : ''}</span>`;
+  const club = getClub(id);
+  const stripe = club?.colours?.find(c => /^#[0-9a-f]{6}$/i.test(c));
+  const ink = stripe ? ` style="--crest-ink:${stripe}"` : '';
+  return `<span class="crest"${ink}>${club?.badge ? `<img src="${club.badge}/tiny" alt="" decoding="async">` : ''}</span>`;
 }

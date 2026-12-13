@@ -162,7 +162,7 @@ function update() {
 
 export function setupDesk() {
   document.addEventListener('error',e=>{
-    if (e.target.matches?.('.paper-badge img, .sheet-dot image')) e.target.remove();
+    if (e.target.matches?.('.paper-badge img, .sheet-dot image, .broadcast-art, .crest img')) e.target.remove();
   },true);
   $('#positions').addEventListener('click',e=>{
     const button = e.target.closest('button[data-club]');

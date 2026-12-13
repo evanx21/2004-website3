@@ -1,10 +1,10 @@
 // Matchday paper inserts. Keep the teletext screen and its remote independent.
-import { getClub, photoOf } from './data.js';
+import { getClub } from './data.js';
 import { esc } from './teletext.js';
 import { loadSave } from './save.js';
 import { getReplay } from './game/live.js';
 import { subsLeft } from './game/engine.js';
-import { matchNumbers } from './game/report.js';
+import { matchNumbers, playerOfMatch } from './game/report.js';
 import { ordinal } from './game/season.js';
 import { shortName } from './game/squad.js';
 
@@ -80,21 +80,17 @@ function showTeam(side) {
     button.setAttribute('aria-pressed',String(button.dataset.ratings === side));
   }
   const list = $('#ratings-list');
-  list.innerHTML = summary.ratings[side].map(p =>
-    `<li><span>${esc(p.name)}</span><small>${p.minutes}′</small><b>${p.rating.toFixed(1)}</b></li>`
-  ).join('');
+  const best = playerOfMatch(summary);
+  list.innerHTML = summary.ratings[side].map(p => {
+    const star = side === best?.side && p.name === best.name;
+    const mark = star ? '<span title="Player of the match" aria-label="Player of the match" role="img">★</span> ' : '';
+    return `<li class="${star ? 'top-rating' : ''}"><span>${mark}${esc(p.name)}</span><small>${p.minutes}′</small><b>${p.rating.toFixed(1)}</b></li>`;
+  }).join('');
   list.scrollTop = 0;
 }
 
 function ratings(r) {
-  const best = sides.flatMap(side => summary.ratings[side].map(p => ({...p, side})))
-    .sort((a,b) => b.rating-a.rating || b.goals-a.goals || b.assists-a.assists)[0];
-  const face = best && photoOf(best.name);
-  const star = best ? `<div class="star-player">
-    ${face ? `<img src="${esc(face)}/small" alt="">` : ''}${badge(getClub(r[best.side]))}
-    <div><small>Player of the match</small><strong>${esc(best.name)}</strong>
-    <b>★ ${best.rating.toFixed(1)}</b> · ${esc(getClub(r[best.side]).short)}</div></div>` : '';
-  left.innerHTML = `<article class="card">${header('Ratings','/10')}${star}
+  left.innerHTML = `<article class="card">${header('Ratings','/10')}
     <div class="rating-tabs">${sides.map(side => `<button type="button" data-ratings="${side}">${esc(getClub(r[side]).short)}</button>`).join('')}</div>
     <ol id="ratings-list" tabindex="0" aria-label="Player ratings"></ol></article>`;
   showTeam(r.side);
@@ -109,7 +105,7 @@ function result(r, game) {
   right.innerHTML = `<article class="card">${header('Full time','MD ' + (r.md+1))}${scoreboard(r)}
     <ul class="goal-list">${goals.map(g => `<li><b>${esc(minute(g.minute))}</b><span>${esc(shortName(g.name))}</span>${esc(getClub(r[g.side]).short)}</li>`).join('') || '<li>No goals</li>'}</ul>
     <a class="slip-rank" href="#p301"><small>${tier === 2 ? '2nd Division' : 'Super League'} ↗</small>
-    <strong>${ordinal(position)} · ${pts} pts</strong>${champions ? '★ Champions' : change}</a></article>
+    <strong>${ordinal(position)} · ${pts} ${pts === 1 ? 'pt' : 'pts'}</strong>${champions ? '★ Champions' : change}</a></article>
     <button class="press-copy card" type="button" data-paper><small>Final edition · No. ${String(game.md+1).padStart(2,'0')}</small>
     <strong>The Teletext Times</strong><span>Read the paper →</span></button>`;
 }
@@ -143,9 +139,6 @@ export function setupMatchDesk() {
     const side = e.target.closest('[data-ratings]')?.dataset.ratings;
     if (side && side !== selected) showTeam(side);
   });
-  left.addEventListener('error',e => {
-    if (e.target.matches?.('.star-player > img')) e.target.remove();
-  },true);
   new MutationObserver(refresh).observe($('#page'),{childList:true});
   for (const event of ['ttfc:minute','ttfc:page']) document.addEventListener(event,refresh);
   let timer;

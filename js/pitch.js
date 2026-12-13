@@ -24,7 +24,7 @@ const LINES = {
 
 // Where all 22 players and the ball are at one step of the replay.
 // ball = { x, y, side } with x, y from 0 to 1 and side = who has it.
-export function positions(ball, step, formations = {}) {
+export function positions(ball, step, formations = {}, squads) {
   const bx = ball.x * LENGTH;
   const by = ball.y * WIDTH;
 
@@ -34,7 +34,9 @@ export function positions(ball, step, formations = {}) {
     const ownBx = mirrored ? LENGTH - bx : bx;
     const phase = ball.side == null ? null : ball.side === side ? 'att' : 'def';
 
+    const squad = squads?.[side];
     const spots = slotsFor(formations[side]).map((p, i) => {
+      if (squad?.sentOff.includes(squad.eleven[i]?.name)) return null;
       let x;
       let y;
       if (!phase) {
@@ -59,7 +61,7 @@ export function positions(ball, step, formations = {}) {
       ];
     });
 
-    return mirrored ? spots.map(([x, y]) => [LENGTH - x, y]) : spots;
+    return mirrored ? spots.map(spot => spot && [LENGTH - spot[0], spot[1]]) : spots;
   };
 
   const home = team('home');
@@ -73,10 +75,10 @@ export function positions(ball, step, formations = {}) {
     // offside: no attacker gets beyond the last defender, unless the ball is
     // already there. (Measured along the attack, so it works for both sides.)
     const forward = (x) => x * ahead;
-    const lastDefender = Math.max(...defenders.slice(1).map(([x]) => forward(x)));
+    const lastDefender = Math.max(...defenders.slice(1).filter(Boolean).map(([x]) => forward(x)));
     const limit = Math.max(lastDefender - 0.5, forward(bx));
     attackers.forEach((spot, i) => {
-      if (forward(spot[0]) > limit) attackers[i] = [limit * ahead, spot[1]];
+      if (spot && forward(spot[0]) > limit) attackers[i] = [limit * ahead, spot[1]];
     });
 
     // someone is on the ball, and the nearest opponent closes them down
@@ -90,19 +92,20 @@ export function positions(ball, step, formations = {}) {
 
 // the outfield player (not the keeper, index 0) closest to a point
 function nearest(spots, x, y) {
-  let best = 1;
-  for (let i = 2; i < spots.length; i++) {
+  let best = 0;
+  for (let i = 1; i < spots.length; i++) {
+    if (!spots[i]) continue;
     const d = (s) => (s[0] - x) ** 2 + (s[1] - y) ** 2;
-    if (d(spots[i]) < d(spots[best])) best = i;
+    if (!best || d(spots[i]) < d(spots[best])) best = i;
   }
   return best;
 }
 
-const at = ([x, y]) => `transform: translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+const at = spot => spot ? `transform: translate(${spot[0].toFixed(2)}px, ${spot[1].toFixed(2)}px)` : 'display:none';
 
 // The HTML for the picture. homeColour / awayColour are teletext colour names.
 export function matchView(state, homeColour, awayColour) {
-  const p = positions(state.ball, state.step, state.formations);
+  const p = positions(state.ball, state.step, state.formations, state.sides);
   const stripes = Array.from({ length: 10 }, (_, i) =>
     `<rect class="stripe${i % 2}" x="${i * 10.5}" y="0" width="10.5" height="${WIDTH}"/>`).join('');
   const dots = (side) => p[side].map((spot) =>
@@ -143,7 +146,7 @@ export function matchView(state, homeColour, awayColour) {
 // tick (ms) is how long until the next step, so the dots arrive just in time.
 // goal = { name, minute, side } shows the GOAL! banner, null hides it.
 export function updateMatchView(view, state) {
-  const p = positions(state.ball, state.step, state.formations);
+  const p = positions(state.ball, state.step, state.formations, state.sides);
   view.style.setProperty('--tick', `${state.tick}ms`);
 
   const home = view.querySelectorAll('.player.home');

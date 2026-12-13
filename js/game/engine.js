@@ -243,8 +243,7 @@ function injuries(match, side, t) {
     // the bench player who would do best in that position comes on
     const sub = us.subsUsed < MAX_SUBS ? bestFor(us, p.pos) : null;
     if (sub) {
-      swap(us, p, sub);
-      addEvent(match, t, side, 'injury', `${shortName(p.name)} limps off injured. ${shortName(sub.name)} comes on.`);
+      swap(match, t, side, p, sub, 'injury');
     } else {
       addEvent(match, t, side, 'injury', `${shortName(p.name)} is hurt but plays on.`);
     }
@@ -288,8 +287,7 @@ function computerSubs(match, side, t) {
   const tired = onPitch(us).filter((p) => p.pos !== 'GK').sort((a, b) => a.energy - b.energy)[0];
   const sub = tired && bestFor(us, tired.pos);
   if (!sub) return;
-  swap(us, tired, sub);
-  addEvent(match, t, side, 'sub', `Change: ${shortName(sub.name)} on for ${shortName(tired.name)}.`);
+  swap(match, t, side, tired, sub);
 }
 
 // ---------- the manager's touchline ----------
@@ -306,8 +304,7 @@ export function substitute(match, side, offName, onName) {
   const off = onPitch(us).find((p) => p.name === offName);
   const on = us.bench.find((p) => p.name === onName);
   if (!off || !on || us.subsUsed >= MAX_SUBS || match.done) return false;
-  swap(us, off, on);
-  addEvent(match, now(match), side, 'sub', `Change: ${shortName(on.name)} on for ${shortName(off.name)}.`);
+  swap(match, now(match), side, off, on);
   return true;
 }
 
@@ -384,8 +381,8 @@ export function playMatch(homeId, awayId, options = {}) {
 
 // ---------- helpers ----------
 
-function addEvent(match, t, side, type, text, player = null) {
-  match.events.push({ t, minute: match.clock[t], side, type, text, player });
+function addEvent(match, t, side, type, text, player = null, details = {}) {
+  match.events.push({ t, minute: match.clock[t], side, type, text, player, ...details });
 }
 
 // the bench player who would do best in a position (keepers for keepers)
@@ -400,11 +397,18 @@ function enter(benchPlayer, pos) {
   return { ...onTheDay(benchPlayer, pos, () => ({ fitness, out: 0 })), energy: fitness };
 }
 
-function swap(us, off, benchPlayer) {
+function swap(match, t, side, off, benchPlayer, type = 'sub') {
+  const us = match.sides[side];
   const i = us.eleven.indexOf(off);
   us.eleven[i] = enter(benchPlayer, off.pos);
   us.bench = us.bench.filter((p) => p !== benchPlayer);
   us.subsUsed += 1;
+
+  // Keep both names for the fourth official's board, independent of the commentary.
+  const text = type === 'injury'
+    ? `${shortName(off.name)} limps off injured. ${shortName(benchPlayer.name)} comes on.`
+    : `Change: ${shortName(benchPlayer.name)} on for ${shortName(off.name)}.`;
+  addEvent(match, t, side, type, text, null, { off: off.name, on: benchPlayer.name });
 }
 
 // "1" ... "45", "45+1" ... stoppage, "HT", "46" ... "90", "90+1" ..., "FT"

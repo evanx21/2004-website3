@@ -9,6 +9,8 @@
 import { row, bigRow, blank, fg, esc, meter, navChanged } from '../teletext.js';
 import { loadSave, writeSave } from '../save.js';
 import { calendar, MATCH_DAY } from '../game/calendar.js';
+import { knownWeather, matchWeather } from '../api/weather.js';
+import { matchImpact, signedPercent } from '../game/weather.js';
 import { tacticsOf, reslot, markPrep, prep, userEleven } from '../game/club.js';
 import { FORMATIONS, INSTRUCTIONS, tacticEffect } from '../game/tactics.js';
 import { STYLES, styleOf, matchup } from '../game/scout.js';
@@ -113,13 +115,24 @@ function scoutRows(save, tactics) {
   ];
 }
 
+// Keep the weather multiplier separate from the formation's attack bar.
+function weatherLink(weather, tactics) {
+  if (!weather) return fg('cyan', 'Weather 400 ▶');
+  const impact = matchImpact(weather, tactics);
+  const text = `Weather xG ${signedPercent(impact.goals)} ▶`;
+  return fg(impact.penalty ? 'yellow' : 'cyan', text);
+}
+
 const PAGE = {
   title: 'Tactics',
-  // NEXT confirms the plan and goes to the match
-  nav: {
-    back: ['Pick XI', 310],
-    next: ['Match', confirmTactics],
-    links: [['Table', 301]],
+  get nav() {
+    const save = loadSave();
+    const saturday = save?.clubId && calendar(save).day === MATCH_DAY;
+    return {
+      back: ['Pick XI', 310],
+      next: [saturday ? 'Match' : 'This week', confirmTactics],
+      links: saturday ? [['Table', 301]] : [['Table', 301], ['Preview', 302]],
+    };
   },
 
   render() {
@@ -136,7 +149,8 @@ const PAGE = {
       ...effectRows(tacticEffect(tactics), familiarity(save, tactics.formation)),
       ...noteRows(tactics),
       ...scoutRows(save, tactics),
-      row(done ? fg('green', ' ✓ Tactics confirmed') : fg('white', ' NEXT ▶ confirms these tactics')),
+      row((done ? fg('green', ' ✓ Plan confirmed   ') : fg('white', ' NEXT ▶ to confirm  ')) +
+        `<a class="tt-link" data-tactic-weather href="#p400">${weatherLink(knownWeather(save), tactics)}</a>`),
     ];
   },
 
@@ -144,6 +158,10 @@ const PAGE = {
     const save = loadSave();
     if (!save?.clubId) return;
     const tactics = tacticsOf(save);
+    const weather = body.querySelector('[data-tactic-weather]');
+    if (weather && !knownWeather(save)) matchWeather(save).then(w => {
+      if (weather.isConnected) weather.innerHTML = weatherLink(w, tactics);
+    });
 
     // the plan on a pitch, right of the choices
     const box = document.createElement('div');

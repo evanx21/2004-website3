@@ -3,6 +3,7 @@
 import { knownWeather, matchWeather } from './api/weather.js';
 import { getClub } from './data.js';
 import { userFixture } from './game/season.js';
+import { matchImpact, signedPercent } from './game/weather.js';
 import { loadSave, atTitle } from './save.js';
 import { row, fg, esc } from './teletext.js';
 
@@ -79,21 +80,34 @@ export function setupSky() {
   }
 }
 
-// Keep tactical warnings visible in the 40-column teletext grid. P400
-// carries the full report and location controls.
-export function weatherRow(w, host) {
-  if (!w) return row(fg('white', ' Checking the weather...'));
-  const { night, label } = conditions(w, host);
-  const place = w.mode === 'local' ? 'Your town' : host.city;
-  const temp = ` ${w.temp}°C `;
-  const effect = w.keys.length ? w.label : label.toUpperCase();
-  const room = 39 - effect.length - temp.length;
-  const heading = w.offline ? ' EST. ' : place.length + 9 <= room ? ' WEATHER ' : ' ';
-  const name = place.slice(0, room - heading.length);
-  const lights = night && heading.length + name.length + 6 <= room ? fg('cyan', ' NIGHT') : '';
-  return row(`<a class="tt-link" href="#p400" title="Match conditions · P400">` +
-    `${fg('cyan', heading)}${fg('white', esc(name + temp))}` +
-    `${fg(w.keys.length ? 'yellow' : 'green', esc(effect))}${lights}</a>`);
+// A three-line strip on P302. Use the same rates on the full weather
+// page, so changing your tempo and returning here shows its real effect.
+export function impactLine({ goals, drain }, label = 'xG change') {
+  const change = (n, good) => fg(n === 0 ? 'white' : good ? 'green' : 'yellow', signedPercent(n));
+  return `<span class="wx-line wx-impact"><span>${fg('cyan', label)} ${change(goals, goals > 0)}</span>` +
+    `<span>${fg('cyan', 'Energy cost')} ${change(drain, drain < 0)}</span></span>`;
+}
+
+export function weatherRows(w, host, tactics) {
+  const impact = w && matchImpact(w, tactics);
+  const place = w?.mode === 'local' ? 'Your town' : host.city;
+  const source = !w ? 'Checking weather' : w.offline ? 'Offline estimate' : w.source ?? 'Weather API';
+  let report = fg('cyan', 'Checking weather…');
+  if (w) {
+    const { icon, label } = conditions(w, host);
+    const sky = w.keys.length ? w.keys.map(k => k.toUpperCase()).join('·') : label;
+    // Leave 19 columns for the reading. Never drop an active condition.
+    const reading = `${w.temp}°C ${sky}`;
+    const full = place + ' ' + reading;
+    report = `<b class="wx-source ${w.offline ? 'bg-yellow' : 'bg-cyan'}">${w.offline ? 'ESTIMATE' : 'LIVE API'}</b>` +
+      `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${SYMBOLS[icon]}"/></svg>` +
+      `<span class="wx-reading">${esc(full.length <= 19 ? full : reading)}</span>`;
+  }
+  return [
+    row(`<a class="tt-link wx-line wx-report" href="#p400" title="${esc(source)} · ${esc(place)} · Matchday weather">${report}${fg('yellow', 'P400 ▶')}</a>`),
+    row(impact ? impactLine(impact) : '<span class="wx-line">Calculating match effects…</span>'),
+    row(`<a class="tt-link wx-line wx-advice" href="#p330">${fg(impact?.penalty ? 'yellow' : 'green', esc(impact?.advice ?? 'Review your lineup.'))}${fg('white', 'TACTICS ▶')}</a>`),
+  ];
 }
 
 // Only P302 receives these classes. The home page exhibition keeps its

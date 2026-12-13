@@ -1,0 +1,155 @@
+/* A folded matchday programme, typeset separately from the TV's 40 columns. */
+.about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .65em;
+  margin: clamp(18px,1.65vw,28px) 0 -.55em;
+  padding-block: .45em;
+  font: 700 clamp(13px,1.05vw,18px)/1.2 "Space Grotesk",sans-serif;
+  color: #152981;
+}
+.about-link svg { width: 1.4em; fill: none; stroke: currentColor; stroke-width: 2 }
+.about-link:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .25em; outline-color: currentColor }
+.foot button:hover { color: var(--acid) }
+
+#programme {
+  --ink: #151831;
+  --stock: #fff8e6;
+  --royal: #213fc4;
+  --gold: #ffd541;
+  --print-mono: "IBM Plex Mono",monospace;
+  color-scheme: light;
+  margin: auto;
+  padding: 0;
+  width: min(94vw, 880px);
+  max-width: none;
+  max-height: 91svh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--stock);
+  color: var(--ink);
+  font: 500 16px/1.48 "Space Grotesk",sans-serif;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 6px 7px var(--ink), 0 20px 80px #080920aa;
+}
+#programme::backdrop { background: #091024ce; backdrop-filter: blur(6px) }
+body:has(#programme[open]) { overflow: hidden }
+#programme :is(button,h2,h3,p) { margin: 0 }
+#programme button {
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--stock);
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+#programme button:is(:hover,:focus-visible) { background: var(--royal); outline: 2px solid var(--stock); outline-offset: -5px }
+.programme-band {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--gold);
+  padding-left: 20px;
+  border-bottom: 3px solid var(--ink);
+}
+.programme-band h2 { font: italic 800 24px/1 Barlow,sans-serif; text-transform: uppercase }
+.programme-band i { flex: 1; height: 16px; background: repeating-linear-gradient(-60deg, currentColor 0 8px,transparent 8px 13px) }
+.programme-band button { width: 48px; height: 46px }
+.programme-band svg { fill: none; stroke: currentColor; stroke-width: 2; width: 24px; height: 24px }
+.programme-spread { display: grid; grid-template-columns: 41% 1fr }
+.programme-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  border-right: 3px solid var(--ink);
+  padding: 32px 22px 24px;
+  background:
+    linear-gradient(116deg,transparent 56%,#ffffff28 56.3% 59%,transparent 59.3% 61%,#ffffff28 61.3% 62%,transparent 62.3%),
+    radial-gradient(#0d174955 21%,transparent 23%) 0 0 / 4px 4px,
+    var(--royal);
+}
+.programme-print {
+  text-align: center;
+  color: var(--stock);
+  font: italic 800 clamp(48px,6.45vw,69px)/.87 Barlow,sans-serif;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+  text-shadow: 3px 4px var(--ink);
+  transform: rotate(-6deg);
+}
+.programme-print::first-line { color: var(--gold) }
+.illustrated-set { width: 100%; margin: auto 0; transform: rotate(-6deg) }
+.programme-art .prog-pitch, .programme-art .prog-select, .programme-art .prog-score { display: none }
+[data-sheet="1"] .prog-score, [data-sheet="2"] .prog-select, [data-sheet="3"] .prog-pitch { display: inline }
+[data-sheet="2"] .programme-art { background-color: #92204b }
+.programme-stub, .programme-byline, .programme-turn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 700 13px/1.1 var(--print-mono);
+  text-transform: uppercase;
+}
+.programme-stub {
+  width: 100%;
+  color: var(--stock);
+  border-top: 2px dashed;
+  padding-top: 18px;
+}
+.programme-stub i { flex: 1; height: 24px; background: repeating-linear-gradient(to right,currentColor 0 1px,transparent 1px 5px,currentColor 5px 8px,transparent 8px 10px) }
+.programme-copy {
+  display: flex;
+  flex-direction: column;
+  padding: 30px clamp(25px,3vw,40px) 24px;
+  background: linear-gradient(90deg,#472c191c,transparent 22px),var(--stock);
+}
+.programme-byline { color: var(--royal) }
+.programme-byline i { flex: 1; border-top: 2px solid }
+.programme-copy article { min-height: 482px; padding: 18px 0 22px }
+.programme-copy h3 {
+  text-transform: uppercase;
+  letter-spacing: -.018em;
+  font: italic 800 clamp(42px,4.8vw,53px)/.96 Barlow,sans-serif;
+  text-wrap: balance;
+}
+#programme .programme-copy p { margin-top: 1em }
+.programme-copy strong { background: linear-gradient(transparent 50%,#ffdb54 50% 92%,transparent 92%) }
+.programme-turn { border-top: 2px solid; padding-top: 17px; margin-top: auto }
+#programme .programme-turn button {
+  padding: 12px 14px;
+  font: 700 15px/1.2 "Space Grotesk",sans-serif;
+}
+#programme .programme-turn button:disabled { color: #777365; background: transparent; cursor: default }
+.programme-turn { gap: 4px; white-space: nowrap }
+@media (max-width: 710px) {
+  .programme-spread { display: block }
+  .programme-art { flex-direction: row; padding: 10px; border-right: 0; border-bottom: 3px solid var(--ink) }
+  .programme-print { font-size: clamp(29px,8.5vw,42px) }
+  .illustrated-set { width: 36%; max-width: 125px }
+  .programme-stub { display: none }
+  .programme-copy { padding: 17px 20px; font-size: 15px; background: var(--stock) }
+  .programme-copy article { min-height: 0; padding-block: 14px 18px }
+  .programme-copy h3 { font-size: clamp(34px,8.8vw,42px) }
+  .programme-byline { font-size: 11px; gap: 6px }
+  .programme-turn { padding-top: 12px; font-size: 12px }
+  #programme .programme-turn button { padding: 12px 10px; font-size: 14px }
+  .programme-band { padding-left: 14px; gap: 9px }
+  .programme-band h2 { font-size: 21px }
+  .about-link { margin-top: 14px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #programme[open] .programme-copy article { animation: turn-sheet .25s ease-out }
+  #programme[open] .illustrated-set { animation: set-in-ink .3s ease-out }
+}
+@keyframes turn-sheet { from { opacity: .3; transform: translateX(-5px) } }
+@keyframes set-in-ink { from { transform: rotate(4deg) } }

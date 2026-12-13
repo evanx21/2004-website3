@@ -43,7 +43,7 @@ body:not(.career) .page-tiles .career-extras {display:none}
 .match-slip li+li {border-top:1px dashed #17172b52}
 #touch-feed li {justify-content:start;line-height:1.29}
 #touch-feed li b {min-width:2em;color:var(--blue)}
-#touch-feed li small,.star-player small,.slip-rank small,.press-copy small {
+#touch-feed li small,.slip-rank small,.press-copy small {
   display:block;text-transform:uppercase;letter-spacing:.035em;
   margin-bottom:.3em;font:700 var(--fine)/1.2 "IBM Plex Mono",monospace;
 }
@@ -53,21 +53,14 @@ body:not(.career) .page-tiles .career-extras {display:none}
 .bench-footer {border-top:2px solid;text-align:center;padding:.6em var(--pad);font-size:.89em}
 #bench-count {display:flex;justify-content:space-between;margin-top:.2em}
 #bench-count b {font-size:1.26em;color:var(--blue)}
-.star-player {
-  display:flex;align-items:center;padding:var(--pad);gap:.6em;min-height:7em;
-  background:repeating-linear-gradient(-50deg,#fff2 0 2px,transparent 2px 7px),var(--yellow);
-}
-.star-player>img,.star-player>.paper-badge {width:31%;flex:none}
-.star-player>img {object-fit:contain;align-self:flex-end;margin-bottom:calc(-1*var(--pad))}
-.star-player>img+.paper-badge {display:none}
-.star-player strong {display:block;font-size:1.15em;line-height:1.03;overflow-wrap:anywhere;margin-bottom:.4em}
 .rating-tabs {display:flex;border-block:2px solid}
 .rating-tabs button {flex:1;background:var(--paper);font:700 .92em var(--plain);padding:.56em 0;color:var(--ink);border:0;cursor:pointer}
 .rating-tabs button[aria-pressed="true"] {background:var(--blue);color:white}
 .rating-tabs button:focus-visible {outline:3px solid var(--red);outline-offset:-3px}
-#ratings-list {max-height:min(42vh,28em)}
+#ratings-list {max-height:min(54vh,35em)}
 #ratings-list li {padding-block:.52em;align-items:center}
 #ratings-list li:nth-child(even) {background:#f3f1eb}
+#ratings-list li.top-rating {background:var(--yellow)}
 #ratings-list small {margin-left:auto}
 #ratings-list b {color:var(--blue)}
 .goal-list {max-height:min(23vh,14em)}
@@ -108,6 +101,5 @@ body:not(.career) .page-tiles .career-extras {display:none}
 @media (max-width:760px) {
   .match-slip {padding-bottom:8px}
   #touch-feed {height:16em}
-  .star-player>img,.star-player>.paper-badge {width:4.75em}
 }
 #save-receipt:empty {display:none}

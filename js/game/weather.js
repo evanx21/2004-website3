@@ -102,6 +102,40 @@ export function weatherWarnings(tactics, weather) {
   return effects(weather).filter((e) => e.hurts && tactics?.[e.hurts.group] === e.hurts.key);
 }
 
+// Isolate the weather multipliers in expectedGoals and the per-minute
+// energy drain. These figures are relative to the same team on a fine day.
+export function matchImpact(weather, tactics) {
+  const warnings = weatherWarnings(tactics, weather);
+  const tempo = warnings.some(e => e.hurts.group === 'tempo');
+  const press = warnings.some(e => e.hurts.group === 'pressing');
+  let advice;
+  if (tempo && press) advice = 'Set NORMAL tempo and press.';
+  else if (tempo) advice = 'Switch to NORMAL tempo.';
+  else if (press) advice = 'Switch to NORMAL pressing.';
+  else if (weather?.keys.includes('heat')) advice = 'Plan early substitutions.';
+  else if (weather?.keys.includes('cold') && weather.keys.length === 1) advice = 'Expect a tight game.';
+  else advice = `Keep ${(tactics?.tempo ?? 'normal').toUpperCase()} tempo.`;
+  const base = goalFactor(weather);
+  const edge = weatherEdge(tactics, weather);
+  return {
+    goals: percent(base * edge),
+    base: percent(base),
+    drain: percent(drainFactor(weather)),
+    penalty: percent(edge),
+    advice,
+  };
+}
+
+const percent = factor => Math.round((factor - 1) * 100);
+export const signedPercent = n => (n > 0 ? '+' : '') + n + '%';
+
+export function penaltyNote(key, metric = 'xG') {
+  const { hurts } = EFFECTS[key];
+  if (!hurts) return '';
+  const tactic = hurts.group === 'tempo' ? hurts.key.toUpperCase() + ' tempo' : 'HIGH PRESS';
+  return `${tactic} cuts ${metric} by ${-percent(hurts.own)}%.`;
+}
+
 // ---------- no connection ----------
 
 // A believable guess for this time of year in a European city, the same

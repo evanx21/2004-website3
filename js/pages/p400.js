@@ -8,20 +8,34 @@ import { row, bigRow, blank, fg, esc } from '../teletext.js';
 import { getClub } from '../data.js';
 import { loadSave } from '../save.js';
 import { userFixture, MATCHDAYS } from '../game/season.js';
-import { EFFECTS } from '../game/weather.js';
+import { EFFECTS, matchImpact, penaltyNote, signedPercent } from '../game/weather.js';
+import { tacticsOf } from '../game/club.js';
+import { impactLine } from '../sky.js';
 import {
   matchWeather, knownWeather, matchPlace, findMyPlace, setMyPlace, myPlace,
 } from '../api/weather.js';
 
-function effectRows(w) {
-  if (!w.keys.length) return [row(fg('green', ' Fine conditions. No effect.'))];
-  return w.keys.slice(0, 3).flatMap((k) => [
-    row(fg('yellow', ' ' + EFFECTS[k].label.padEnd(6)) + fg('white', EFFECTS[k].note)),
-    row(fg('green', '       ' + EFFECTS[k].tip)),
-  ]);
+// A counterfactual is just one rule in isolation. Never change the
+// fixture's weather, the location preference or the save in this view.
+function scenarioRows(key) {
+  const { note } = EFFECTS[key];
+  const impact = matchImpact({ keys: [key] }, {});
+  const buttons = Object.entries(EFFECTS).map(([k, { label }]) => {
+    const selected = k === key;
+    const colour = selected ? 'bg-yellow fg-black' : 'fg-cyan';
+    return `<button type="button" class="tt-btn ${colour}" data-scenario="${k}" aria-pressed="${selected}">${label}</button>`;
+  });
+  const warning = penaltyNote(key) || 'No extra penalty for any tactic.';
+  return row(`<span class="wx-line wx-choices">${buttons.join('')}</span>`) +
+    '<div aria-live="polite">' + row(fg('white', ' ' + note)) +
+    row(impactLine(impact, 'Base xG')) + row(fg('yellow', ' ' + warning)) + '</div>';
 }
 
-const pad = (rows, n) => [...rows, ...Array(Math.max(0, n - rows.length)).fill(blank())];
+function reportFor(save) {
+  // Kick-off locks the conditions. Switching location during play only
+  // applies to future games.
+  return save?.live?.match?.weather ?? knownWeather(save);
+}
 
 function choiceRow(local) {
   const btn = (key, label, on) =>
@@ -30,13 +44,13 @@ function choiceRow(local) {
   return row(' ' + btn('stadium', 'STADIUM', !local) + '  ' + btn('local', 'MY LOCATION', local));
 }
 
-// " Manchester · MUN v RMA · MD 12" (31 columns at most: the symbol sits
+// " Manchester · MUN v RMA" (31 columns at most: the symbol sits
 // to the right)
 function fixtureLine(save, where) {
   const fixture = save && !save.sacked && userFixture(save.season, save.clubId);
-  const place = where.mode === 'local' ? 'Your weather' : where.city;
+  const place = where.mode === 'local' ? 'Your town' : where.city;
   if (!fixture) return ` ${place} · no match coming up`;
-  return ` ${place} · ${getClub(fixture.home).short} v ${getClub(fixture.away).short} · MD ${fixture.md + 1}`;
+  return ` ${place} · ${getClub(fixture.home).short} v ${getClub(fixture.away).short}`;
 }
 
 const PAGE = {
@@ -44,44 +58,50 @@ const PAGE = {
   get nav() {
     const save = loadSave();
     if (!save?.clubId) return { back: ['Index', 100], links: [['Help', 101]] };
-    return { back: ['Office', 100], next: ['Tactics', 330], links: [['Table', 301]] };
+    if (save.sacked) return { back: ['Office', 100], links: [['Table', 301]] };
+    if (save.live) return { back: ['Match', 302], links: [['Office', 100]] };
+    const game = userFixture(save.season, save.clubId);
+    return { back: game ? ['Match', 302] : ['Office', 100], next: ['Tactics', 330], links: [['Table', 301]] };
   },
 
-  render() {
+  render(_subpage, preview) {
     const save = loadSave();
     const where = matchPlace(save);
-    const w = knownWeather(save);
+    const live = save?.live;
+    const w = reportFor(save);
     const local = where.mode === 'local';
+    const mode = w?.mode ?? where.mode;
+    const venue = mode === 'local' ? w?.place ?? where.city : where.host?.stadium ?? w?.place ?? where.city;
+    const venueName = venue.length > 23 ? venue.replace(/ Stadium$/, '') : venue;
     const md = save?.clubId ? Math.min(save.season.played + 1, MATCHDAYS) : 1;
-
-    const top = [
-      row(fg('white', ' MATCHDAY WEATHER'.padEnd(27) + `MATCHDAY ${String(md).padStart(2)}`), 'blue'),
-      blank(),
-      // the home club's stadium, or your town
-      bigRow(fg('yellow', ' ' + esc((local ? where.city : where.host?.stadium ?? where.city).toUpperCase().slice(0, 30)))),
-      row(fg('white', esc(fixtureLine(save, where)))),
-    ];
-    const body = w
-      ? [
-        row(fg('white', esc(` ${w.temp}°C · ${w.sky} · wind ${w.wind} km/h`.slice(0, 39)))),
-        blank(),
-        row(fg('cyan', ' ON THE PITCH')),
-        ...pad(effectRows(w), 6),
-      ]
-      : [row(fg('white', ' Asking the weather service...')), blank(), blank(), ...pad([], 6)];
-
+    const tactics = live?.match?.sides?.[live.side]?.tactics ?? tacticsOf(save ?? {});
+    const impact = w && matchImpact(w, tactics);
+    const origin = !w ? 'Checking weather…' : w.offline ? 'Offline estimate' : w.source ?? 'Weather API';
+    const badge = live ? 'KICK-OFF' : w && !w.offline ? 'LIVE API' : 'WEATHER';
+    const sky = w && w.keys.length ? w.label : w?.sky;
+    const headline = w ? ` ${w.temp}°C · ${sky} · Wind ${w.wind} km/h` : '';
+    const example = preview ?? (w?.keys.includes('rain') ? 'heat' : 'rain');
     return [
-      ...top,
-      ...body,
+      row(fg('white', ' WEATHER REPORT'.padEnd(27) + `MATCHDAY ${String(md).padStart(2)}`), 'blue'),
+      row(fg(w?.offline ? 'yellow' : 'cyan', ` ${badge} · ${esc(origin)}`)),
+      bigRow(fg('yellow', ' ' + esc(venueName.toUpperCase().slice(0, 23)))),
+      row(fg('white', esc(fixtureLine(save, { ...where, mode, city: w?.place ?? where.city }).slice(0, 31)))),
+      row(fg('white', esc(headline.slice(0, 39)))),
       blank(),
-      row(fg('cyan', ' WHOSE WEATHER?')),
+      row(fg('cyan', ' WEATHER EFFECTS') + fg('white', '  vs a fine day')),
+      row(impact ? impactLine(impact, 'Expected goals') : fg('white', ' Calculating match effects…')),
+      impact ? row(fg('white', ' Base xG ' + signedPercent(impact.base)) +
+        fg(impact.penalty ? 'yellow' : 'white', '  ·  Tactics ' + signedPercent(impact.penalty))) : blank(),
+      row(fg(impact?.penalty ? 'yellow' : 'green', ' ' + esc(impact?.advice ?? ''))),
+      blank(),
+      row(fg('cyan', ' WHAT IF?') + fg('white', '            PREVIEW ONLY')),
+      `<div data-wx-compare>${scenarioRows(example)}</div>`,
+      blank(),
+      row(fg('cyan', live ? ' LOCATION FOR FUTURE MATCHES' : ' WEATHER LOCATION')),
       choiceRow(local),
       row(fg('white', local ? ` ${esc(where.city.slice(0, 16))}, for every match.` : " The home club's city, every match.")),
       row(' <span class="fg-yellow" data-weather-message></span>'),
-      blank(),
-      row(fg('white', w?.offline
-        ? ' No connection: a guess for the season.'
-        : ` Data: ${w?.source ?? 'Open-Meteo'}`)),
+      row(fg('white', ' xG = expected goals.')),
     ];
   },
 
@@ -90,17 +110,25 @@ const PAGE = {
     // The router reuses #page. This message belongs only to this visit,
     // so a reply for an earlier page or weather choice can't redraw it.
     const message = body.querySelector('[data-weather-message]');
+    const compare = body.querySelector('[data-wx-compare]');
+    const active = () => compare.querySelector('[aria-pressed="true"]').dataset.scenario;
+    compare.addEventListener('click', event => {
+      const button = event.target.closest('[data-scenario]');
+      if (!button || button.dataset.scenario === active()) return;
+      compare.innerHTML = scenarioRows(button.dataset.scenario);
+      compare.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    });
     let locating = false;
     const redraw = (focus, text = message.textContent) => {
       if (!message.isConnected) return;
-      body.innerHTML = PAGE.render().join('');
+      body.innerHTML = PAGE.render(0, active()).join('');
       body.querySelector('[data-weather-message]').textContent = text;
       PAGE.mount(body);
       if (focus) body.querySelector(focus)?.focus();
     };
 
     // the symbol, top right
-    const w = knownWeather(save);
+    const w = reportFor(save);
     if (w) {
       const box = document.createElement('div');
       box.className = 'wx-icon';

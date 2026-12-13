@@ -1,0 +1,265 @@
+/* The report fills twenty teletext lines. All sizing follows the TV zoom. */
+#p302-live { position: relative }
+.interval-report, [data-recap-panel] {
+  --gold: #ffe26b;
+  --ice: #79eaff;
+  --night: #0b122a;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  line-height: 1;
+  text-shadow: none;
+  font-family: var(--head);
+  color: #fffbed;
+}
+.break-strap, .ft-kicker {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  text-transform: uppercase;
+  background: var(--gold);
+  padding: 0 .65em;
+  color: var(--night);
+  font-weight: 700;
+}
+.interval-report {
+  background: linear-gradient(150deg,#1a2e6e,var(--night) 45%);
+  grid-template-rows: 8% 25% 56% 11%;
+}
+.break-strap { font: .9em/1 var(--font) }
+.break-strap strong, .ft-kicker { font: italic 800 1.46em/.95 Barlow, var(--head) }
+.break-strap i {
+  flex: 1;
+  height: .78em;
+  background: repeating-linear-gradient(-60deg,transparent 0 .21em,currentColor .21em .6em);
+}
+.break-board, .break-tools {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  text-align: center;
+}
+.break-board {
+  background:
+    radial-gradient(#03082866 25%, transparent 27%) 0 0 / .24em .24em,
+    linear-gradient(115deg,#2145c7 28%,#193179 28.2% 31%,#091330 31.2% 68.8%,#193179 69% 71.8%,#2145c7 72%);
+}
+.break-team { display: grid; justify-items: center; gap: .3em; color: var(--ice) }
+.break-team:last-child { color: var(--gold) }
+.break-team b { font: 1.1em/1 var(--font); letter-spacing: .1em }
+.broadcast-art { transform: scaleX(calc(1 / var(--stretch))); object-fit: contain }
+.break-team img { width: 3.25em; height: 3.25em; filter: drop-shadow(0 .12em .06em #09133088) }
+.break-score { display: flex; align-items: center; justify-content: center; gap: .28em }
+.break-score b {
+  font: 3.2em/1.12 var(--font);
+  min-width: 1em;
+  color: var(--gold);
+  background: linear-gradient(#25335c 49%, #05071b 49% 52%, #1e2846 52%);
+  box-shadow: 0 .06em 0 #03091b, inset 0 0 0 1px #afcaff55;
+  border-radius: .06em;
+}
+.break-stats { display: grid; grid-template-rows: repeat(7, 1fr); padding: .36em .75em .1em }
+.break-stat { display: grid; grid-template-columns: 3em 1fr 3em; text-align: center; align-content: center }
+.break-stat b { font: 1em/1 var(--font); color: var(--ice); text-align: left }
+.break-stat b:nth-of-type(2) { color: var(--gold); text-align: right }
+.break-stat span { font-weight: 700; font-size: .85em }
+.break-stat i {
+  grid-column: 1/-1;
+  height: .32em;
+  margin-top: .15em;
+  background: linear-gradient(90deg,var(--ice) var(--home-share), var(--gold) var(--home-share));
+  mask-image: repeating-linear-gradient(to right,#000 0 2.2%,transparent 2.2% 2.5%);
+}
+.break-stat i.empty { background: #2e3d60 }
+.break-tools { gap: .3em; padding: .26em .5em; grid-template-columns: repeat(3,1fr) }
+.break-tools button {
+  color: #fff;
+  background: #243e9e;
+  height: 100%;
+  border: 1px solid #637fef;
+  cursor: pointer;
+  font: 700 .85em/1 var(--head);
+}
+.break-tools button:is(:hover,:focus-visible) { background: var(--gold); color: var(--night) }
+
+/* A foil player sticker, with a perforated league update below. */
+[data-recap-panel][hidden] { display: none }
+[data-recap-panel] {
+  inset: auto 0 0;
+  height: calc(9.35em * var(--row));
+}
+.ft-star {
+  background: #fff6d9;
+  color: var(--night);
+  grid-template: 1fr 19% / 32% minmax(0,1fr);
+  border: .13em solid #fff6d9;
+  transform: rotate(-.75deg) scale(.985);
+  box-shadow: 0 .22em 0 #02061499;
+}
+.ft-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: white;
+  background:
+    radial-gradient(#06092d66 20%,transparent 23%) 0 0 / .25em .25em,
+    linear-gradient(125deg,#0003 22%,#fff3 22% 27%,transparent 27% 57%,#fff3 57% 60%,transparent 60% 62%,#fff2 62% 70%,#0002 70%),
+    var(--kit);
+}
+.ft-photo b { font: 3em/1 var(--font); text-shadow: .06em .06em #040b2c }
+.ft-photo:has(img) b { visibility: hidden }
+.ft-photo img { position: absolute; width: 125%; height: 100%; object-position: bottom center; bottom: 0; left: -12.5% }
+.ft-photo span {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: .25em .4em;
+  background: var(--night);
+  font: .85em/1 var(--font);
+}
+.ft-honours { display: grid; grid-template-rows: 27% 35% 38%; background: #fff6d9 }
+.ft-kicker {
+  background: linear-gradient(115deg,#ffcd42,#fff0a8 48%,#ffcf44 78%);
+  padding-left: .52em;
+  font-size: 1.24em;
+}
+.ft-honours strong {
+  padding: 0 4%;
+  display: flex;
+  align-items: center;
+  font: 700 clamp(.9em, calc(23em / var(--letters)), 1.66em)/1 var(--head);
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+.ft-numbers {
+  display: grid;
+  grid-template-columns: auto repeat(3,1fr);
+  align-items: center;
+  gap: .25em;
+  padding: 0 .5em .45em;
+  text-align: center;
+}
+.ft-rating {
+  background: #223cb3;
+  color: white;
+  padding: .17em .22em;
+  font: 1.55em/1 var(--font);
+}
+.ft-rating small { font: 700 .45em/1 var(--head) }
+.ft-numbers span { font: 700 .57em/1 var(--head) }
+.ft-numbers b { display: block; font: 2em/1.2 var(--font) }
+.ft-verdict { grid-column: 1/-1; display: grid; border-top: .12em dashed #fff6d9; background: var(--night) }
+.ft-verdict a {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  font: .93em/1 var(--font);
+  color: var(--gold);
+}
+.ft-verdict a:is(:hover,:focus-visible) { background: var(--gold); color: var(--night) }
+@media (prefers-reduced-motion: no-preference) {
+  .break-stat i { animation: fill-stat .45s ease-out }
+  .ft-star { animation: deal-card .32s ease-out }
+}
+@keyframes fill-stat { from { transform: scaleX(0) } }
+@keyframes deal-card { from { translate: 0 14%; opacity: 0 } }
+
+.ft-stats, .ft-log {
+  background: var(--night);
+  border-block: 1px solid #526391;
+  padding: .15em .6em;
+}
+.ft-stats { grid-template-rows: repeat(6,1fr) }
+.ft-log {
+  display: block;
+  overflow-y: auto;
+  margin: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #6588df var(--night);
+}
+.ft-log:focus-visible { outline: .1em solid var(--ice); outline-offset: -.1em }
+.ft-log li {
+  display: grid;
+  grid-template-columns: 3em 2.4em 1fr;
+  gap: .24em;
+  align-items: baseline;
+  padding-block: .42em;
+  font: 700 .85em/1.15 var(--head);
+  overflow-wrap: anywhere;
+}
+.ft-log li + li { border-top: 1px dashed #46567c }
+.ft-log b { color: var(--gold) }
+.ft-log span { color: var(--ice) }
+#p302-actions:has(.recap-tabs) {
+  height: calc(1.65em * var(--row));
+  margin-top: calc(-.65em * var(--row));
+}
+.recap-tabs { display: flex; background: #172348; height: 100% }
+.recap-tabs button { flex: 1; text-align: center }
+.recap-tabs [aria-pressed=true] { background: var(--tt-yellow); color: var(--tt-black); text-shadow: none }
+
+/* A simple striped badge when the remote club artwork is unavailable. */
+.crest:empty::before, .break-team:not(:has(img))::before {
+  content: "";
+  display: block;
+  width: 82%;
+  height: 100%;
+  margin: auto;
+  clip-path: polygon(8% 7%,50% 1%,92% 7%,88% 70%,50% 96%,12% 70%);
+  background: repeating-linear-gradient(90deg, #fff8de 0 20%, var(--crest-ink,#2645cd) 20% 40%);
+}
+.break-team:not(:has(img))::before { width: 2.8em; height: 3.25em; transform:scaleX(calc(1 / var(--stretch))) }
+
+/* Follow the clock without moving the scoreboard. The arrows show which
+   way the clubs attack. The two edges of the rail belong to different teams. */
+.match-clock {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: .85em;
+  font: .76em/1 var(--font);
+  padding: 0 .75em;
+}
+.match-clock span {
+  position: relative;
+  flex: 1;
+  height: .26em;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 calc(16.6667% - 1px),#090d24 calc(16.6667% - 1px) 16.6667%),
+    linear-gradient(90deg,#78e3f7 var(--time),#455272 var(--time));
+}
+.match-clock span::before, .match-clock span::after, .match-clock i {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: .62em;
+  width: .12em;
+  transform: translate(-50%,-50%);
+  background: white;
+}
+.match-clock span::after { left: var(--time); width: .21em; height: .82em; background: var(--tt-yellow) }
+.match-clock .pin-goal {
+  width: .64em; height: .64em;
+  border-radius: 50%;
+  border: .15em solid white;
+  background: #13182f;
+  z-index: 1;
+}
+.match-clock .pin-red { background: #ff483b; height: .65em; width: .44em; z-index: 1 }
+.match-clock .pin-home { top: -20% }
+.match-clock .pin-away { top: 120% }
+
+#p302-live + .match-view .pitch-3d svg { box-shadow: 0 .24em .5em #02070c3d }
+#p302-live + .match-view .player { stroke: #121627cc; stroke-width: .54 }
+#p302-live + .match-view .ball .halo {
+  fill: #fff6;
+  filter: none;
+  stroke: #ffe36b;
+  stroke-width: .52;
+}
+@media (prefers-reduced-motion: reduce) {
+  #p302-live + .match-view :is(.player,.ball) { transition: none }
+}

@@ -4,6 +4,13 @@ import { tierOf } from '../data.js';
 
 const sides = ['home', 'away'];
 
+// The TV, ratings sheet and newspaper must agree even when ratings tie.
+export function playerOfMatch(report) {
+  return sides.flatMap(side => (report?.ratings?.[side] ?? []).map(p => ({ ...p, side })))
+    .filter(p => p.minutes && Number.isFinite(p.rating))
+    .sort((a, b) => b.rating - a.rating || b.goals - a.goals || b.assists - a.assists)[0];
+}
+
 export function matchNumbers(match) {
   const { home, away } = match.possession ?? { home: 0, away: 0 };
   const pct = home + away ? Math.round(100 * home / (home + away)) : 50;
