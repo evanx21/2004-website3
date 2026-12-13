@@ -36,7 +36,9 @@ export default {
       blank(),
       ...list,
       '<div id="club-info"></div>', // 4 rows, filled in by drawInfo()
-      ...Array.from({ length: 5 }, blank),
+      ...Array.from({ length: 3 }, blank),
+      divisionHint(league.tier),
+      blank(),
       subpageNav(sub, all.length),
     ];
   },
@@ -62,6 +64,14 @@ export default {
     prefetch(buttons.map((b) => Number(b.dataset.club)));
   },
 };
+
+// A career can start in either division: say so, so nobody misses it.
+function divisionHint(tier) {
+  if (tier === 2) return row(fg('green', ' The top 3 go up to the Super League.'));
+  if (!data.second.length) return blank();
+  return row(fg('white', ' Start lower and climb: ') +
+    `<button class="tt-btn bg-green" data-sub="${data.leagues.length + 1}">${fg('black', ' 2ND DIV ▶ ')}</button>`);
+}
 
 // Subpages 1-5: the Super League by country. 6-10: the Second Division.
 const groups = () => [

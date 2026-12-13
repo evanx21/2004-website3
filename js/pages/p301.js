@@ -3,7 +3,8 @@
 // arrows. Green numbers go up, red ones go down (game/divisions.js).
 
 import { row, bigRow, fg, esc, link, blank, subpageNav } from '../teletext.js';
-import { data, tierOf, divisionName, getClub } from '../data.js';
+import { data, tierOf, divisionName } from '../data.js';
+import { crest } from '../crest.js';
 import { MOVE } from '../game/divisions.js';
 import { loadSave } from '../save.js';
 import { MATCHDAYS, table, seasonLabel } from '../game/season.js';
@@ -12,11 +13,7 @@ import { openClub } from './p305.js';
 
 // " 1 [badge] Real Madrid      10  1  1 +21  31" = 39 columns. Every club
 // plays each round, so P (played) is in the title band, not on each row.
-// The badge is a picture two columns wide (teletext.css .crest).
-const crest = (id) => {
-  const badge = getClub(id)?.badge;
-  return `<span class="crest">${badge ? `<img src="${badge}/tiny" alt="" decoding="async">` : ''}</span>`;
-};
+// The badge is a picture two columns wide (crest.js).
 
 function line(pos, r) {
   const gd = r.gf - r.ga;

@@ -975,5 +975,14 @@
   filter: drop-shadow(0 0 0.12em rgb(0 0 0 / 0.6));
 }
 
+/* in a double-height row (the P302 matchup) the badge is two rows tall;
+   the row's text is already squeezed back, so the picture isn't again */
+.row.dh .crest {
+  width: 1.5em;
+  height: calc(2em * var(--row) / 1.55);
+}
+
+.row.dh .crest img { transform: none; }
+
 /* a whole table row is one button: it lights up when you point at it */
 .tt-btn.club-line { width: 39ch; }

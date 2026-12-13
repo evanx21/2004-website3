@@ -26,6 +26,7 @@ import { weatherWarnings } from '../game/weather.js';
 import { calendar, MATCH_DAY, DAY_NAMES } from '../game/calendar.js';
 import { expiring, seasonEnd } from '../game/contracts.js';
 import { exitGame } from './p100.js';
+import { crest } from '../crest.js';
 import {
   getReplay, onReplayStep, kickOff, setSpeed, skipToEnd, clearReplay, shownPlayed, DELAY,
   pause, resume, makeSub, setLiveTactics, giveTalk,
@@ -99,17 +100,29 @@ function preMatch(save) {
   return [
     bigRow(fg('yellow', ` MATCHDAY ${fixture.md + 1}`) + fg('white', `  ${short(matchDate(save.season, fixture.md)).toUpperCase()}`)),
     weatherRow(weather),
-    bigRow(' ' + fg(clubColour(save, home.id), home.short) + fg('white', ' v ') + fg(clubColour(save, away.id), away.short)),
+    // " [badge] BAR  86 v 81  JUV [badge]": the two sides and their XI ratings
+    bigRow(' ' + crest(home.id) + ' ' + fg(clubColour(save, home.id), home.short) +
+      fg('yellow', `   ${strength(homeXI)}`) + fg('white', '  v  ') + fg('yellow', `${strength(awayXI)}   `) +
+      fg(clubColour(save, away.id), away.short) + ' ' + crest(away.id)),
     row(fg('cyan', ' ' + esc(home.stadium ?? ''))),
-    row(' ' + fg('white', esc(tableName(home.id))) + ' ' + fg('yellow', strength(homeXI)) +
-      ' '.repeat(Math.max(1, 20 - tableName(home.id).length - 4)) +
-      fg('white', esc(tableName(away.id))) + ' ' + fg('yellow', strength(awayXI))),
+    // " Barcelona 5th          Juventus 20th"
+    row(' ' + fg('white', esc(tableName(home.id))) + ' ' + fg('green', placeOf(save, home.id)) +
+      ' '.repeat(Math.max(1, 20 - tableName(home.id).length - 1 - placeOf(save, home.id).length)) +
+      fg('white', esc(tableName(away.id))) + ' ' + fg('green', placeOf(save, away.id))),
     row(fg('cyan', ' ' + shape(home.id).padEnd(20) + shape(away.id))),
     ...homeXI.map((p, i) => row(' ' + player(p) + '  ' + player(awayXI[i]))),
     blank(),
     row('<span data-prematch></span>' + ready),
     homeAwayRow(save, fixture),
   ];
+}
+
+// a club's place in the table so far: "5th", or "" before the first game
+function placeOf(save, id) {
+  const played = shownPlayed(save.season);
+  if (!played) return '';
+  const i = table(save.season, played).findIndex((r) => r.id === id);
+  return i === -1 ? '' : ordinal(i + 1);
 }
 
 // " HOME +8% · Crowd: FORTRESS" / " AWAY · their edge +8% · trip 1,450 km"

@@ -4,7 +4,7 @@
 // changed (kick-off, full time).
 
 import { loadSave, atTitle } from './save.js';
-import { getClub, allClubIds } from './data.js';
+import { data, getClub, allClubIds, secondClubIds } from './data.js';
 import { getTeam } from './api/sportsdb.js';
 import { MATCHDAYS, userFixture, seasonLabel } from './game/season.js';
 import { getReplay } from './game/live.js';
@@ -50,19 +50,39 @@ function update() {
   sticky.href = `#p${page}`;
 }
 
-// The badge wall: all 20 clubs as tipped stickers. Each shows its short name
-// at once and swaps in its badge image. The image address is kept in
-// data/clubs.json ("badge"), so the wall doesn't have to ask TheSportsDB's
-// rate-limited lookup for 20 clubs; only a club without one is looked up.
-function badgeWall() {
+// The badge wall: one division's 20 clubs as tipped stickers, with a tab
+// for each division. Each shows its short name at once and swaps in its
+// badge image. The image address is kept in data/clubs.json ("badge"), so
+// the wall doesn't have to ask TheSportsDB's rate-limited lookup; only a
+// club without one is looked up.
+// A sticker opens the club select on that club's country (P200 subpages:
+// 1-5 the Super League, 6-10 the Second Division, in clubs.json order).
+const NOTES = {
+  1: 'Manage a giant, or take a 2nd Division club up.',
+  2: 'Start small: win promotion, then the title.',
+};
+
+function badgeWall(tier = 1) {
   const wall = document.querySelector('#badge-wall');
   if (!wall) return;
   const tilt = [-6, 4, -2, 7, -5, 3, -7, 5, -3, 6];
-  wall.innerHTML = allClubIds().map((id, i) => {
+  const ids = tier === 2 ? secondClubIds() : allClubIds();
+  const leagues = tier === 2 ? data.second : data.leagues;
+  const subOf = (club) => {
+    const i = leagues.findIndex((l) => l.key === club.league);
+    return i === -1 ? null : i + 1 + (tier === 2 ? data.leagues.length : 0);
+  };
+  wall.innerHTML = ids.map((id, i) => {
     const club = getClub(id);
-    return `<a class="badge-sticker" href="#p200" data-club="${id}" style="--r:${tilt[i % tilt.length]}deg"` +
+    const sub = subOf(club);
+    return `<a class="badge-sticker" href="#p200${sub ? `/${sub}` : ''}" data-club="${id}" style="--r:${tilt[i % tilt.length]}deg"` +
       ` title="${club.name}" aria-label="${club.name}"><span>${club.short}</span></a>`;
   }).join('');
+
+  document.querySelectorAll('.wall-tabs [data-tier]').forEach((tab) =>
+    tab.setAttribute('aria-selected', String(Number(tab.dataset.tier) === tier)));
+  const note = document.querySelector('#wall-note');
+  if (note) note.textContent = NOTES[tier];
 
   const show = (sticker, badge) => {
     if (!badge) return;
@@ -82,6 +102,8 @@ function badgeWall() {
 export function setupBoard() {
   update();
   badgeWall();
+  document.querySelectorAll('.wall-tabs [data-tier]').forEach((tab) =>
+    tab.addEventListener('click', () => badgeWall(Number(tab.dataset.tier))));
   new MutationObserver(update).observe(document.querySelector('#page'), { childList: true });
   document.addEventListener('ttfc:nav', update);
 }

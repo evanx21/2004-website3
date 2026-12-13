@@ -83,8 +83,12 @@ export function pressFastext(index) {
 
 // ---------- searching ----------
 
+// "#p200" is page 200; "#p200/6" opens it on subpage 6 (the badge wall
+// sends Second Division clubs there)
+let startSub = 1;
 function pageFromHash() {
-  const match = location.hash.match(/^#p(\d{3})$/);
+  const match = location.hash.match(/^#p(\d{3})(?:\/(\d+))?$/);
+  startSub = Number(match?.[2]) || 1;
   return match ? Number(match[1]) : 100;
 }
 
@@ -122,7 +126,8 @@ function search(number) {
 
 function show(number) {
   current = pages[number] ?? notInService(number);
-  subpage = 1;
+  subpage = startSub;
+  startSub = 1;
   resetReveal();
   render();
   drawHeader();

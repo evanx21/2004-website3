@@ -30,8 +30,8 @@
   <!-- a scrolling news ticker along the top of the wall (board.css) -->
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
-      <span>★ 20 real clubs</span><span>★ Live matches, minute by minute</span><span>★ Real weather in every stadium</span><span>★ Win the league or get sacked</span><span>★ Turn to page 100</span>
-      <span>★ 20 real clubs</span><span>★ Live matches, minute by minute</span><span>★ Real weather in every stadium</span><span>★ Win the league or get sacked</span><span>★ Turn to page 100</span>
+      <span>★ 40 real clubs, two divisions</span><span>★ Live matches, minute by minute</span><span>★ Real weather in every stadium</span><span>★ Win the league or get sacked</span><span>★ Turn to page 100</span>
+      <span>★ 40 real clubs, two divisions</span><span>★ Live matches, minute by minute</span><span>★ Real weather in every stadium</span><span>★ Win the league or get sacked</span><span>★ Turn to page 100</span>
     </div>
   </div>
 
@@ -91,8 +91,15 @@
     </div>
 
     <div class="card league-card">
-      <h3 class="card-head">The Super League</h3>
-      <div class="badge-wall" id="badge-wall"></div>
+      <div class="card-head wall-head">
+        <h3 id="wall-title">The leagues</h3>
+        <div class="wall-tabs" role="tablist" aria-labelledby="wall-title">
+          <button type="button" role="tab" data-tier="1" aria-selected="true">Super</button>
+          <button type="button" role="tab" data-tier="2" aria-selected="false">2nd Div</button>
+        </div>
+      </div>
+      <div class="badge-wall" id="badge-wall" role="tabpanel" aria-labelledby="wall-title"></div>
+      <p class="wall-note" id="wall-note">Manage a giant, or take a 2nd Division club up.</p>
     </div>
   </section>
 
@@ -101,7 +108,7 @@
     <div class="card steps-card">
       <h3 class="card-head" id="steps-title">The game plan</h3>
       <ol class="plan-steps">
-        <li><a href="#p200"><span class="num">1</span><b>Take a job</b><small>20 real clubs, real squads</small></a></li>
+        <li><a href="#p200"><span class="num">1</span><b>Take a job</b><small>40 real clubs, two divisions</small></a></li>
         <li><a href="#p110"><span class="num">2</span><b>Plan the week</b><small>train, rest, grow your players</small></a></li>
         <li><a href="#p302"><span class="num">3</span><b>Kick off live</b><small>subs and team talks as it happens</small></a></li>
         <li><a href="#p400"><span class="num">4</span><b>Feel the weather</b><small>today's sky over the stadium</small></a></li>
