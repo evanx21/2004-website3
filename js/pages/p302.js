@@ -10,6 +10,7 @@
 import { matchDate, short } from '../game/dates.js';
 import { row, bigRow, blank, fg, esc, link, subpageNav, navChanged } from '../teletext.js';
 import { matchView, updateMatchView } from '../pitch.js';
+import { cupStamp } from '../moments.js';
 import { getClub, tableName, divisionName } from '../data.js';
 import { loadSave, writeSave, newGame } from '../save.js';
 import { bestEleven, rating, shortName, shapeOf } from '../game/squad.js';
@@ -80,6 +81,14 @@ function preMatch(save) {
   const shape = (id) => (id === save.clubId ? myShape : `${shapeOf(id)} ${STYLES[styleOf(id)]?.label ?? ''}`.trim());
   const strength = (xi) => String(Math.round(rating(xi)));
 
+  // Leave space for the rank even when both clubs have long names.
+  const standing = (club) => {
+    const rank = placeOf(save, club.id);
+    const name = tableName(club.id);
+    const label = name.length + rank.length > 18 ? club.short : name;
+    return fg('white', esc(label)) + ' ' + fg('green', rank.padEnd(18 - label.length));
+  };
+
   const player = (p) =>
     fg('cyan', p.pos) + ' ' +
     fg('white', esc(shortName(p.name).slice(0, 12).padEnd(12))) + ' ' +
@@ -106,9 +115,7 @@ function preMatch(save) {
       fg(clubColour(save, away.id), away.short) + ' ' + crest(away.id)),
     row(fg('cyan', ' ' + esc(home.stadium ?? ''))),
     // " Barcelona 5th          Juventus 20th"
-    row(' ' + fg('white', esc(tableName(home.id))) + ' ' + fg('green', placeOf(save, home.id)) +
-      ' '.repeat(Math.max(1, 20 - tableName(home.id).length - 1 - placeOf(save, home.id).length)) +
-      fg('white', esc(tableName(away.id))) + ' ' + fg('green', placeOf(save, away.id))),
+    row(' ' + standing(home) + ' ' + standing(away)),
     row(fg('cyan', ' ' + shape(home.id).padEnd(20) + shape(away.id))),
     ...homeXI.map((p, i) => row(' ' + player(p) + '  ' + player(awayXI[i]))),
     blank(),
@@ -416,7 +423,7 @@ function seasonOver(save) {
 
   return [
     bigRow(fg('yellow', ` SEASON ${seasonLabel(save.season)} IS OVER`)),
-    blank(),
+    blank() + (position === 1 ? cupStamp : ''),
     bigRow(fg(save.colour ?? 'white', ` YOU FINISHED ${ordinal(position).toUpperCase()}`)),
     blank(),
     row(fg('white', ` ${me.pts} points from ${MATCHDAYS} games.`)),
@@ -486,13 +493,13 @@ function teamColours(save, replay) {
 }
 
 function pictureState(replay) {
-  const goal = !replay.done && replay.events.find((e) => e.t === replay.step && e.type === 'goal');
+  // P302 celebrates on a new match minute (moments.js). The original
+  // pitch banner is still used by the exhibition on the front cover.
   return {
     ball: replay.ball,
     step: replay.step,
     tick: DELAY[replay.speed],
     formations: replay.formations,
-    goal: goal ? { name: goal.player, minute: `${goal.minute}'`, side: goal.side } : null,
   };
 }
 
@@ -594,6 +601,7 @@ export default {
   },
 
   mount(body) {
+    visit++;
     wire(body);
     // before kick-off: look up the weather and the away trip, then redraw
     const save = loadSave();
@@ -616,9 +624,15 @@ function leave() {
   exitGame();
 }
 
+// Async weather can finish after Save & exit. The page may also redraw
+// while it is loading, so track visits rather than a particular DOM node.
+let visit = 0;
+
 const ACTIONS = {
   // waits (briefly) for the weather, so the match is played in it
   async kickoff() {
+    const here = visit;
+    const address = location.hash;
     panel = null;
     const save = loadSave();
     if (!save) return;
@@ -629,6 +643,7 @@ const ACTIONS = {
       weatherNow(save),
       fixture ? Promise.race([tripKm(fixture.home, fixture.away), late]).catch(() => 0) : 0,
     ]);
+    if (here !== visit || location.hash !== address || !document.querySelector('#page [data-prematch]')) return;
     kickOff(weather, km);
   },
   speed(btn) {

@@ -97,6 +97,7 @@ export function writeSave(save) {
   setMoves(save?.moves);
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
+    if (typeof document !== 'undefined') document.dispatchEvent(new Event('ttfc:save'));
   } catch {
     // private browsing with storage blocked: the game works until you close the tab
   }

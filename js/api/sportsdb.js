@@ -51,9 +51,10 @@ function request(url, urgent) {
     waiting.set(url, job);
     line.push(job);
   }
-  if (urgent) {
-    // move it to the front
-    line.splice(line.indexOf(job), 1);
+  // A request already in flight is in waiting, but no longer in line.
+  const index = line.indexOf(job);
+  if (urgent && index > 0) {
+    line.splice(index, 1);
     line.unshift(job);
   }
   if (!busy) work();

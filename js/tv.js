@@ -3,7 +3,7 @@
 import { isMuted, setMuted } from './sound.js';
 
 const screen = document.querySelector('#screen');
-const led = document.querySelector('#led');
+const leds = document.querySelectorAll('.tv-panel .led');
 const osd = document.querySelector('#osd');
 
 let on = true;
@@ -20,8 +20,9 @@ export function powerOnAnimation() {
 
 export function togglePower() {
   on = !on;
+  screen.inert = !on;
   screen.classList.toggle('off', !on);
-  led.classList.toggle('standby', !on);
+  for (const led of leds) led.classList.toggle('standby', !on);
   if (on) powerOnAnimation();
 }
 
@@ -36,6 +37,7 @@ export function resetReveal() {
 
 export function toggleMute() {
   setMuted(!isMuted());
+  document.dispatchEvent(new Event('ttfc:sound'));
   showOsd(isMuted() ? 'MUTE' : 'SOUND ON');
 }
 

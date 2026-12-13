@@ -1,0 +1,119 @@
+/* Behind the glass. Paint club colour into the edges, keeping the text area dark. */
+.screen:focus {outline:none}
+.screen:not(.off) {
+  background:
+    radial-gradient(ellipse 47% 93% at 48% 53%,#0e1028aa,transparent),
+    radial-gradient(ellipse 71% 105% at 0 0,color-mix(in srgb,var(--club-a) 63%,transparent),transparent 75%),
+    radial-gradient(ellipse 64% 105% at 100% 100%,color-mix(in srgb,var(--club-b) 69%,transparent),transparent 72%),
+    linear-gradient(115deg,#10132a,#12132c 60%,#080e1d);
+}
+.career .screen:not(.off) {
+  --tt-band:color-mix(in srgb, var(--club-a) 44%,#101428);
+  --tt-red:#ff8784;
+  --tt-blue:#98aaff;
+}
+.screen::after {opacity:.78}
+.screen .header {font-variant-numeric:tabular-nums}
+.screen .hub-tile {background:linear-gradient(135deg,#ffffff17,#10132a77);border-color:#ffffff36;border-left-color:var(--accent)}
+.screen .hub-tile:is(:hover,:focus-visible) {
+  background:color-mix(in srgb,var(--accent) 21%,#13152f);border-color:var(--accent)
+}
+.screen .hub-tile:is(:hover,:focus-visible) .hub-icon {opacity:0}
+.screen .hub-tile:is(:hover,:focus-visible)::before {
+  content:'';position:absolute;background:var(--accent);
+  left:1ch;top:calc(50% - .45em);width:.82em;height:.9em;
+  clip-path:polygon(0 0,25% 0,25% 14%,50% 14%,50% 28%,75% 28%,75% 42%,100% 42%,100% 58%,75% 58%,75% 72%,50% 72%,50% 86%,25% 86%,25% 100%,0 100%)
+}
+@media (pointer:fine) {
+  .screen :is(.tt-btn:not([disabled]),.hub-tile,.tt-link,.sheet-dot) {
+    cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='23' height='21'%3E%3Cpath d='M1 1H6V4H11V7H16V9H21V12H16V14H11V17H6V20H1Z' fill='%23ffdc43' stroke='%23090b17' stroke-width='2'/%3E%3C/svg%3E") 20 10,pointer
+  }
+}
+
+/* Printed borders, collection numbers and a halftone kit swatch. */
+.screen .wing-player {
+  --kit:var(--kit-ink,#303e85);
+  --card-stock:#fff9e6;
+  width:80%;padding:1cqh;
+  border-radius:.7cqh;background:var(--card-stock);color:#121328;
+  box-shadow:0 .95cqh #080b1a66,0 1.8cqh 3cqh #07091d55;
+  transform:rotate(-2.7deg)
+}
+.wing-right .wing-player {transform:rotate(2.7deg)}
+.album-number {
+  display:flex;align-items:center;gap:.55em;
+  width:100%;font:700 2cqh/1 "IBM Plex Mono",monospace;letter-spacing:.04em;
+  margin-bottom:.74cqh
+}
+.album-number:before {
+  content:"";order:1;flex:1;height:1.38cqh;
+  background:repeating-linear-gradient(115deg,var(--kit) 0 1.25cqh,transparent 1.25cqh 1.62cqh)
+}
+.album-number b {order:2}
+.screen .wing-player .wing-photo {
+  border-radius:0;
+  width:100%;
+  background:
+    radial-gradient(circle,#070d2045 0 .19cqh,transparent .22cqh) 0 0/.83cqh .83cqh,
+    linear-gradient(125deg,transparent 55%,#fff2 55% 60%,transparent 60% 62%,#fff2 62% 64%,transparent 64%),
+    linear-gradient(150deg,color-mix(in srgb, var(--kit) 75%,#ffe),color-mix(in srgb,var(--kit) 50%,#10132b) 75%);
+  border:0;border-bottom:.5cqh solid var(--card-stock);
+  box-shadow:none;aspect-ratio:4/4.75
+}
+.screen .wing-photo img {filter:drop-shadow(0 0 .3cqh #12122455)}
+.screen .wing-chip {top:0;left:0;border-radius:0 0 .55cqh 0;letter-spacing:0;
+  font-size:2.44cqh;background:#101328;color:#fffbe8;padding:.88cqh}
+.screen .wing-chip b {font-size:3.56cqh}
+.screen .wing-player .wing-name {
+  width:100%;padding:1cqh .5cqh;background:#17172b;
+  border-radius:0;color:var(--card-stock);font:700 2.7cqh/1 "IBM Plex Mono",monospace;letter-spacing:0
+}
+.wing-player .wing-photo svg {position:relative}
+/* Give player names more space than the fitness bars on the touchline. */
+.screen .live-panel {width:91%;padding-inline:1.55cqh}
+.screen .lp-list li {grid-template-columns:3.3cqh minmax(0,1fr) auto 6.3cqh;gap:.55cqh}
+.screen .lp-name {font:700 2.53cqh/1.28 var(--plain);letter-spacing:-.015em}
+.screen .lp-note {font:500 2.32cqh/1.18 var(--plain);color:#d8d8df}
+.screen .lp-head small {letter-spacing:.06em}
+@media (prefers-reduced-motion:no-preference) {
+  .screen .painting :is(.meter > span,.hub-bar > span) {
+    transform-origin:left;animation:level-in .54s .34s steps(12,end) both
+  }
+  .screen .wing-chip {animation:number-in .42s ease-out both}
+  @keyframes level-in {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes number-in {from{transform:translateY(-100%)}to{transform:none}}
+}
+
+/* The tuning plate exists for the first sub-second of the first channel only. */
+.tuning {
+  position:absolute;inset:0;z-index:8;display:grid;place-items:center;
+  overflow:hidden;pointer-events:none;background:#0a1030;
+}
+.tuning canvas {
+  position:absolute;width:116%;height:116%;opacity:.43;
+  image-rendering:pixelated;animation:roll-film .26s steps(4) infinite;
+}
+.tuning:after {
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(transparent 0 3px,#0d123331 3px 4px);
+}
+.tuning>div {
+  z-index:1;color:#fffbe6;background:#0e1130;padding:.7em 1em;
+  font:700 min(4.3cqw,6cqh)/1.2 "IBM Plex Mono",monospace;
+  box-shadow:.25em .25em #2046d8;
+}
+.tuning span {
+  display:block;margin-top:.45em;height:.24em;
+  transform-origin:left;animation:level-in .64s steps(14,end) both;
+  background:linear-gradient(90deg,#ff6c6b 25%,#ffe960 25% 50%,#56e3ff 50% 75%,#62f08e 75%)
+}
+@keyframes roll-film {
+  0% {transform:translate(-4%,2%)}
+  40% {transform:translate(5%,-4%)}
+  75% {transform:translate(-2%,5%)}
+  100% {transform:translate(1%,-5%)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .tuning {display:none}
+  .wing {transition:none}
+}

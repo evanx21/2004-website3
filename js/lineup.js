@@ -46,6 +46,11 @@ export function lineupPitch(eleven, formation, { selected = null, targets = fals
   const faces = slots.map((slot, i) => {
     const p = eleven[i];
     if (!p) return '';
+    // Reserve space for neighbouring shirts even in a five-man line.
+    const name = shortName(p.name).slice(0, 9);
+    const gap = Math.min(21, ...slots.filter(other => other !== slot &&
+      Math.abs(at(other) - at(slot)) < 5).map(other => Math.abs(across(slot) - across(other))));
+    const width = Math.min(name.length * 2.05, gap - 1.8);
     const photo = photoOf(p.name);
     const face = photo
       ? `<image href="${photo}/tiny" x="-7" y="-6" width="14" height="14" preserveAspectRatio="xMidYMin slice" clip-path="url(#sheet-face)"/>`
@@ -56,7 +61,7 @@ export function lineupPitch(eleven, formation, { selected = null, targets = fals
       `transform="translate(${across(slot)} ${up(at(slot)).toFixed(1)})">
       <circle class="ring" r="6.3" style="stroke: var(--tt-${fitColour(p.fitness)})"/>
       ${face}
-      <text class="name" y="10.4">${esc(shortName(p.name).slice(0, 8))}</text>
+      <text class="name" y="10.4" textLength="${width}" lengthAdjust="spacingAndGlyphs">${esc(name)}</text>
       <text class="rat" y="14.2">${p.rating}</text>
     </g>`;
   }).join('');

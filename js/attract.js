@@ -48,8 +48,13 @@ export function startAttract(view, scorer) {
   let step = 0;
   const tick = () => {
     if (!view.isConnected) return; // the page has changed: stop
+    if (view.closest('.screen.off') || document.hidden) { setTimeout(tick,TICK); return; }
     step += 1;
-    updateMatchView(view, state(step, scorer));
+    const next = state(step, scorer);
+    updateMatchView(view, next);
+    const goals = view.parentElement.querySelector('.goals');
+    const tally = next.goal ? '1' : '0';
+    if (goals && goals.textContent !== tally) goals.textContent = tally;
     setTimeout(tick, TICK);
   };
   setTimeout(tick, TICK);

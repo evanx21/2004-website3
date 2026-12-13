@@ -56,10 +56,66 @@
   transition: background 600ms ease;
 }
 
-/* phones: a squarer screen, like a portable TV, so the text can be bigger */
-@media (max-width: 760px) {
+/* On phones give the 40 columns the full glass width. Taller rows make
+   the menus easier to tap without changing the number of lines. */
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) {
   .screen {
-    aspect-ratio: 1 / 1;
+    --stretch: 1;
+    --row: 1.38;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    max-height: calc(100svh - 76px);
+  }
+
+  .screen .page-grid {
+    /* Leave a separate touch-sized strip for the bottom navigation. */
+    font-size: min(calc(96cqw / (24 * var(--stretch))), calc((96cqh - 42px) / (24 * var(--row))));
+  }
+
+  .screen .fastext-row {
+    height: 36px;
+  }
+
+  .screen .tt-btn[data-answer],
+  .screen .tt-btn[data-step] {
+    padding-inline: 1ch;
+  }
+
+  .screen .tt-btn.sub-arrow {
+    height: 100%;
+    padding-inline: 1.3ch;
+    font-size: 1em;
+  }
+
+  .screen .tt-btn.sub-dot {
+    width: 1.8ch;
+    height: 100%;
+  }
+
+  .screen .badge {
+    width: 8em;
+    height: 8em;
+  }
+
+  .screen .row.dh > span {
+    transform: scaleX(0.86);
+  }
+
+  .screen .sheet-pitch {
+    right: 0;
+  }
+
+  .screen .sheet-pitch svg {
+    width: 100%;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen {
+    --stretch: 1.16;
+    --row: 1.12;
+    aspect-ratio: 16 / 9;
+    max-height: calc(100svh - 24px);
   }
 }
 
@@ -312,7 +368,7 @@
 /* P330: a shorter pitch (the scout's rows run under it), with the runs the
    mentality asks for and the height of the back line */
 .sheet-pitch.tactics-pitch { top: calc(1em * var(--row)); height: calc(18em * var(--row)); }
-/* the square phone screen is narrower for its height */
+/* the phone screen is narrower for its height */
 @media (max-width: 760px) {
   .sheet-pitch.tactics-pitch { top: calc(2em * var(--row)); height: calc(16.5em * var(--row)); }
 }
@@ -586,6 +642,7 @@
 /* ---------- TV on-screen display (not part of teletext) ---------- */
 
 .osd {
+  pointer-events: none;
   position: absolute;
   top: 7%;
   right: 7%;
@@ -907,8 +964,8 @@
   color: var(--tt-yellow);
 }
 
-/* phones have a square screen and no room for wings */
-@media (max-width: 760px) {
+/* Keep the portraits only when the phone is wide enough for both wings. */
+@media (max-width: 760px) and (max-aspect-ratio: 8/5) {
   .wing {
     display: none;
   }

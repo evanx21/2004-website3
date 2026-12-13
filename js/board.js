@@ -1,109 +1,139 @@
-// The ticket beside the TV (#sticky): what the manager should do next,
-// read from the save. Clicking it turns the TV to that page.
-// Redrawn whenever the TV draws a new page and when a page says its state
-// changed (kick-off, full time).
+// Front cover, club carousel and page index.
+import { data, getClub } from './data.js';
+import { esc } from './teletext.js';
+import { loadSave, atTitle, showTitle } from './save.js';
+import { getReplay, pause } from './game/live.js';
+import { seasonLabel, MATCHDAYS } from './game/season.js';
+import { goTo } from './router.js';
+import { isMuted } from './sound.js';
+import { setupStadiums } from './stadiums.js';
+import { isOn, togglePower } from './tv.js';
 
-import { loadSave, atTitle } from './save.js';
-import { data, getClub, allClubIds, secondClubIds } from './data.js';
-import { getTeam } from './api/sportsdb.js';
-import { MATCHDAYS, userFixture, seasonLabel } from './game/season.js';
-import { getReplay } from './game/live.js';
-import { calendar, MATCH_DAY, DAY_NAMES } from './game/calendar.js';
-
-const sticky = document.querySelector('#sticky');
-
-function note() {
-  const save = loadSave();
-  const club = save?.clubId && getClub(save.clubId);
-  if (!club) return ['To do', 'Take a job', 'Page 200: pick from 20 clubs', 200];
-  if (atTitle()) return ['Saved game', club.name, `${seasonLabel(save.season)} · press Continue`, 100];
-  if (save.sacked) return ['Job hunt', `Sacked by ${club.short}`, 'Page 200: find a new club', 200];
-
-  const replay = getReplay();
-  if (replay && !replay.done) {
-    return ['Match on', `${getClub(replay.home).short} v ${getClub(replay.away).short}`, 'Back to the touchline: 302', 302];
-  }
-  if (save.season.played >= MATCHDAYS) return ['Season over', club.name, 'Page 302: the review', 302];
-
-  const fixture = userFixture(save.season, save.clubId);
-  const home = fixture.home === save.clubId;
-  const opponent = getClub(home ? fixture.away : fixture.home);
-  const day = calendar(save).day;
-  if (day === MATCH_DAY) return [`Matchday ${save.season.played + 1}`, `v ${opponent.name}`, `${home ? 'Home' : 'Away'} · kick off on 302`, 302];
-  return [`${DAY_NAMES[day]} · MD ${save.season.played + 1}`, `v ${opponent.name} on Sat`, 'Plan the week: page 110', 110];
-}
-
-function update() {
-  if (!sticky) return;
-  let tag;
-  let title;
-  let line;
-  let page;
-  try {
-    [tag, title, line, page] = note();
-  } catch {
-    return; // data not loaded or an odd save: leave the note as it is
-  }
-  sticky.querySelector('.sticky-tag').textContent = tag;
-  sticky.querySelector('.sticky-title').textContent = title;
-  sticky.querySelector('.sticky-line').textContent = line;
-  sticky.href = `#p${page}`;
-}
-
-// The badge wall: one division's 20 clubs as tipped stickers, with a tab
-// for each division. Each shows its short name at once and swaps in its
-// badge image. The image address is kept in data/clubs.json ("badge"), so
-// the wall doesn't have to ask TheSportsDB's rate-limited lookup; only a
-// club without one is looked up.
-// A sticker opens the club select on that club's country (P200 subpages:
-// 1-5 the Super League, 6-10 the Second Division, in clubs.json order).
-const NOTES = {
-  1: 'Manage a giant, or take a 2nd Division club up.',
-  2: 'Start small: win promotion, then the title.',
+const $ = (s) => document.querySelector(s);
+const guide = $('#guide');
+const wall = $('#badge-wall');
+const play = $('#play-now');
+const headline = $('.lede');
+const intro = headline.innerHTML;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const pages = {
+  100:'Office',101:'How to play',110:'This week',120:'News',121:'Transfer wire',130:'Squad',
+  140:'Contracts',150:'Career',160:'Transfers',170:'Boardroom',180:'Job centre',190:'Coaches',
+  200:'Club select',301:'League table',302:'Live match',305:'Club profile',310:'Team sheet',
+  330:'Tactics',400:'Weather',
 };
 
-function badgeWall(tier = 1) {
-  const wall = document.querySelector('#badge-wall');
-  if (!wall) return;
-  const tilt = [-6, 4, -2, 7, -5, 3, -7, 5, -3, 6];
-  const ids = tier === 2 ? secondClubIds() : allClubIds();
-  const leagues = tier === 2 ? data.second : data.leagues;
-  const subOf = (club) => {
-    const i = leagues.findIndex((l) => l.key === club.league);
-    return i === -1 ? null : i + 1 + (tier === 2 ? data.leagues.length : 0);
-  };
-  wall.innerHTML = ids.map((id, i) => {
-    const club = getClub(id);
-    const sub = subOf(club);
-    return `<a class="badge-sticker" href="#p200${sub ? `/${sub}` : ''}" data-club="${id}" style="--r:${tilt[i % tilt.length]}deg"` +
-      ` title="${club.name}" aria-label="${club.name}"><span>${club.short}</span></a>`;
-  }).join('');
+function changeView() {
+  const save = loadSave();
+  const club = save?.clubId && getClub(save.clubId);
+  const home = document.body.dataset.view === 'home';
+  if (guide.open) guide.close();
+  if ($('#forecast').open) $('#forecast').close();
+  if (!isOn()) togglePower();
+  if (home) {
+    play.href = club ? '#p100' : '#p200';
+    play.querySelector('span').textContent = club ? 'Continue' : 'Play now';
+    if (club) {
+      const replay = getReplay();
+      const progress = save.sacked ? 'Looking for a new club' : replay && !replay.done ? 'Match paused'
+        : save.season.played >= MATCHDAYS ? 'Season over' : 'Matchday ' + (save.season.played + 1);
+      headline.innerHTML = `<strong>${esc(club.name)}</strong> · ${seasonLabel(save.season)} · ${progress}<br>Your career is saved in this browser.`;
+    } else headline.innerHTML = intro;
+  }
+  if (!home) $('#screen').focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:'instant'});
+}
 
-  document.querySelectorAll('.wall-tabs [data-tier]').forEach((tab) =>
-    tab.setAttribute('aria-selected', String(Number(tab.dataset.tier) === tier)));
-  const note = document.querySelector('#wall-note');
-  if (note) note.textContent = NOTES[tier];
-
-  const show = (sticker, badge) => {
-    if (!badge) return;
-    const img = new Image();
-    img.alt = '';
-    img.onload = () => sticker.replaceChildren(img);
-    img.src = `${badge}/small`;
-  };
-  wall.querySelectorAll('[data-club]').forEach((sticker) => {
-    const id = Number(sticker.dataset.club);
-    const known = getClub(id).badge;
-    if (known) show(sticker, known);
-    else getTeam(id).then((team) => show(sticker, team.badge)).catch(() => {}); // offline: the name stays
+// The five country groups are interleaved to show a cross-section in the
+// first row. Each card deep-links to that club, not just its country.
+function drawClubs(tier) {
+  const groups = tier === 1 ? data.leagues : data.second;
+  const clubs = groups.flatMap((g,i) => g.clubs.map((c,j) => ({...c, country:g.name, flag:g.key, order:j*groups.length+i})));
+  const featured = ['ARS','RMA','INT','BVB','PSG','LIV'];
+  const order = c => featured.includes(c.short) ? featured.indexOf(c.short) : featured.length + c.order;
+  clubs.sort((a,b) => order(a)-order(b));
+  const tabs = document.querySelectorAll('.wall-tabs button');
+  tabs.forEach(tab => {
+    const selected = Number(tab.dataset.tier) === tier;
+    tab.setAttribute('aria-selected',selected);
+    tab.tabIndex = selected ? 0 : -1;
+    if (selected) wall.setAttribute('aria-labelledby',tab.id);
   });
+  wall.innerHTML = clubs.map(c => {
+    const kit = c.colours.find(v => !/^#(?:f{6}|0{6})$/i.test(v)) || '#3a4960';
+    return `<a class="sticker" href="#p200/${c.id}" style="--kit:${kit}" aria-label="${esc(c.name)}, ${esc(c.country)}">
+      <span class="swatch" data-code="${c.short}"><span class="flag ${c.flag}"></span><strong>${c.short}</strong><img alt="" loading="lazy" src="${c.badge}/small"></span>
+      <span class="club-label">${esc(c.name)}<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></span></a>`;
+  }).join('');
+  wall.scrollLeft = 0;
+}
+
+function slide(dir) {
+  const step = wall.children[1].offsetLeft - wall.children[0].offsetLeft;
+  const max = wall.scrollWidth - wall.clientWidth;
+  let left = wall.scrollLeft + dir * step * Math.round(wall.clientWidth / step);
+  if (dir === 1 && wall.scrollLeft > max-3) left = 0;
+  if (dir === -1 && wall.scrollLeft < 3) left = max;
+  wall.scrollTo({left,behavior:reduce.matches ? 'instant':'smooth'});
+}
+
+function openGuide() {
+  const active = loadSave()?.clubId && !atTitle();
+  const list = active ? Object.keys(pages) : [100,101,200,400];
+  $('#guide-list').innerHTML = list.map(n => {
+    const label = !active && n == 100 ? 'Home' : pages[n];
+    return `<a href="#p${n}"><b>${n}</b>${label}</a>`;
+  }).join('') + (active ? '<a href="#p100" data-home><b>OUT</b>Save &amp; exit</a>' :
+    '<a href="#p100/2"><b>TV</b>Classic TV</a>') + '<a href="#p101/2"><b>INFO</b>Credits</a>';
+  $('.guide-hint').textContent = active ? 'Type any three-digit page number while playing.' : 'Pick a club to open training, transfers and matchday pages.';
+  guide.showModal();
+}
+
+function syncSound() {
+  $('#sound use').setAttribute('href',isMuted() ? '#silence':'#volume');
+  $('#sound').setAttribute('aria-label',isMuted() ? 'Enable sound':'Mute sound');
 }
 
 export function setupBoard() {
-  update();
-  badgeWall();
-  document.querySelectorAll('.wall-tabs [data-tier]').forEach((tab) =>
-    tab.addEventListener('click', () => badgeWall(Number(tab.dataset.tier))));
-  new MutationObserver(update).observe(document.querySelector('#page'), { childList: true });
-  document.addEventListener('ttfc:nav', update);
+  document.addEventListener('ttfc:page',changeView);
+  document.addEventListener('ttfc:sound',syncSound);
+  syncSound();
+  $('#guide-button').onclick = openGuide;
+  $('[data-close]').onclick = () => guide.close();
+  document.querySelectorAll('dialog').forEach(dialog => {
+    dialog.addEventListener('click',e => {
+      const r = dialog.getBoundingClientRect();
+      if (e.target === dialog && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) dialog.close();
+    });
+  });
+  document.addEventListener('click',e => {
+    const a=e.target.closest('a[href^="#p"]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    if (guide.open) guide.close();
+    if (a.hasAttribute('data-home') || ((a === play || a.id === 'game-play-now' || a.id === 'sticky' && atTitle()) && loadSave()?.clubId)) {
+      e.preventDefault();
+      const leaving = a.hasAttribute('data-home');
+      if (leaving) pause();
+      showTitle(leaving && Boolean(loadSave()?.clubId));
+      goTo(100);
+    }
+  });
+  document.addEventListener('error',e => {
+    if (e.target.matches?.('.swatch img, .wing-badge img')) e.target.remove();
+  },true);
+  drawClubs(1);
+  const tabs = [...document.querySelectorAll('.wall-tabs button')];
+  tabs.forEach((t,i) => {
+    t.onclick = () => drawClubs(Number(t.dataset.tier));
+    t.onkeydown = e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      e.stopPropagation();
+      tabs[1-i].click();
+      tabs[1-i].focus();
+    };
+  });
+  $('.prev').onclick = () => slide(-1);
+  $('.next').onclick = () => slide(1);
+  setupStadiums();
 }

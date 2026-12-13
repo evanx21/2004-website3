@@ -13,7 +13,7 @@
 // whenever the TV draws a page or a page says its state changed.
 
 import { loadSave, atTitle } from './save.js';
-import { getClub, getSquad, allClubIds, photoOf } from './data.js';
+import { getClub, getSquad, allClubIds, photoOf, allPlayerNames } from './data.js';
 import { shortName, shapeOf } from './game/squad.js';
 import { INSTRUCTIONS, DEFAULT_TACTICS } from './game/tactics.js';
 import { STYLES } from './game/scout.js';
@@ -47,11 +47,20 @@ function badge(clubId, big = false) {
   return `<div class="wing-badge${big ? ' big' : ''}">${img}<span>${esc(club.short)}</span></div>`;
 }
 
-function player(p, glow = 'white') {
+// A collection number, independent of the player's actual shirt number.
+let album;
+function player(p, glow = 'white', clubId) {
   if (!p) return '';
   const photo = photoOf(p.name);
   const face = photo ? `<img src="${photo}/small" alt="" decoding="async" data-face>` : NOBODY;
-  return `<div class="wing-player" style="--glow: var(--tt-${glow})">` +
+  const club = getClub(clubId);
+  const kit = club?.colours?.find(c => /^#[0-9a-f]{6}$/i.test(c) && !/^#(ffffff|000000)$/i.test(c));
+  if (!album) album = new Map([...allPlayerNames()].sort().map((name,i)=>[name,i+1]));
+  const serial = String(album.get(p.name) ?? 'YTH').padStart(3,'0');
+  const trim = kit ? `;--kit-ink:${kit}` : '';
+  const number = document.body.dataset.view === 'tv'
+    ? `<span class="album-number"><b>${esc(club?.short || 'FC')}</b> Nº ${serial}</span>` : '';
+  return `<div class="wing-player" style="--glow:var(--tt-${glow})${trim}">` + number +
     `<div class="wing-photo">${face}<span class="wing-chip"><b>${p.rating}</b>${p.pos}</span></div>` +
     `<div class="wing-name">${esc(shortName(p.name))}</div></div>`;
 }
@@ -123,7 +132,7 @@ function livePanel(replay, sideKey, save) {
 }
 
 const label = (text) => `<div class="wing-label">${esc(text)}</div>`;
-const side = (clubId, save, glow, tag) => (tag ? label(tag) : '') + badge(clubId) + player(star(clubId, save), glow);
+const side = (clubId, save, glow, tag) => (tag ? label(tag) : '') + badge(clubId) + player(star(clubId, save), glow, clubId);
 
 // two clubs for the front page and the title screen, chosen once
 const pair = (() => {
@@ -139,6 +148,13 @@ const pair = (() => {
   };
 })();
 
+// A returning manager's own club takes the left side of the demo.
+export function demoPair(save) {
+  const a = save?.clubId || 133604; // Arsenal
+  const b = a === 133738 ? 133604 : 133738; // Real Madrid
+  return [a,b];
+}
+
 function view() {
   const number = Number(location.hash.match(/^#p(\d{3})$/)?.[1] ?? 100);
   const save = loadSave();
@@ -146,15 +162,24 @@ function view() {
   const glow = save?.colour ?? 'cyan';
 
   // a page has picked someone to show on the right
+  if (document.body.dataset.view === 'home') {
+    // The two portraits and the score use the same teams as the demo.
+    const [a,b] = demoPair(save);
+    const pick = (id, colour) => {
+      const club = getClub(id);
+      return `<a class="screen-club" aria-label="View ${esc(club.name)}" href="#p200/${id}">${side(id,save,colour)}</a>`;
+    };
+    return [pick(a,'yellow'),pick(b,'cyan')];
+  }
   if (feature?.player && feature.club) {
     const p = find(feature.player, feature.club, save);
     const theirs = feature.club !== mine;
     return [
       badge(mine ?? feature.club, true),
-      (theirs ? badge(feature.club) : '') + player(p, theirs ? 'white' : glow),
+      (theirs ? badge(feature.club) : '') + player(p, theirs ? 'white' : glow, feature.club),
     ];
   }
-  if (feature?.club) return [label('SCOUTING') + badge(feature.club, true), label('KEY MAN') + player(star(feature.club, save))];
+  if (feature?.club) return [label('SCOUTING') + badge(feature.club, true), label('KEY MAN') + player(star(feature.club, save),'white',feature.club)];
 
   // no club yet, or the title screen: two clubs, face to face
   if (!mine || atTitle()) {
@@ -180,6 +205,12 @@ function view() {
 
 function update() {
   if (!left || !right) return;
+  const home = document.body.dataset.view === 'home';
+  for (const wing of [left,right]) {
+    if (home) wing.removeAttribute('aria-hidden');
+    else wing.setAttribute('aria-hidden','true');
+  }
+  if (!home && document.body.dataset.view !== 'tv') return;
   let html;
   try {
     html = view();
@@ -190,7 +221,7 @@ function update() {
   if (key === shown) return;
   shown = key;
   for (const [wing, content] of [[left, html[0]], [right, html[1]]]) {
-    if (wing.innerHTML === content) continue;
+    if (wing.innerHTML === content) { wing.classList.remove('fading'); continue; }
     // the live panels change every minute: swap them in place, no fade
     if (content.startsWith('<div class="live-panel') && wing.firstElementChild?.classList.contains('live-panel')) {
       wing.innerHTML = content;
@@ -198,13 +229,14 @@ function update() {
     }
     wing.classList.add('fading');
     setTimeout(() => {
+      if (shown !== key) return;
       wing.innerHTML = content;
       // no photo after all (offline, or gone from TheSportsDB): the outline
       wing.querySelectorAll('img[data-face]').forEach((img) => {
         img.addEventListener('error', () => img.replaceWith(document.createRange().createContextualFragment(NOBODY)));
       });
       wing.classList.remove('fading');
-    }, 160);
+    }, home ? 0 : 160);
   }
 }
 

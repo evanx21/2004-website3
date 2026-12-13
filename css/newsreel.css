@@ -1,0 +1,67 @@
+/* Same 34px strip and 4px rule as the original paper poster. */
+.wire-feed {
+  display: flex;
+  align-items: stretch;
+  height: 34px;
+}
+.wire-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  position: relative;
+  z-index: 1;
+  margin: 0 -10px 0 0;
+  padding: 0 25px 0 17px;
+  background: var(--yellow);
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  cursor: pointer;
+}
+.wire-switch b { font-weight: inherit }
+.wire-switch i {
+  width: 9px;
+  height: 11px;
+  border-inline: 3px solid;
+}
+.wire-switch:is(:hover, :focus-visible) { background: var(--paper) }
+.wire-switch:focus-visible { outline: 2px dashed var(--ink); outline-offset: -4px }
+.wire-window { flex: 1; min-width: 0; overflow: hidden }
+.wire-window:focus-visible { outline: 2px dashed var(--yellow); outline-offset: -3px }
+.wire-loop {
+  display: flex;
+  width: max-content;
+  animation: wire-crawl 40s linear infinite;
+}
+.wire-loop > div {
+  display: flex;
+  min-width: 100vw;
+  justify-content: space-around;
+  white-space: nowrap;
+  line-height: 34px;
+}
+.wire-loop span { padding: 0 1.15em }
+.wire-loop span:nth-child(even) { color: var(--yellow) }
+.wire-loop span::before { content: '★'; margin-right: .72em }
+@keyframes wire-crawl {
+  to { transform: translateX(-50%) }
+}
+@media (hover:hover) {
+  .wire-window:hover .wire-loop { animation-play-state: paused }
+}
+.wire-feed.still .wire-switch i {
+  border: 6px solid transparent;
+  border-left: 9px solid;
+  border-right: 0;
+}
+.wire-feed.still .wire-window { overflow-x: auto; scrollbar-width: none }
+.wire-feed.still .wire-loop { animation: none }
+@media (max-width: 760px) {
+  .wire-feed { font-size: 11px }
+  .wire-switch { gap: 7px; padding-inline: 10px 17px }
+}

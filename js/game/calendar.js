@@ -103,6 +103,7 @@ export function cycleSession(save, day) {
   if (!canChange(cal, day)) return;
   const i = SESSION_ORDER.indexOf(cal.plan[day]);
   cal.plan[day] = SESSION_ORDER[(i + 1) % SESSION_ORDER.length];
+  cal.planned = true;
 }
 
 export function nextKeyDay(cal) {

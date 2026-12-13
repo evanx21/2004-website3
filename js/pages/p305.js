@@ -17,6 +17,7 @@ import { lineupPitch } from '../lineup.js';
 import { showFeature } from '../wings.js';
 import { talkTo } from './p160.js';
 import { openPlayer } from './p130.js';
+import { goTo } from '../router.js';
 
 const PER_PAGE = 16;
 const BENCH = 4;
@@ -30,7 +31,7 @@ let shownPage = 1; // the subpage render() drew, for mount()
 export function openClub(id) {
   clubId = Number(id);
   sessionStorage.setItem(KEY, String(clubId));
-  location.hash = 'p305';
+  goTo(305);
 }
 
 function current(save) {

@@ -4,30 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TELETEXT FC</title>
-  <meta name="description" content="A pocket football manager that lives on a 1990s Teletext TV. Pick a real club, set your tactics and follow every match minute by minute.">
-  <meta name="theme-color" content="#e6d9bf">
-
+  <meta name="description" content="Manage one of 40 football clubs in two divisions. Plan training, sign players and make the calls during a live match on a 1990s teletext channel.">
+  <meta name="theme-color" content="#080e1c">
   <link rel="canonical" href="https://evanx21.github.io/2004-website3/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="TELETEXT FC">
   <meta property="og:title" content="TELETEXT FC">
-  <meta property="og:description" content="A pocket football manager that lives on a 1990s Teletext TV. Switch on and turn to page 100.">
+  <meta property="og:description" content="A retro football manager. Forty clubs, two divisions and one job.">
   <meta property="og:url" content="https://evanx21.github.io/2004-website3/">
-  <meta property="og:image" content="https://evanx21.github.io/2004-website3/img/og.png">
-  <meta name="twitter:card" content="summary_large_image">
-
+  <meta name="twitter:card" content="summary">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Rubik+Mono+One&family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="preload" href="fonts/bedstead.otf" as="font" type="font/otf" crossorigin>
+  <link rel="preload" href="fonts/rubik-mono-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/tv.css">
   <link rel="stylesheet" href="css/teletext.css">
-  <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/shared.css">
+  <link rel="stylesheet" href="css/board.css" data-layout="home">
+  <link rel="stylesheet" href="css/matchday.css" data-layout="home">
+  <link rel="stylesheet" href="css/poster.css" data-layout="tv" media="not all">
+  <link rel="stylesheet" href="css/desk.css" data-layout="tv" media="not all">
+  <link rel="stylesheet" href="css/receiver.css" data-layout="tv" media="not all">
+  <link rel="stylesheet" href="css/newsreel.css">
+  <link rel="stylesheet" href="css/moments.css">
   <script type="module" src="js/main.js"></script>
 </head>
-<body>
-  <!-- a scrolling news ticker along the top of the wall (board.css) -->
+<body data-view="home">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="ball" viewBox="0 0 62 40">
+      <path d="M10 7h16l-4 5H7zM5 18h15l-1 5H2zM3 29h18l2 5H0z" fill="currentColor" stroke="none"/>
+      <g transform="translate(41 20) rotate(18)" fill="none" stroke-width="2.9" stroke-linejoin="round"><circle r="17"/><path d="M0-7 6.6-2 4 6H-4L-6.6-2Z" fill="currentColor"/><path d="M0-6V-12L-6-16M0-12 6-16M6-2 11-4 13-11M11-4 17-1M4 6 7 10 14 10M7 10 6 16M-4 6-7 10-14 10M-7 10-6 16M-6-2-11-4-13-11M-11-4-17-1"/></g>
+    </symbol>
+    <symbol id="chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="silence" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="index" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h5v5H2zM10 2h5v5h-5zM18 2h5v5h-5zM2 10h5v5H2zM10 10h5v5h-5zM18 10h5v5h-5zM2 18h5v5H2zM10 18h5v5h-5zM18 18h5v5h-5z"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><path d="M3 5q6-2 9 1 3-3 9-1v14q-6-2-9 1-3-3-9-1ZM12 6v14"/></symbol>
+    <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v9m-5-6a9 9 0 1 0 10 0"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="air" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/></symbol>
+  </svg>
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
       <span>★ 40 real clubs, two divisions</span><span>★ Live matches, minute by minute</span><span>★ Real weather in every stadium</span><span>★ Win the league or get sacked</span><span>★ Turn to page 100</span>
@@ -35,49 +49,90 @@
     </div>
   </div>
 
-  <main class="room">
-    <h1 class="sr-only">TELETEXT FC</h1>
-
-    <section class="tv" aria-label="Television">
-      <div class="tv-cabinet">
-        <div class="tv-bezel">
-          <div class="screen" id="screen">
-            <div class="raster">
-              <div class="page-grid">
-                <div class="row header" id="header"></div>
-                <div class="body" id="page">
-                  <noscript>
-                    <div class="row"> TELETEXT FC needs JavaScript to run.</div>
-                  </noscript>
+  <main>
+    <div class="studio">
+      <section class="intro" aria-labelledby="plan-title">
+        <h1 class="tiles" id="plan-title" aria-label="Teletext FC">
+          <span class="tiles-row" aria-hidden="true">
+            <span class="tile blue" style="--i:0; --r:-6deg; --y:2px">T</span><span class="tile yellow" style="--i:1; --r:4deg; --y:-3px">E</span><span class="tile white" style="--i:2; --r:-3deg; --y:3px">L</span><span class="tile blue" style="--i:3; --r:5deg; --y:-1px">E</span><span class="tile yellow" style="--i:4; --r:-5deg; --y:4px">T</span><span class="tile white" style="--i:5; --r:3deg; --y:-2px">E</span><span class="tile blue" style="--i:6; --r:-4deg; --y:2px">X</span><span class="tile yellow" style="--i:7; --r:6deg; --y:-3px">T</span>
+            <span class="ball-path"><span class="tile-ball"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path class="tile-patch" d="M20 13 l6.7 4.9 -2.6 7.9 h-8.2 l-2.6 -7.9 z"/><path d="M20 13 v-11 M26.7 17.9 l10 -3.4 M24.1 25.8 l6.3 8.6 M15.9 25.8 l-6.3 8.6 M13.3 17.9 l-10 -3.4"/></svg></span></span>
+          </span>
+          <span class="tiles-row big" aria-hidden="true">
+            <span class="tile yellow" style="--i:8; --r:-4deg; --y:0px">F</span><span class="tile blue" style="--i:9; --r:5deg; --y:3px">C</span>
+            <span class="stamp">Est. 1993<br>Page 100</span>
+          </span>
+        </h1>
+        <p class="lede">A football manager that lives on a 1990s&nbsp;TV. Win the league, or get <strong class="shake">sacked.</strong></p>
+        <div class="launch">
+          <a class="pbtn play" id="play-now" href="#p200"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1v14l12-7Z" fill="currentColor"/></svg><span>Play now</span></a>
+          <a class="pbtn how" href="#p101">How to play</a>
+        </div>
+        <noscript>Turn on JavaScript to play Teletext FC.</noscript>
+      </section>
+      <section class="room" aria-label="Teletext game">
+        <div class="tv">
+          <div class="tv-cabinet">
+            <div class="tv-bezel">
+              <div class="screen" id="screen" tabindex="-1">
+                <div class="raster">
+                  <div class="page-grid">
+                    <div class="row header" id="header"></div>
+                    <div class="body" id="page"></div>
+                    <div class="row fastext-row" id="fastext"></div>
+                  </div>
                 </div>
-                <div class="row fastext-row" id="fastext"></div>
+                <div class="osd" id="osd" aria-hidden="true"></div>
+                <div class="wing wing-left" id="wing-left" aria-hidden="true"></div>
+                <div class="wing wing-right" id="wing-right" aria-hidden="true"></div>
               </div>
             </div>
-            <div class="osd" id="osd" aria-hidden="true"></div>
-            <!-- badges and player photos either side of the page (wings.js) -->
-            <div class="wing wing-left" id="wing-left" aria-hidden="true"></div>
-            <div class="wing wing-right" id="wing-right" aria-hidden="true"></div>
+            <button class="standby" data-action="power">Switch on</button>
+            <div class="tv-panel" id="led-panel">
+              <a class="tv-brand" href="#p100" data-home title="Back to the cover" aria-label="Colour 21, back to the cover">Colour 21 <small>with teletext</small></a>
+              <button class="power home-power" data-action="power" title="Power (P)" aria-label="Power"><svg class="ico" aria-hidden="true"><use href="#power"/></svg><span id="led" class="led"></span></button>
+              <span class="tv-signal" id="signal" data-state="idle" role="status"><span class="signal-dot"></span><span class="signal-text">Stadium data</span></span>
+              <div class="controls">
+                <button id="sound" class="icon-btn" data-action="mute" aria-label="Mute sound" title="Sound (M)"><svg class="ico" aria-hidden="true"><use href="#volume"/></svg></button>
+                <button id="guide-button" aria-label="Page index" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#index"/></svg><span>Page index</span></button>
+              </div>
+              <button class="tv-btn" data-action="mute" aria-label="Sound on or off (M)">SOUND</button>
+              <button class="tv-btn power" data-action="power" aria-label="Power (P)">&#x23FB;</button>
+              <span class="led game-light" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="tv-feet" aria-hidden="true"><span></span><span></span></div>
+        </div>
+      </section>
+    </div>
+    <div id="cover">
+      <section class="weather-strip" aria-labelledby="weather-title">
+        <div class="wrap weather-in">
+          <h2 id="weather-title"><svg class="ico" aria-hidden="true"><use href="#air"/></svg>Stadium weather</h2>
+          <div id="conditions"></div>
+        </div>
+      </section>
+      <section class="wrap shelf" aria-labelledby="wall-title">
+        <div class="shelf-head">
+          <h2 id="wall-title">Club line-up</h2>
+          <div class="wall-tabs" role="tablist" aria-label="Choose division">
+            <button type="button" role="tab" data-tier="1" id="super" aria-controls="badge-wall" aria-selected="true">Super League</button>
+            <button type="button" role="tab" data-tier="2" id="second" aria-controls="badge-wall" aria-selected="false" tabindex="-1">2nd Division</button>
+          </div>
+          <div class="browse">
+            <button class="icon-btn prev" aria-label="Previous clubs"><svg class="ico" aria-hidden="true"><use href="#chev"/></svg></button>
+            <button class="icon-btn next" aria-label="Next clubs"><svg class="ico" aria-hidden="true"><use href="#chev"/></svg></button>
           </div>
         </div>
-        <div class="tv-panel">
-          <span class="tv-brand">COLOUR&nbsp;21 <small>with teletext</small></span>
-          <span class="tv-signal" id="signal" data-state="idle" role="status" title="Outside services this TV talks to"><span class="signal-dot" aria-hidden="true"></span><span class="signal-text">Live data · TheSportsDB · Open-Meteo · CSE 2004</span></span>
-          <button class="tv-btn" data-action="mute" aria-label="Sound on or off (M)">SOUND</button>
-          <button class="tv-btn power" data-action="power" aria-label="Power (P)">&#x23FB;</button>
-          <span class="led" id="led" aria-hidden="true"></span>
-        </div>
-      </div>
-      <div class="tv-feet" aria-hidden="true"><span></span><span></span></div>
-    </section>
-
+        <div id="badge-wall" role="tabpanel" aria-labelledby="super"></div>
+      </section>
+    </div>
   </main>
-
   <!-- left of the TV: the title, in tiles a football bounces along -->
-  <section class="plan plan-left" aria-labelledby="plan-title">
-    <h2 class="tiles" id="plan-title" aria-label="Teletext FC">
+  <section class="plan plan-left" aria-labelledby="game-plan-title">
+    <h2 class="tiles" id="game-plan-title" aria-label="Teletext FC">
       <span class="tiles-row" aria-hidden="true">
         <span class="tile blue" style="--i:0; --r:-6deg; --y:2px">T</span><span class="tile yellow" style="--i:1; --r:4deg; --y:-3px">E</span><span class="tile white" style="--i:2; --r:-3deg; --y:3px">L</span><span class="tile blue" style="--i:3; --r:5deg; --y:-1px">E</span><span class="tile yellow" style="--i:4; --r:-5deg; --y:4px">T</span><span class="tile white" style="--i:5; --r:3deg; --y:-2px">E</span><span class="tile blue" style="--i:6; --r:-4deg; --y:2px">X</span><span class="tile yellow" style="--i:7; --r:6deg; --y:-3px">T</span>
-        <span class="ball-path"><span class="ball"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path class="patch" d="M20 13 l6.7 4.9 -2.6 7.9 h-8.2 l-2.6 -7.9 z"/><path d="M20 13 v-11 M26.7 17.9 l10 -3.4 M24.1 25.8 l6.3 8.6 M15.9 25.8 l-6.3 8.6 M13.3 17.9 l-10 -3.4"/></svg></span></span>
+        <span class="ball-path"><span class="poster-ball"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path class="patch" d="M20 13 l6.7 4.9 -2.6 7.9 h-8.2 l-2.6 -7.9 z"/><path d="M20 13 v-11 M26.7 17.9 l10 -3.4 M24.1 25.8 l6.3 8.6 M15.9 25.8 l-6.3 8.6 M13.3 17.9 l-10 -3.4"/></svg></span></span>
       </span>
       <span class="tiles-row big" aria-hidden="true">
         <span class="tile yellow" style="--i:8; --r:-4deg; --y:0px">F</span><span class="tile blue" style="--i:9; --r:5deg; --y:3px">C</span>
@@ -86,25 +141,49 @@
     </h2>
     <p class="plan-lede">A football manager that lives on a 1990s TV. Win the league, or get <span class="shake">sacked</span>.</p>
     <div class="plan-buttons">
-      <a class="pbtn blue" href="#p100">▶ Play now</a>
+      <a class="pbtn blue" id="game-play-now" href="#p200">▶ Play now</a>
       <a class="pbtn yellow" href="#p101">How to play</a>
     </div>
 
-    <div class="card league-card">
-      <div class="card-head wall-head">
-        <h3 id="wall-title">The leagues</h3>
-        <div class="wall-tabs" role="tablist" aria-labelledby="wall-title">
-          <button type="button" role="tab" data-tier="1" aria-selected="true">Super</button>
-          <button type="button" role="tab" data-tier="2" aria-selected="false">2nd Div</button>
+    <article class="card" id="manager-pass" aria-labelledby="pass-title" hidden>
+      <h3 class="card-head" id="pass-title">Manager ID <span id="pass-id"></span></h3>
+      <div class="pass-details">
+        <div class="pass-crest"></div>
+        <div class="pass-body">
+          <strong id="pass-club"></strong>
+          <label class="signature">
+            <input id="manager-name" aria-label="Manager nickname" autocomplete="off" maxlength="18" spellcheck="false" value="Gaffer" title="Edit nickname on this device">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2 18 1-5L14 2l4 4L7 17zM11 5l4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </label>
         </div>
       </div>
-      <div class="badge-wall" id="badge-wall" role="tabpanel" aria-labelledby="wall-title"></div>
-      <p class="wall-note" id="wall-note">Manage a giant, or take a 2nd Division club up.</p>
+      <div id="pass-record"></div>
+      <div class="pass-seal"><span class="barcode" aria-hidden="true"></span><strong id="appointment"></strong></div>
+    </article>
+    <section class="card" id="mini-table" aria-labelledby="table-title" hidden>
+      <h3 class="card-head" id="table-title"><a href="#p301">Standings <span>↗</span></a></h3>
+      <div id="positions"></div>
+      <a class="table-jump" href="#p301">Full table <b>P301 ▶</b></a>
+    </section>
+    <div class="card league-card">
+      <div class="card-head wall-head">
+        <h3 id="game-wall-title">The leagues</h3>
+        <div class="poster-tabs" role="tablist" aria-labelledby="game-wall-title">
+          <button type="button" role="tab" data-tier="1" aria-controls="game-badge-wall" aria-selected="true">Super</button>
+          <button type="button" role="tab" data-tier="2" aria-controls="game-badge-wall" aria-selected="false">2nd Div</button>
+        </div>
+      </div>
+      <div class="badge-wall" id="game-badge-wall" role="tabpanel" aria-labelledby="game-wall-title"></div>
+      <p class="wall-note" id="game-wall-note">Manage a giant, or take a 2nd Division club up.</p>
     </div>
   </section>
 
   <!-- right of the TV: how to play, what's next, and the main pages -->
-  <section class="plan plan-right" aria-labelledby="steps-title">
+  <section class="plan plan-right" aria-label="Game plan and shortcuts">
+    <section class="card" id="week-list" aria-labelledby="week-title" hidden>
+      <h3 class="card-head" id="week-title">This week</h3>
+      <ol id="week-tasks"></ol>
+    </section>
     <div class="card steps-card">
       <h3 class="card-head" id="steps-title">The game plan</h3>
       <ol class="plan-steps">
@@ -120,33 +199,31 @@
       <span class="ticket-main">
         <span class="sticky-tag">To do</span>
         <strong class="sticky-title">Take a job</strong>
-        <span class="sticky-line">Page 200: pick from 20 clubs</span>
+        <span class="sticky-line">Page 200: pick from 40 clubs</span>
       </span>
       <span class="ticket-stub" aria-hidden="true">GO ▶</span>
     </a>
+    <a class="ticket fixture-pass" id="fixture-pass" href="#p302" hidden></a>
 
     <nav class="card pages-card" aria-labelledby="pages-title">
       <h3 class="card-head yellow" id="pages-title">Jump to</h3>
       <div class="page-tiles">
-        <a href="#p100">Office</a>
-        <a href="#p110">Week</a>
-        <a href="#p140">Contracts</a>
-        <a href="#p160">Transfers</a>
-        <a href="#p170">Board</a>
-        <a href="#p180">Jobs</a>
-        <a href="#p190">Coaches</a>
-        <a href="#p200">Clubs</a>
-        <a href="#p130">Squad</a>
-        <a href="#p310">Team</a>
-        <a href="#p330">Tactics</a>
-        <a href="#p302">Match</a>
-        <a href="#p301">Table</a>
-        <a href="#p400">Weather</a>
-        <a href="#p101">Help</a>
+        <div><a href="#p100">Office</a><a href="#p110">Week</a><a href="#p302">Match</a></div>
+        <div><a href="#p130">Squad</a><a href="#p310">Team</a><a href="#p330">Tactics</a></div>
+        <div><a href="#p140">Contracts</a><a href="#p170">Board</a><a href="#p180">Jobs</a></div>
+        <div><a href="#p160">Transfers</a><a href="#p200">Clubs</a><a href="#p301">Table</a></div>
+        <div><a href="#p190">Coaches</a><a href="#p400">Weather</a><a href="#p101">Help</a></div>
       </div>
     </nav>
   </section>
 
+  <footer class="wrap foot"><span>Teletext FC &nbsp;/&nbsp; Evan Xia</span><a href="#p101/2">Game credits <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-head"><h2 id="guide-title">Page index</h2><button aria-label="Close page index" class="icon-btn" data-close><svg class="ico" aria-hidden="true"><use href="#close"/></svg></button></div>
+    <p class="guide-hint">Type three digits to turn straight to a page.</p>
+    <nav id="guide-list" aria-label="Teletext pages"></nav>
+  </dialog>
+  <dialog id="forecast" aria-label="Stadium weather"></dialog>
   <p class="sr-only" id="status" aria-live="polite"></p>
 </body>
 </html>

@@ -15,6 +15,7 @@ import { STYLES } from '../game/scout.js';
 // the club list always takes this many rows, so the info below it
 // stays in the same place (and clear of the badge) on every subpage
 const LIST_ROWS = 8;
+const PROMPT = fg('green', ' Click or press Enter to take charge');
 
 export default {
   title: 'Club select',
@@ -24,7 +25,11 @@ export default {
 
   render(sub) {
     const all = groups();
-    const league = all[Math.min(sub, all.length) - 1];
+    // The wall links to a club ID. Numbered TV pages still select a country.
+    const requested = all.findIndex(group => group.clubs.some(c => c.id === sub));
+    const id = requested < 0 ? '' : sub;
+    sub = requested < 0 ? Math.min(Math.max(1, sub), all.length) : requested + 1;
+    const league = all[sub - 1];
     const list = league.clubs.map(clubButton);
     while (list.length < LIST_ROWS) list.push(blank());
 
@@ -35,7 +40,7 @@ export default {
       countryTabs(sub, league.tier),
       blank(),
       ...list,
-      '<div id="club-info"></div>', // 4 rows, filled in by drawInfo()
+      `<div id="club-info" data-requested="${id}"></div>`, // 3 rows of details and a separate confirmation row
       ...Array.from({ length: 3 }, blank),
       divisionHint(league.tier),
       blank(),
@@ -44,7 +49,6 @@ export default {
   },
 
   mount(body) {
-    showing = null;
     const badgeBox = document.createElement('div');
     badgeBox.className = 'badge-box';
     body.append(badgeBox);
@@ -53,15 +57,19 @@ export default {
     for (const button of buttons) {
       const id = Number(button.dataset.club);
       button.addEventListener('focus', () => preview(body, id));
-      button.addEventListener('mouseenter', () => preview(body, id));
-      button.addEventListener('click', () => askToConfirm(body, id));
+      // Moving the pointer to YES or NO can cross other clubs.
+      button.addEventListener('pointermove', () => {
+        if (!body.querySelector('[data-answer]')) preview(body, id);
+      });
+      button.addEventListener('click', () => {
+        preview(body, id);
+        askToConfirm(body, id);
+      });
     }
 
-    // start on your current club if it is in this league, otherwise the first one
-    const saved = loadSave();
-    const start = buttons.find((b) => Number(b.dataset.club) === saved?.clubId) ?? buttons[0];
+    const chosen = Number(body.querySelector('#club-info').dataset.requested) || loadSave()?.clubId;
+    const start = buttons.find(b => Number(b.dataset.club) === chosen) ?? buttons[0];
     preview(body, Number(start.dataset.club));
-    prefetch(buttons.map((b) => Number(b.dataset.club)));
   },
 };
 
@@ -106,61 +114,56 @@ function clubButton(club) {
 
 // ---------- preview: badge + info ----------
 
-let showing = null; // id of the club being previewed, to ignore late answers
-
 async function preview(body, id) {
-  if (showing === id) return;
-  showing = id;
-  showFeature({ club: id }); // its badge and best player beside the screen
+  const info = body.querySelector('#club-info');
+  if (info.dataset.preview === String(id)) return;
+  info.dataset.preview = id;
+  showFeature({ club: id });
   const club = getClub(id);
   const badgeBox = body.querySelector('.badge-box');
 
-  drawInfo(body, club, null);
-  badgeBox.innerHTML = row(fg('white', ' TUNING...'));
+  // Give each preview its own details node. A late reply can update only
+  // that club, never the confirmation buttons or a newly opened page.
+  const details = document.createElement('div');
+  info.replaceChildren(details);
+  info.insertAdjacentHTML('beforeend', row(PROMPT));
+  drawInfo(details, club);
+  showBadge(badgeBox, club, club.badge);
 
-  let team;
   try {
-    team = await getTeam(id, { urgent: true });
+    const team = await getTeam(id, { urgent: true });
+    if (!details.isConnected) return;
+    drawInfo(details, club, team);
+    if (team.badge && team.badge !== club.badge) showBadge(badgeBox, club, team.badge);
   } catch {
-    // TheSportsDB still blocked after a few minutes of retrying
-    if (showing !== id) return;
-    showing = null;
-    drawInfo(body, club, null, true);
-    badgeBox.innerHTML = row(fg('red', ' NO SIGNAL'));
-    return;
+    // The local stadium, colours and badge are already on screen.
   }
-  if (showing !== id) return;
-  drawInfo(body, club, team);
+}
 
-  // the badge image from TheSportsDB; "/small" is their 200px version
+function showBadge(box, club, url) {
   const badge = new Image();
   badge.className = 'badge';
   badge.alt = `${club.name} badge`;
-  badge.onload = () => {
-    if (showing === id) badgeBox.replaceChildren(badge);
-  };
   badge.onerror = () => {
-    if (showing === id) badgeBox.innerHTML = row(fg('red', ' NO SIGNAL'));
+    if (url !== club.badge && badge.isConnected) showBadge(box, club, club.badge);
+    else badge.replaceWith(club.short);
   };
-  badge.src = `${team.badge}/small`;
+  badge.src = `${url}/small`;
+  box.replaceChildren(badge);
 }
 
-function drawInfo(body, club, team, failed = false) {
-  const info = body.querySelector('#club-info');
-  const colour = team ? teletextColour(team.colours[0]) : 'white';
+function drawInfo(details, club, team) {
+  const colour = teletextColour(team?.colours[0] || club.colours[0]);
   const star = bestPlayer(club.id);
-  let place = 'Checking the archives...';
-  if (team) place = `${team.stadium}, ${city(team.location)}`;
-  if (failed) place = 'No signal. Try again in a minute.';
+  const place = `${team?.stadium || club.stadium}, ${city(team?.location || '') || club.city}`;
 
-  info.innerHTML = [
+  details.innerHTML = [
     row(' ' + fg(colour, club.name.toUpperCase().padEnd(26)) + fg('yellow', `STRENGTH ${club.strength}`)),
     row(fg('white', ' ' + esc(place.slice(0, 38)))),
     row(club.coach
       ? fg('cyan', ' Coach ') + fg('white', esc(`${club.coach.name} · ${club.coach.formation}`.slice(0, 23))) +
         fg('yellow', ' ' + (STYLES[club.coach.style]?.label ?? '').slice(0, 8))
       : fg('cyan', star ? ` Key man: ${esc(star.name)}`.slice(0, 39) : ' Squad list missing')),
-    row(fg('green', ' Click or press Enter to take charge')),
   ].join('');
 }
 
@@ -179,45 +182,31 @@ function bestPlayer(id) {
 function askToConfirm(body, id) {
   const club = getClub(id);
   const current = loadSave();
-  const question = current?.clubId && current.clubId !== id
-    ? ` Leave ${getClub(current.clubId)?.short} for ${club.short}?`
+  const question = current?.clubId
+    ? ` Replace save with ${club.short}?`
     : ` Take charge of ${club.short}?`;
 
-  const lastRow = body.querySelectorAll('#club-info .row')[3];
+  const lastRow = body.querySelector('#club-info > .row');
   lastRow.innerHTML =
     fg('yellow', question.padEnd(26)) +
     '<button class="tt-btn fg-green" data-answer="yes">YES</button>   ' +
     '<button class="tt-btn fg-red" data-answer="no">NO</button>';
 
-  lastRow.querySelector('[data-answer="yes"]').focus();
+  lastRow.querySelector(current?.clubId ? '[data-answer="no"]' : '[data-answer="yes"]').focus();
   lastRow.querySelector('[data-answer="yes"]').addEventListener('click', () => takeJob(id));
   lastRow.querySelector('[data-answer="no"]').addEventListener('click', () => {
-    showing = null;
+    lastRow.innerHTML = PROMPT;
     body.querySelector(`[data-club="${id}"]`).focus();
   });
 }
 
 // A new job means a new season: fresh fixtures, empty table.
 // The job centre (P180) starts it a season on, and keeps the transfers.
-export async function takeJob(id, seasonNumber = 1, carry = {}) {
-  let colour = 'white';
-  try {
-    colour = teletextColour((await getTeam(id)).colours[0]);
-  } catch {
-    // no API answer: plain white is fine
-  }
+export function takeJob(id, seasonNumber = 1, carry = {}) {
+  // All clubs have a local kit colour. Starting a game never waits for the API.
+  const colour = teletextColour(getClub(id).colours[0]);
   clearReplay();
   writeSave(newGame(id, colour, seasonNumber, undefined, carry));
   showTitle(false);
   location.hash = 'p100';
-}
-
-// ---------- warm the cache ----------
-
-// Ask for every club in the list now, so moving through it feels instant.
-// sportsdb.js spaces the requests out, and clubs already cached cost nothing.
-function prefetch(ids) {
-  for (const id of ids) {
-    getTeam(id).catch(() => {}); // a failure here is fine; preview() reports its own
-  }
 }

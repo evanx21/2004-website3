@@ -1,12 +1,6 @@
-// P100: the front page.
-// No club yet: the TELETEXT FC logo and the index.
-// With a club: the manager's office. Your club, your form, the board's
-// patience and the dressing room's mood, then the next match with a
-// checklist (the week's calendar 110, pick XI 310, tactics 330, then the
-// news 120, or KICK OFF 302 on Saturday); the rest of the index is pushed
-// down and dimmed.
-// Sacked: the end of the job, and the way to a new one.
-// After SAVE & EXIT: the title screen, with the saved game and CONTINUE.
+// P100 opens the cover, or the office during an active career.
+// Subpage 2 keeps the classic TV title and demo match.
+// Save & exit pauses the match and brings back the cover with Continue.
 
 import { row, bigRow, blockRow, blank, fg, esc, link, mosaic, blockText, meter, formChips } from '../teletext.js';
 import { getClub, tierOf, divisionName } from '../data.js';
@@ -18,6 +12,7 @@ import { target, confidence, morale } from '../game/board.js';
 import { calendar, MATCH_DAY } from '../game/calendar.js';
 import { goTo } from '../router.js';
 import { attractView, startAttract } from '../attract.js';
+import { demoPair } from '../wings.js';
 import { hub } from '../hub.js';
 
 // the logo is drawn with mosaic blocks: 32 characters wide, 3 rows tall.
@@ -55,7 +50,7 @@ function item(label, page, colour, attrs = '') {
 function titleScreen({ heading, colour, line, menu, prompt, note }) {
   return [
     row('', 'blue'),
-    ...logo.map((l) => blockRow('    ' + fg('white', l.slice(0, 24)) + fg('yellow', l.slice(24)), 'blue')),
+    ...logo.map((l) => blockRow('    ' + fg('white', [...l].slice(0,24).join('')) + fg('yellow', [...l].slice(24).join('')), 'blue')),
     row('', 'blue'),
     row(fg('cyan', ' Football management, one page at a time'), 'blue'),
     ...Array(7).fill(blank()),
@@ -70,6 +65,20 @@ function titleScreen({ heading, colour, line, menu, prompt, note }) {
   ];
 }
 
+// A running preview of the original engine on the paper cover. Keep the
+// classic menu on P100/2 for the large screen and keyboard controls.
+function broadcast(save) {
+  const [a,b] = demoPair(save).map(getClub);
+  const side = c => `<a href="#p200/${c.id}" aria-label="View ${esc(c.name)}">${esc(c.short)}</a>`;
+  return [
+    '<div class="station-logo" role="img" aria-label="Teletext FC">',
+    ...logo.map(l => blockRow('    '+fg('white',[...l].slice(0,24).join(''))+fg('yellow',[...l].slice(24).join('')),'blue')),
+    '</div>',
+    '<div class="demo-caption">EXHIBITION MATCH</div>',
+    `<div class="demo-score">${side(a)}<b><span class="goals">0</span> – 0</b>${side(b)}</div>`,
+  ];
+}
+
 function frontPage() {
   return titleScreen({
     heading: 'NO CLUB IN CHARGE',
@@ -77,7 +86,7 @@ function frontPage() {
     line: ' The Super League happened. Only on TV.',
     menu: [item('START', 200, 'green'), item('HOW TO PLAY', 101, 'cyan'), item('LEAGUE TABLE', 301, 'cyan')],
     prompt: '    PRESS  START ▶  TO PICK A CLUB',
-    note: ' 20 real clubs. One season. Your job.',
+    note: ' 40 clubs. Two divisions. One job.',
   });
 }
 
@@ -107,6 +116,13 @@ function titlePage(save) {
 
 // the moving parts: the logo shine and the goal on loop
 function mountTitle(body, save) {
+  if (document.body.dataset.view === 'home') {
+    const [a] = demoPair(save);
+    const finisher = bestEleven(a).filter(p => p.pos === 'FW').sort((x,y) => y.rating-x.rating)[0];
+    body.insertAdjacentHTML('beforeend', attractView('yellow','cyan'));
+    startAttract(body.querySelector('.match-view.attract'),finisher ? shortName(finisher.name) : getClub(a).short);
+    return;
+  }
   const shine = document.createElement('div');
   shine.className = 'title-shine';
   shine.setAttribute('aria-hidden', 'true');
@@ -199,8 +215,21 @@ export default {
   // NEXT goes to the week's calendar (110), or to the match on Saturday
   get nav() {
     const save = loadSave();
-    if (!save?.clubId) return { next: ['Start', 200], links: [['Help', 101], ['Table', 301]] };
-    if (atTitle()) return { next: ['Continue', continueGame], links: [['Help', 101], ['Table', 301]] };
+    if (document.body.dataset.view === 'home') {
+      const expand = () => { location.hash = 'p100/2'; };
+      // The two centre keys take you to the interactive sections below
+      // the set without changing the teletext page or the saved career.
+      const jump = selector => () => {
+        const target = document.querySelector(selector);
+        target?.focus({preventScroll:true});
+        target?.scrollIntoView({block:'center',inline:'nearest',behavior:
+          matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      };
+      return {back:['Classic',expand], links:[['Clubs',jump('.wall-tabs [aria-selected="true"]')],['Weather',jump('#conditions .city')]],
+        next: save?.clubId ? ['Continue',continueGame] : ['Start',200]};
+    }
+    if (!save?.clubId) return { back: ['Home', 100], next: ['Start', 200], links: [['Help', 101], ['Table', 301]] };
+    if (atTitle()) return { back: ['Home', 100], next: ['Continue', continueGame], links: [['Help', 101], ['Table', 301]] };
     const back = ['Save & exit', exitGame];
     const replay = getReplay();
     if (save.sacked && !(replay && !replay.done)) {
@@ -216,6 +245,7 @@ export default {
   render() {
     const save = loadSave();
     const club = save && getClub(save.clubId);
+    if (document.body.dataset.view === 'home') return broadcast(save);
     if (!club) return frontPage();
     if (atTitle()) return titlePage(save);
     if (save.sacked) return sacked(save);
@@ -238,6 +268,5 @@ export default {
       mountTitle(body, save);
       return;
     }
-    // the club badge and photos are in the wings beside the page (wings.js)
   },
 };

@@ -50,6 +50,8 @@ function press({ digit, action, fastext }) {
 }
 
 function onKey(event) {
+  if (document.querySelector('dialog[open]')) return;
+  if (document.body.dataset.view === 'home' && /^(Arrow|Page)/.test(event.key)) return;
   // don't steal keys while the user is typing in a form field
   const tag = event.target.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target.isContentEditable) return;

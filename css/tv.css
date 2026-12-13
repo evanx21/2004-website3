@@ -203,11 +203,11 @@ body {
 
 /* ---------- Small screens ---------- */
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) {
   .room {
     flex-direction: column;
     align-items: center;
-    padding: 20px 16px 32px;
+    padding: 16px 14px 24px 8px;
   }
 
   .tv {
@@ -215,11 +215,29 @@ body {
   }
 
   .tv-cabinet {
-    border-radius: 18px 18px 14px 14px;
+    padding: 5px 5px 0;
+    border-width: 3px;
+    border-radius: 15px;
+    box-shadow: 6px 6px 0 #2742d6, 6px 6px 0 3px #17172b;
   }
 
   .tv-bezel {
-    border-radius: 12px;
+    padding: 2px;
+    border-width: 2px;
+    border-radius: 9px;
+  }
+
+  .tv-panel {
+    gap: 8px;
+  }
+
+  .tv-btn, .tv-btn.power {
+    min-width: 36px;
+    height: 36px;
+  }
+
+  .tv-brand {
+    font-size: clamp(9px, 3vw, 12px);
   }
 
   .tv-brand small {

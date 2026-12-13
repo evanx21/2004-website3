@@ -81,7 +81,7 @@ const PAGE = {
       bigRow(fg('yellow', ' TRANSFER WIRE ') + fg(open ? 'green' : 'white', open ? '  WINDOW OPEN' : '  WINDOW SHUT')),
       blank(),
       ...w.items.flatMap((item, i) => [...itemRows(item, i), blank()]),
-      row(fg('cyan', ' SACK RACE ') + fg('white', `You are ${w.odds} with the bookies.`)),
+      row(fg('cyan', ' SACK RACE ') + fg('white', `Bookies put you at ${w.odds}.`)),
     ];
   },
 

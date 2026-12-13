@@ -137,8 +137,14 @@ export function myPlace() {
   }
 }
 
-export function forgetMyPlace() {
-  localStorage.removeItem(HOME_KEY);
+// Only save a location if the user still wants it when the lookup finishes.
+export function setMyPlace(place) {
+  try {
+    if (place) localStorage.setItem(HOME_KEY, JSON.stringify(place));
+    else localStorage.removeItem(HOME_KEY);
+  } catch {
+    // Storage unavailable: keep using the stadium.
+  }
 }
 
 export function findMyPlace() {
@@ -151,13 +157,7 @@ export function findMyPlace() {
       const lat = Math.round(pos.coords.latitude * 100) / 100;
       const lon = Math.round(pos.coords.longitude * 100) / 100;
       const name = await placeName(lat, lon).catch(() => 'Your town');
-      const place = { name, lat, lon };
-      try {
-        localStorage.setItem(HOME_KEY, JSON.stringify(place));
-      } catch {
-        // storage blocked: it works until the tab closes
-      }
-      resolve(place);
+      resolve({ name, lat, lon });
     }, () => reject(new Error('Location blocked.')), { timeout: 10000, maximumAge: HALF_HOUR });
   });
 }
@@ -189,6 +189,7 @@ export async function matchWeather(save) {
   } catch {
     last = { key, report: describe({ ...estimate(where.city, save?.season?.played ?? 0), place: where.city, offline: true }) };
   }
+  document.dispatchEvent(new Event('ttfc:weather'));
   return last.report;
 }
 

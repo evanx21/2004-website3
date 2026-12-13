@@ -7,6 +7,7 @@
 import { pages } from './pages/index.js';
 import { row, bigRow, blank, fg, link } from './teletext.js';
 import { resetReveal } from './tv.js';
+import { beforeTune, revealChannel } from './tune.js';
 import { atTitle, loadSave } from './save.js';
 import { getClub } from './data.js';
 import { today, DAY, MONTH } from './game/dates.js';
@@ -38,6 +39,7 @@ function markLineButtons() {
 
 export function startRouter() {
   window.addEventListener('hashchange', () => search(pageFromHash()));
+  document.addEventListener('click', onPosterLink);
   new MutationObserver(markLineButtons).observe(body, { childList: true, subtree: true });
   body.addEventListener('click', onSubpageClick);
   fastextRow.addEventListener('click', onFastextClick);
@@ -45,6 +47,17 @@ export function startRouter() {
   document.addEventListener('ttfc:nav', drawNav);
   setInterval(drawHeader, 1000);
   search(pageFromHash());
+}
+
+// Same-hash links don't fire hashchange, including when a country changes.
+function onPosterLink(event) {
+  const link = event.target.closest('a[href^="#p"]');
+  if (!link || event.defaultPrevented || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    search(pageFromHash());
+  }
 }
 
 export function goTo(number) {
@@ -110,10 +123,13 @@ function search(number) {
 
   const exists = number in pages;
   // a real set could take 20 seconds; we take about one
-  let duration = exists ? 500 + Math.random() * 600 : 1800;
+  let duration = exists ? 190 : 450;
+  // Switch cabinets immediately so a tap always goes to the visible controls.
+  if (!current || document.body.dataset.view === 'home' || number === 100 || number === 200) duration = 0;
   if (reduceMotion.matches) duration = 0;
 
   if (duration === 0) {
+    searching = false;
     counter = number;
     show(number);
     return;
@@ -136,9 +152,20 @@ function search(number) {
 }
 
 function show(number) {
+  const entry = beforeTune(current, number);
   current = pages[number] ?? notInService(number);
   subpage = startSub;
   startSub = 1;
+  const save = loadSave();
+  const home = number === 100 && subpage !== 2 && (!save?.clubId || atTitle());
+  const view = home ? 'home' : 'tv';
+  if (view !== document.body.dataset.view) {
+    document.body.dataset.view = view;
+    for (const sheet of document.querySelectorAll('link[data-layout]')) {
+      sheet.media = sheet.dataset.layout === view ? 'all' : 'not all';
+    }
+  }
+  document.body.dataset.page = number;
   resetReveal();
   render();
   drawHeader();
@@ -147,6 +174,8 @@ function show(number) {
   const title = current.title;
   document.title = number === 100 ? 'TELETEXT FC' : `P${number} ${title} · TELETEXT FC`;
   status.textContent = `Page ${number}: ${title}`;
+  document.dispatchEvent(new CustomEvent('ttfc:page', { detail: { number, subpage } }));
+  revealChannel(entry, number);
 }
 
 function render() {
@@ -163,9 +192,9 @@ function render() {
 // it can't fight the page's own animations.
 let paintTimer = null;
 function paintIn() {
-  if (reduceMotion.matches) return;
   clearTimeout(paintTimer);
   body.classList.remove('painting');
+  if (reduceMotion.matches || document.body.dataset.view !== 'tv') return;
   [...body.children].forEach((child, i) => child.style.setProperty('--i', i));
   void body.offsetWidth; // restart the animation
   body.classList.add('painting');
@@ -243,6 +272,11 @@ function drawHeader() {
   } else {
     right = fg('white', `${DAYS[now.getDay()]} ${two(now.getDate())} ${MONTHS[now.getMonth()]} `) +
       fg('yellow', `${two(now.getHours())}:${two(now.getMinutes())}`);
+  }
+  if (document.body.dataset.view === 'home') {
+    const channel = typed || searching ? '' : fg('yellow','P100');
+    header.innerHTML = '<span>'+channel+'</span><span>'+right+'</span>';
+    return;
   }
   const width = typed || searching ? 8 : 16;
   header.innerHTML = ' ' + fg('yellow', 'TELETEXT FC') + ' '.repeat(39 - 12 - width) + right;

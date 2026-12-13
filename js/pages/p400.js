@@ -10,10 +10,8 @@ import { loadSave } from '../save.js';
 import { userFixture, MATCHDAYS } from '../game/season.js';
 import { EFFECTS } from '../game/weather.js';
 import {
-  matchWeather, knownWeather, matchPlace, findMyPlace, forgetMyPlace, myPlace,
+  matchWeather, knownWeather, matchPlace, findMyPlace, setMyPlace, myPlace,
 } from '../api/weather.js';
-
-let message = ''; // what happened when you last pressed a button
 
 function effectRows(w) {
   if (!w.keys.length) return [row(fg('green', ' Fine conditions. No effect.'))];
@@ -79,7 +77,7 @@ const PAGE = {
       row(fg('cyan', ' WHOSE WEATHER?')),
       choiceRow(local),
       row(fg('white', local ? ` ${esc(where.city.slice(0, 16))}, for every match.` : " The home club's city, every match.")),
-      row(message ? fg('yellow', ' ' + esc(message)) : ''),
+      row(' <span class="fg-yellow" data-weather-message></span>'),
       blank(),
       row(fg('white', w?.offline
         ? ' No connection: a guess for the season.'
@@ -89,9 +87,14 @@ const PAGE = {
 
   mount(body) {
     const save = loadSave();
-    const redraw = (focus) => {
-      if (!body.isConnected) return;
+    // The router reuses #page. This message belongs only to this visit,
+    // so a reply for an earlier page or weather choice can't redraw it.
+    const message = body.querySelector('[data-weather-message]');
+    let locating = false;
+    const redraw = (focus, text = message.textContent) => {
+      if (!message.isConnected) return;
       body.innerHTML = PAGE.render().join('');
+      body.querySelector('[data-weather-message]').textContent = text;
       PAGE.mount(body);
       if (focus) body.querySelector(focus)?.focus();
     };
@@ -104,24 +107,27 @@ const PAGE = {
       box.innerHTML = weatherIcon(w);
       body.append(box);
     } else {
-      matchWeather(save).then(() => redraw());
+      matchWeather(save).then(() => {
+        if (!locating) redraw();
+      });
     }
 
     body.querySelectorAll('[data-where]').forEach((b) => b.addEventListener('click', async () => {
       if (b.dataset.where === 'stadium') {
-        forgetMyPlace();
-        message = '';
-        redraw('[data-where="stadium"]');
+        setMyPlace(null);
+        redraw('[data-where="stadium"]', '');
         return;
       }
-      if (myPlace()) return;
-      message = 'Asking your browser...';
-      redraw('[data-where="local"]');
+      if (myPlace() || locating) return;
+      locating = true;
+      message.textContent = 'Asking your browser...';
       try {
         const place = await findMyPlace();
-        message = `Found you: ${place.name}.`;
+        if (!message.isConnected) return;
+        setMyPlace(place);
+        message.textContent = myPlace() ? `Found you: ${place.name}.` : 'Storage blocked. Using the stadium.';
       } catch (error) {
-        message = `${error.message} Using the stadium.`;
+        message.textContent = `${error.message} Using the stadium.`;
       }
       redraw('[data-where="local"]');
     }));

@@ -1,0 +1,19 @@
+@font-face{font-family:"Rubik Mono One";src:url('../fonts/rubik-mono-one-latin-400-normal.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Barlow;src:url('../fonts/barlow-condensed-latin-800-italic.woff2') format('woff2');font-style:italic;font-weight:800;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url('../fonts/space-grotesk-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url('../fonts/space-grotesk-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url('../fonts/ibm-plex-mono-latin-ext-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url('../fonts/ibm-plex-mono-latin-ext-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url('../fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url('../fonts/ibm-plex-mono-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+
+/* The cover and the original game use the same set. Keep the other
+   layout's controls out of the tab order as well as out of sight. */
+.symbols { position:absolute; width:0; height:0 }
+.tv-brand { text-decoration:none }
+body[data-view=home] :is(.plan, .tv-btn, .game-light),
+body[data-view=tv] :is(.intro, #cover, .foot, .controls, .home-power, button.standby) {
+  display:none !important;
+}
+body[data-view=tv] main, body[data-view=tv] .studio { display:contents }
+body[data-view=tv] .tv-brand { text-transform:uppercase }
