@@ -5,9 +5,13 @@
 //
 //   save.stats = { season: 1, players: { "Pedri": { apps, mins, goals, assists, rsum } } }
 //   rsum = the match ratings added up; the average is rsum / apps.
+//   last = his last few match ratings, oldest first (saves from before this
+//          was added start without it)
 //
 // A match rating starts at 6.3 and moves with the result, goals, assists,
 // a clean sheet (keepers and defenders) and a little luck, from 4.5 to 10.
+
+const LAST = 8;
 
 const blankLine = () => ({ apps: 0, mins: 0, goals: 0, assists: 0, rsum: 0 });
 
@@ -58,6 +62,8 @@ export function recordMatch(save, result) {
       line.assists += assists[p.name] ?? 0;
       const r = matchRating(p, { minutes: p.minutes, goals: goals[p.name] ?? 0, assists: assists[p.name] ?? 0, scored, conceded });
       line.rsum = Math.round((line.rsum + r) * 10) / 10;
+      // the last few ratings, for the form line on the player's page (P130)
+      line.last = [...(line.last ?? []), Math.round(r * 10) / 10].slice(-LAST);
     }
   }
 }

@@ -15,6 +15,13 @@ import { openClub } from './p305.js';
 // plays each round, so P (played) is in the title band, not on each row.
 // The badge is a picture two columns wide (crest.js).
 
+// ▲ / ▼ / · in column 3: how the club moved in the last round. Drawn in
+// CSS (.move), so the arrow is a clean triangle in any font.
+function moveMark(before, now) {
+  if (before === undefined || before === now) return '<span class="move same" aria-hidden="true"></span>';
+  return `<span class="move ${now < before ? 'up' : 'down'}" aria-hidden="true"></span>`;
+}
+
 function line(pos, r) {
   const gd = r.gf - r.ga;
   const numbers = ' ' +
@@ -24,7 +31,7 @@ function line(pos, r) {
     String(r.l).padStart(2) + ' ' +
     (gd > 0 ? '+' + gd : String(gd)).padStart(3) + ' ' +
     String(r.pts).padStart(3);
-  return { pos: ' ' + String(pos).padStart(2) + ' ', rest: esc(numbers) };
+  return { pos: ' ' + String(pos).padStart(2), rest: esc(numbers) };
 }
 
 // the two divisions: yours first, then the other one
@@ -39,6 +46,13 @@ function zone(tier, pos, size) {
   if (tier === 2 && pos <= MOVE) return 'green';
   if (tier === 1 && data.second.length && pos > size - MOVE) return 'red';
   return null;
+}
+
+// { place: class } for the rows with a zone line under them
+function zoneEdges(tier, size) {
+  if (tier === 2) return { [MOVE]: 'zone-up' };
+  if (data.second.length) return { [size - MOVE]: 'zone-down' };
+  return {};
 }
 
 export default {
@@ -67,6 +81,12 @@ export default {
     // the other division's round is played at kick-off: don't show it early
     const played = page === 1 ? shownPlayed(save.season) : Math.min(season.played, shownPlayed(save.season));
     const standings = table(season, played);
+    // places a round ago, for the ▲ ▼ arrows
+    const before = played > 1
+      ? new Map(table(season, played - 1).map((r, i) => [r.id, i + 1]))
+      : new Map();
+    // a line under the last place that goes up, and above the first that goes down
+    const lineAfter = played > 0 ? zoneEdges(tier, standings.length) : {};
     const when = played === 0 ? 'PRE-SEASON' : played === MATCHDAYS ? 'FINAL' : `AFTER ${played}/${MATCHDAYS}`;
     const name = divisionName(tier).toUpperCase();
 
@@ -79,10 +99,13 @@ export default {
         const mark = played > 0 && zone(tier, i + 1, standings.length);
         // the leader gets a green number, like a title race graphic
         const colour = mine ? 'black' : i === 0 && played > 0 ? 'green' : 'white';
-        const inner = fg(mine ? 'black' : mark || colour, pos) + crest(r.id) + fg(colour, rest);
-        const button = `<button class="tt-btn club-line" data-club="${r.id}" aria-label="${esc(r.name)}, place ${i + 1}, ` +
+        const inner = fg(mine ? 'black' : mark || colour, pos) + moveMark(before.get(r.id), i + 1) + crest(r.id) + fg(colour, rest);
+        const moved = before.has(r.id) && before.get(r.id) !== i + 1
+          ? `, ${before.get(r.id) > i + 1 ? 'up' : 'down'} from ${before.get(r.id)}` : '';
+        const button = `<button class="tt-btn club-line" data-club="${r.id}" aria-label="${esc(r.name)}, place ${i + 1}${moved}, ` +
           `${r.pts} points: open the club">${inner}</button>`;
-        return row(button, mine ? 'yellow' : '');
+        const cls = ['row', mine && 'bg-yellow mine', lineAfter[i + 1]].filter(Boolean).join(' ');
+        return `<div class="${cls}">${button}</div>`;
       }),
     ];
     if (all.length > 1) rows.push(subpageNav(page, all.length));

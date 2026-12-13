@@ -152,6 +152,18 @@ function weatherRow(w) {
     `${fg(w.keys.length ? 'yellow' : 'green', esc(label))}</a>`);
 }
 
+let lastScore = null; // "md:1-0" of the last scoreboard drawn, to spot a goal
+let litUntil = -1;     // the score stays lit until this step
+
+// shots as one bar split in the two teams' colours: home from the left,
+// away from the right, so you can see who is on top at a glance (6 columns)
+function shotBar(home, away, [homeColour, awayColour]) {
+  const share = home + away ? Math.round((home / (home + away)) * 100) : 50;
+  return `<span class="duel" role="img" aria-label="Shots ${home} to ${away}">` +
+    `<span style="width:${share}%; background: var(--tt-${homeColour})"></span>` +
+    `<span style="background: var(--tt-${awayColour})"></span></span>`;
+}
+
 // the live part (20 lines): big score, status line, then either the pitch
 // picture (7 empty rows, drawn on top by pitch.js) and the event feed, or
 // the manage panel
@@ -170,15 +182,25 @@ function liveRows(save, replay) {
     minute === 'HT' ? fg('yellow', 'HALF-TIME') :
     replay.paused ? fg('yellow', 'PAUSED   ') : fg('green', 'LIVE     ');
 
+  // a goal: the score pops on the minute it goes in, then stays lit for a
+  // few minutes (the feed redraws every minute, so it can't be one animation)
+  const key = `${replay.md}:${score.home}-${score.away}`;
+  const pop = lastScore?.startsWith(`${replay.md}:`) && lastScore !== key;
+  if (pop) litUntil = replay.step + 3;
+  lastScore = key;
+  const lit = replay.step <= litUntil && !replay.done;
+
   const top = [
     bigRow(
-      ' ' + fg(clubColour(save, home.id), home.short) +
-      fg('white', ` ${score.home}-${score.away} `) +
-      fg(clubColour(save, away.id), away.short) +
-      '   ' + fg('yellow', clock)),
-    row(' ' + status + '  ' +
-      fg('white', `SHOTS ${shots('home')}-${shots('away')}`.padEnd(13)) +
-      fg('cyan', `MATCHDAY ${replay.md + 1}/${MATCHDAYS}`)),
+      ' ' + crest(home.id) + ' ' + fg(clubColour(save, home.id), home.short) +
+      `<span class="score${lit ? ' score-lit' : ''}${pop ? ' score-pop' : ''}">` + fg('white', ` ${score.home}-${score.away} `) + '</span>' +
+      fg(clubColour(save, away.id), away.short) + ' ' + crest(away.id) +
+      '  ' + fg('yellow', clock)),
+    row(' ' + status + '  ' + fg('white', 'SHOTS ') +
+      fg('white', String(shots('home')).padStart(2)) + ' ' +
+      shotBar(shots('home'), shots('away'), teamColours(save, replay)) + ' ' +
+      fg('white', String(shots('away')).padEnd(2)) + ' ' +
+      fg('cyan', `MD ${replay.md + 1}/${MATCHDAYS}`)),
   ];
   if (panel && !replay.done) return [...top, ...padTo(managePanel(replay), PANEL_ROWS)];
 

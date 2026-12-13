@@ -21,6 +21,7 @@ import {
   payOff, releaseBlocked, release,
 } from '../game/selling.js';
 import { showFeature } from '../wings.js';
+import { sparkline } from '../sparkline.js';
 
 const PER_PAGE = 16;
 const ORDER = { GK: 0, DF: 1, MF: 2, FW: 3 };
@@ -139,6 +140,7 @@ function playerView(save) {
   const bio = bioOf(p);
   const s = p.s;
   const fitness = Math.round(save.squadState?.[p.name]?.fitness ?? 100);
+  const games = s.last ?? [];
   return [
     blank(),
     bigRow(fg('yellow', ' ' + esc(fit(shortName(p.name).toUpperCase(), 18)))),
@@ -150,11 +152,17 @@ function playerView(save) {
     row(fg('cyan', ' RATING   ') + ratingBar(p.rating) + fg('green', ` ${p.rating}`)),
     row(fg('cyan', ' FITNESS  ') + meter(fitness, 'Fitness') + fg('white', ` ${fitness}%`)),
     row(moodLine(save, p)),
+    // the form line: label on row 11, the chart over rows 11-14 from column 16
+    row(fg('cyan', ' FORM') + (games.length < 2
+      ? fg('white', '     ' + (games.length ? 'One more game for a line.' : 'No games yet.'))
+      : fg('white', ' last ' + String(games.length)))),
     blank(),
+    blank(),
+    blank(),
+    sparkline(games, 11),
     actionRow(save, p),
     blank(),
     ...offerRows(save, p),
-    blank(),
     message ? row(fg(message[0], ' ' + esc(message[1]))) : blank(),
   ];
 }

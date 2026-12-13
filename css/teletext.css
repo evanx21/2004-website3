@@ -1135,3 +1135,138 @@
 
 /* a whole table row is one button: it lights up when you point at it */
 .tt-btn.club-line { width: 39ch; }
+
+/* P301: how a club moved last round, in column 3 */
+.move {
+  display: inline-block;
+  width: 1ch;
+  height: 0.42em;
+  vertical-align: 0.12em;
+}
+.move.up   { background: var(--tt-green); clip-path: polygon(50% 0, 88% 100%, 12% 100%); }
+.move.down { background: var(--tt-red);   clip-path: polygon(12% 0, 88% 0, 50% 100%); }
+.move.same { background: rgb(255 255 255 / 0.28); clip-path: circle(14% at 50% 50%); }
+.row.mine .move.up   { background: #0b7d3a; }
+.row.mine .move.down { background: #b3261e; }
+.row.mine .move.same { background: rgb(0 0 0 / 0.35); }
+
+/* your club's row: a bar of your club colour on the left */
+.row.mine { box-shadow: inset 0.4ch 0 0 var(--club-a, var(--tt-band)); }
+
+/* the promotion and relegation lines: dashed, in the zone's colour */
+.row.zone-up,
+.row.zone-down {
+  background-image: repeating-linear-gradient(90deg, var(--zone) 0 0.6ch, transparent 0.6ch 1ch);
+  background-size: 100% 1.5px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+}
+.row.zone-up   { --zone: var(--tt-green); }
+.row.zone-down { --zone: var(--tt-red); }
+
+/* ---------- P302 live scoreboard ---------- */
+
+/* the shots bar: home's share from the left, away's from the right */
+.duel {
+  display: inline-flex;
+  width: 6ch;
+  height: 0.5em;
+  gap: 0.12em;
+  vertical-align: middle;
+  border-radius: 1em;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.15);
+}
+
+.duel > span {
+  height: 100%;
+  transition: width 400ms ease;
+}
+
+.duel > span:last-child { flex: 1; }
+
+/* a goal: the score pops, then stays lit for a few minutes */
+.score { display: inline-block; border-radius: 0.15em; }
+
+.score-lit { background: var(--tt-yellow); }
+.score-lit .fg-white { color: var(--tt-black); text-shadow: none; }
+
+.score-pop { animation: score-pop 450ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+@keyframes score-pop {
+  from { transform: scale(1.35); }
+  to   { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score-pop { animation: none; }
+  .duel > span { transition: none; }
+}
+
+/* ---------- P130: a player's last match ratings (sparkline.js) ---------- */
+
+.spark {
+  position: absolute;
+  left: 16ch;
+  width: 21ch;
+  height: calc(4em * var(--row) - 1.2em);
+  margin-top: 0.85em; /* room for the numbers over the top dots */
+  pointer-events: none;
+}
+
+.spark svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.spark-line {
+  fill: none;
+  stroke: var(--tt-yellow);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.spark-fill {
+  fill: color-mix(in srgb, var(--tt-yellow) 16%, transparent);
+  stroke: none;
+}
+
+/* his average over these games */
+.spark-avg {
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* a dot per game, its rating over it; the page is stretched sideways,
+   so squeeze the dot back to a circle */
+.spark-dot {
+  position: absolute;
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scaleX(calc(1 / var(--stretch)));
+  box-shadow: 0 0 0 0.08em rgb(10 14 26 / 0.8);
+}
+
+.spark-dot.last {
+  width: 0.6em;
+  height: 0.6em;
+  box-shadow: 0 0 0 0.1em var(--tt-white);
+}
+
+.spark-dot b {
+  position: absolute;
+  bottom: 0.55em;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.62em;
+  font-weight: 700;
+  color: var(--tt-white);
+  white-space: nowrap;
+}
