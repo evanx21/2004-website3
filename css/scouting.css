@@ -1,0 +1,192 @@
+/* P200. Compare the squads across the full 40-column channel. */
+.scout-compact { display:none }
+.job-option .meter { margin-left:1ch; width:8ch }
+.tt-btn.job-option[aria-current="true"] {
+  background:linear-gradient(90deg,#ffe46b3b,#ffe46b0e);
+  box-shadow:inset .3ch 0 var(--tt-yellow)
+}
+.job-option[aria-current="true"] > .fg-white { color:var(--tt-yellow) }
+
+/* This is the same breakpoint that hides the TV wings. Put the single
+   crest and the essential details back in the central page on phones. */
+@media (max-width:760px) and (max-aspect-ratio:8/5) {
+  .scout-wide { display:none }
+  span.scout-compact { display:inline }
+  .badge-box.scout-compact {
+    display:grid;
+    place-items:center;
+    left:27.5ch;
+    top:calc(6em * var(--row));
+    width:12ch;
+    height:calc(6em * var(--row))
+  }
+  .badge-box.scout-compact .badge { width:7em; height:7em }
+}
+
+/* A single club file next to the country list, with its own TV trim. */
+.scout-report {
+  width:84%;
+  padding:0 1.7cqh 1.7cqh;
+  border:1px solid #ffffff40;
+  border-radius:.55cqh;
+  background:#0b0f25cf;
+  font:700 2.72cqh/1.13 var(--plain);
+  text-align:center;
+  overflow-wrap:anywhere
+}
+.scout-heading {
+  margin:0 -1.7cqh;
+  background:var(--tt-yellow);
+  color:#14172b;
+  font:700 3.25cqh/1.7 var(--font);
+  letter-spacing:.07em;
+  text-transform:uppercase
+}
+.scout-report .wing-badge { justify-content:center; min-height:22cqh }
+.scout-report .wing-badge img { width:18.5cqh; height:18.5cqh }
+.scout-report .wing-badge img + span { display:none }
+.scout-report .wing-badge span { font-size:7cqh }
+.scout-rank,.scout-report small {
+  display:block;
+  color:#cacfe5;
+  text-transform:uppercase;
+  font:700 2.1cqh/1.3 "IBM Plex Mono",monospace;
+  letter-spacing:.045em
+}
+.scout-rank,.scout-level {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:1.4cqh 0;
+  border-block:1px solid #ffffff38
+}
+.scout-rank span { flex:1 }
+.scout-rank span + span { border-left:1px solid #ffffff38 }
+.scout-rank b,.scout-goal b {
+  display:block;
+  margin-top:.4cqh;
+  color:var(--tt-yellow);
+  font:700 4cqh/1 var(--font)
+}
+.scout-home { padding:1.7cqh 0 }
+.scout-home small { margin-bottom:.6cqh }
+.scout-home em { display:block; font:500 2.45cqh/1.2 var(--plain); color:var(--tt-cyan) }
+.scout-level { color:var(--tt-yellow) }
+.scout-level[data-level=Easy] { color:var(--tt-green) }
+.scout-level[data-level=Hard] { color:var(--tt-red) }
+.scout-goal { padding-top:1.45cqh }
+.scout-goal b { text-transform:uppercase; color:var(--tt-white) }
+
+/* Both faces stay on the same native button. Focus and the turn state
+   survive updates to the opposite wing. */
+.screen button.wing-player {
+  appearance:none;
+  position:relative;
+  font:inherit;
+  border:0;
+  pointer-events:auto;
+  cursor:pointer;
+  touch-action:manipulation;
+  background:none;
+  box-shadow:none;
+  padding:0;
+  text-align:left
+}
+.wing.fading button.wing-player,.screen.off button.wing-player { pointer-events:none }
+.screen button.wing-player:focus-visible {
+  outline:.5cqh solid var(--tt-yellow);
+  outline-offset:.8cqh
+}
+.player-front,.player-back {
+  display:block;
+  width:100%;
+  background:var(--card-stock);
+  padding:1cqh;
+  border-radius:inherit;
+  box-shadow:0 .95cqh #080b1a66,0 1.8cqh 3cqh #07091d55;
+  backface-visibility:hidden;
+  transform:perspective(120cqh) rotateY(0);
+  transition:transform .4s cubic-bezier(.24,.7,.36,1)
+}
+.screen button.wing-player .wing-name {
+  display:block;
+  font-size:min(2.7cqh,calc(45cqh / var(--letters)))
+}
+.flip-tab {
+  position:absolute;
+  right:0;
+  bottom:0;
+  border-top-left-radius:.4cqh;
+  padding:.44cqh .68cqh;
+  color:var(--card-stock);
+  background:#101328;
+  font:700 2cqh/1.1 "IBM Plex Mono",monospace
+}
+button.wing-player:is(:hover,:focus-visible) :is(.flip-tab,.card-season) {
+  background:var(--tt-yellow);
+  color:#14172b
+}
+.player-back {
+  position:absolute;
+  inset:0;
+  transform:perspective(120cqh) rotateY(-180deg);
+  display:flex;
+  flex-direction:column;
+  font:700 2.38cqh/1.1 "IBM Plex Mono",monospace
+}
+.player-back strong {
+  font:700 2.95cqh/1.05 var(--plain);
+  overflow-wrap:anywhere
+}
+.player-bio {
+  font:600 2.28cqh/1.25 var(--plain);
+  color:#494960;
+  margin:.45cqh 0 1cqh
+}
+.card-season,.card-fact {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 .85cqh
+}
+.card-season { color:var(--card-stock); background:#17172b; padding-block:.7cqh }
+.card-fact { flex:1; border-bottom:1px dotted #12132866 }
+.card-fact b { font-size:2.72cqh }
+button[aria-pressed=true] .player-front { transform:perspective(120cqh) rotateY(180deg) }
+button[aria-pressed=true] .player-back { transform:perspective(120cqh) rotateY(0) }
+@media (prefers-reduced-motion:reduce) {
+  .player-front,.player-back { transition:none }
+}
+
+#open-album {display:none}
+@media (max-width:760px) and (max-aspect-ratio:8/5) {
+  body[data-view=tv] .tv-cabinet:has(#screen:not(.off) .wing [data-flip]) #open-album {display:block}
+  #open-album {background:var(--blue);color:var(--paper)}
+  .tv-panel:has(#open-album) {gap:clamp(4px,1.75vw,9px)}
+  .tv-panel .tv-btn:not(.power) {padding-inline:clamp(4px,1.7vw,10px)}
+  .tv-panel .tv-brand {letter-spacing:.1em}
+}
+#pocket-album {
+  width:min(94vw,495px);margin:auto;padding:0;max-height:90dvh;max-width:96vw;
+  font:600 15px/1.2 var(--plain);color:#fff9ea;background:#17172b;
+  border:3px solid #17172b;box-shadow:4px 4px #ffd23f
+}
+#pocket-album::backdrop {background:#0c0d22ce}
+#pocket-album header {display:flex;align-items:center;justify-content:space-between;background:#2742d6;padding:6px 10px}
+#pocket-title {margin:0;font:400 clamp(14px,4.2vw,21px)/1.1 var(--poster)}
+#pocket-album header button {width:38px;height:38px;cursor:pointer;background:#ffd23f;color:#17172b;font:700 24px/1 var(--plain);border:2px solid}
+#pocket-album p {margin:6px auto 18px;text-align:center}
+.pocket-cards {display:flex;justify-content:space-evenly;align-items:center;container-type:size;height:min(78vw,415px)}
+#pocket-album .wing-player {width:42%;font-family:var(--font)}
+#pocket-album .wing-player:only-child {width:45%}
+#pocket-album .wing-player:nth-child(2) {transform:rotate(2.7deg)}
+#pocket-album .album-number {font-size:3.5cqh}
+#pocket-album .album-number::before {height:2cqh}
+#pocket-album .flip-tab {font-size:3.6cqh}
+#pocket-album .wing-chip {font-size:4cqh}
+#pocket-album .wing-chip b {font-size:6cqh}
+#pocket-album .wing-name {font-size:min(4.6cqh,calc(74cqh / var(--letters)))}
+#pocket-album .player-back {font-size:4.25cqh}
+#pocket-album .player-back strong {font-size:5.7cqh}
+#pocket-album .player-bio {font-size:4.4cqh}
+#pocket-album .card-fact b {font-size:4.4cqh}

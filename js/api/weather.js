@@ -76,8 +76,12 @@ export function placeName(lat, lon) {
   });
 }
 
-export function currentWeather(lat, lon) {
-  return cached(`wx-${lat}-${lon}`, HALF_HOUR, () => courseWeather(lat, lon).catch(() => openMeteo(lat, lon)));
+function reading(lat, lon) {
+  return cachedEntry(`wx-${lat}-${lon}`, HALF_HOUR, () => courseWeather(lat, lon).catch(() => openMeteo(lat, lon)));
+}
+
+export async function currentWeather(lat, lon) {
+  return (await reading(lat, lon)).value;
 }
 
 // The course API answers in US units (°F, mph, inches) with Google's
@@ -93,6 +97,7 @@ async function courseWeather(lat, lon) {
     wind: Math.round((wind?.value ?? 0) * (wind?.unit === 'KILOMETERS_PER_HOUR' ? 1 : 1.609)),
     rain: (rain?.quantity ?? 0) * (rain?.unit === 'MILLIMETERS' ? 1 : 25.4),
     code: wmoCode(data.weatherCondition?.type ?? ''),
+    daytime: data.isDaytime,
     sky: data.weatherCondition?.description?.text,
     source: 'CSE 2004 Weather',
   };
@@ -100,13 +105,15 @@ async function courseWeather(lat, lon) {
 
 async function openMeteo(lat, lon) {
   const url = `${FORECAST}?latitude=${lat}&longitude=${lon}` +
-    '&current=temperature_2m,precipitation,weather_code,wind_speed_10m&wind_speed_unit=kmh';
+    '&current=temperature_2m,precipitation,weather_code,wind_speed_10m,is_day&wind_speed_unit=kmh';
   const now = (await getJson(url)).current;
+  if (!Number.isFinite(now?.temperature_2m)) throw new Error('No temperature in the answer');
   return {
     temp: Math.round(now.temperature_2m),
     rain: now.precipitation,
     wind: Math.round(now.wind_speed_10m),
     code: now.weather_code,
+    daytime: now.is_day == null ? undefined : now.is_day === 1,
     source: 'Open-Meteo',
   };
 }
@@ -144,7 +151,10 @@ export function setMyPlace(place) {
     else localStorage.removeItem(HOME_KEY);
   } catch {
     // Storage unavailable: keep using the stadium.
+    return;
   }
+  // Switching back to a cached report on P400 needs no network request.
+  document.dispatchEvent(new Event('ttfc:weather'));
 }
 
 export function findMyPlace() {
@@ -177,20 +187,41 @@ export function matchPlace(save) {
 // The weather for the next match: { place, temp, rain, wind, code, offline,
 // keys, label, text }. Never fails: with no connection it makes a believable
 // guess for the time of year (game/weather.js estimate) and says so.
-let last = null; // { key, report } so pages can draw it straight away
+// The ticket can start a lookup before P302 or P400 opens. Keep each
+// answer with its own fixture, even when an earlier request finishes last.
+const reports = new Map();
+function reportKey(save, where) {
+  const { mode, city, place, host } = where;
+  return JSON.stringify([mode, city, place?.lat, place?.lon, host?.id,
+    save?.clubId, save?.season?.number, save?.season?.played]);
+}
+
+function offlineWeather(where, md) {
+  return describe({ ...estimate(where.city, md ?? 0), place: where.city, mode: where.mode, offline: true });
+}
 
 export async function matchWeather(save) {
   const where = matchPlace(save);
-  const key = `${where.mode}-${where.city}-${save?.season?.played}`;
-  try {
-    const place = where.place ?? await geocode(where.city, where.country);
-    const now = await currentWeather(place.lat, place.lon);
-    last = { key, report: describe({ ...now, place: where.city, offline: false }) };
-  } catch {
-    last = { key, report: describe({ ...estimate(where.city, save?.season?.played ?? 0), place: where.city, offline: true }) };
-  }
-  document.dispatchEvent(new Event('ttfc:weather'));
-  return last.report;
+  const key = reportKey(save, where);
+  const md = save?.season?.played;
+  const known = knownWeather(save);
+  if (known) return known;
+  return shared(key, async () => {
+    let report, until;
+    try {
+      const place = where.place ?? await geocode(where.city, where.country);
+      const { value: now, time } = await reading(place.lat, place.lon);
+      report = describe({ ...now, place: where.city, mode: where.mode, offline: false });
+      until = time + HALF_HOUR; // do not restart the clock on a cache hit
+    } catch {
+      report = offlineWeather(where, md);
+      until = Date.now() + 30000;
+    }
+    if (reports.size >= 12) reports.delete(reports.keys().next().value);
+    reports.set(key, { report, until });
+    document.dispatchEvent(new Event('ttfc:weather'));
+    return report;
+  });
 }
 
 // For kick-off: the weather we already have, or at most `wait` ms of
@@ -198,11 +229,11 @@ export async function matchWeather(save) {
 export async function weatherNow(save, wait = 3000) {
   const known = knownWeather(save);
   if (known) return known;
+  const where = matchPlace(save);
   const late = new Promise((resolve) => setTimeout(resolve, wait, null));
   const report = await Promise.race([matchWeather(save), late]);
   if (report) return report;
-  const where = matchPlace(save);
-  return describe({ ...estimate(where.city, save?.season?.played ?? 0), place: where.city, offline: true });
+  return offlineWeather(where, save?.season?.played);
 }
 
 // ---------- the away trip ----------
@@ -230,9 +261,8 @@ export const knownTrip = (homeId, awayId) => trips.get(`${homeId}-${awayId}`) ??
 // The last answer for this match, if we have one (pages draw this first,
 // then call matchWeather() and redraw).
 export function knownWeather(save) {
-  const where = matchPlace(save);
-  const key = `${where.mode}-${where.city}-${save?.season?.played}`;
-  return last?.key === key ? last.report : null;
+  const found = reports.get(reportKey(save, matchPlace(save)));
+  return found && Date.now() < found.until ? found.report : null;
 }
 
 // ---------- helpers ----------
@@ -249,19 +279,33 @@ async function getJson(url) {
   }
 }
 
+// Share the geocode with the away trip as well as sharing the full report.
+const pending = new Map();
+function shared(key, load) {
+  if (!pending.has(key)) pending.set(key, load().finally(() => pending.delete(key)));
+  return pending.get(key);
+}
+
 async function cached(key, life, load) {
+  return (await cachedEntry(key, life, load)).value;
+}
+
+async function cachedEntry(key, life, load) {
   const storageKey = `ttfc-cache-${key}`;
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved && Date.now() - saved.time < life) return saved.value;
+    if (saved && Date.now() - saved.time < life) return saved;
   } catch {
     // no storage or bad JSON: ask again
   }
-  const value = await load();
-  try {
-    localStorage.setItem(storageKey, JSON.stringify({ time: Date.now(), value }));
-  } catch {
-    // storage full or blocked: fine, we just ask again next time
-  }
-  return value;
+  return shared(storageKey, async () => {
+    const value = await load();
+    const entry = { time: Date.now(), value };
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(entry));
+    } catch {
+      // Storage full or blocked: fine, we just ask again next time.
+    }
+    return entry;
+  });
 }

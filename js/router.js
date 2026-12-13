@@ -10,7 +10,7 @@ import { resetReveal } from './tv.js';
 import { beforeTune, revealChannel } from './tune.js';
 import { atTitle, loadSave } from './save.js';
 import { getClub } from './data.js';
-import { today, DAY, MONTH } from './game/dates.js';
+import { today, matchDate, DAY, MONTH } from './game/dates.js';
 
 const header = document.querySelector('#header');
 const body = document.querySelector('#page');
@@ -252,6 +252,9 @@ function gameDay() {
   try {
     const save = JSON.parse(localStorage.getItem('ttfc-save'));
     if (!save?.season || atTitle()) return null;
+    if (!save.live && save.lastMatch && body.querySelector('#p302-live')) {
+      return matchDate(save.season, save.lastMatch.md);
+    }
     return today(save);
   } catch {
     return null;

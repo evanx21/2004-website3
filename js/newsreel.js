@@ -6,6 +6,7 @@ import { userFixture, table, ordinal, seasonLabel } from './game/season.js';
 import { matchDate, short } from './game/dates.js';
 import { target } from './game/board.js';
 import { windowOpen } from './game/transfers.js';
+import { activeApproach } from './game/jobs.js';
 import { knownWeather } from './api/weather.js';
 
 const name = id => getClub(id).name;
@@ -16,6 +17,8 @@ function headlines(save, fixture, weather) {
   const club = name(clubId);
   const division = divisionName(tierOf(clubId));
   const lines = [];
+  const offer = activeApproach(save);
+  if (offer) lines.push(`${name(offer.clubId)} want you · Reply on page 180 before MD ${offer.expires}`);
   if (sacked) lines.push(`${club} part company with manager`);
   if (live) {
     const goal = live.match.events.filter(e => e.type === 'goal').pop();
@@ -124,7 +127,7 @@ export function setupNewsreel() {
     const score = live?.match.score;
     // Preserve the scroll position between pages and throughout quiet minutes.
     const key = JSON.stringify([clubId, season.number, season.played, fixture?.home, fixture?.away,
-      score, save.sacked, save.moves?.length, jobs?.tried, weather?.sky, weather?.temp, weather?.offline]);
+      score, save.sacked, save.moves?.length, jobs?.tried, activeApproach(save)?.clubId, weather?.sky, weather?.temp, weather?.offline]);
     if (key === lastEdition) return;
     const lines = headlines(save, fixture, weather);
     lastEdition = key;

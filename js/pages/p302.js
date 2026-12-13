@@ -10,9 +10,11 @@
 import { matchDate, short } from '../game/dates.js';
 import { row, bigRow, blank, fg, esc, link, subpageNav, navChanged } from '../teletext.js';
 import { matchView, updateMatchView } from '../pitch.js';
+import { weatherRow, withSky } from '../sky.js';
 import { cupStamp } from '../moments.js';
 import { getClub, tableName, divisionName } from '../data.js';
 import { loadSave, writeSave, newGame } from '../save.js';
+import { activeApproach } from '../game/jobs.js';
 import { bestEleven, rating, shortName, shapeOf } from '../game/squad.js';
 import { userEleven, tacticsOf } from '../game/club.js';
 import { INSTRUCTIONS, tacticEffect } from '../game/tactics.js';
@@ -108,7 +110,7 @@ function preMatch(save) {
 
   return [
     bigRow(fg('yellow', ` MATCHDAY ${fixture.md + 1}`) + fg('white', `  ${short(matchDate(save.season, fixture.md)).toUpperCase()}`)),
-    weatherRow(weather),
+    weatherRow(weather, home),
     // " [badge] BAR  86 v 81  JUV [badge]": the two sides and their XI ratings
     bigRow(' ' + crest(home.id) + ' ' + fg(clubColour(save, home.id), home.short) +
       fg('yellow', `   ${strength(homeXI)}`) + fg('white', '  v  ') + fg('yellow', `${strength(awayXI)}   `) +
@@ -145,18 +147,6 @@ function homeAwayRow(save, fixture) {
   const km = knownTrip(fixture.home, fixture.away);
   return row(fg('yellow', ' AWAY') + fg('white', ` · their edge ${edgePercent(HOME_EDGE)}`) +
     (km ? fg('white', ` · trip ${km.toLocaleString('en')} km`) : ''));
-}
-
-// " WEATHER London 9°C RAIN · WIND ... 400"
-function weatherRow(w) {
-  if (!w) return row(fg('white', ' Checking the weather...'));
-  // " WEATHER " + place + temp + label = 39 columns at most; the place gets
-  // whatever the rest leaves
-  const label = (w.offline ? `${w.label}?` : w.label).slice(0, 15);
-  const temp = ` ${w.temp}°C `;
-  const text = w.place.slice(0, 39 - 9 - temp.length - label.length) + temp;
-  return row(`<a class="tt-link" href="#p400">${fg('cyan', ' WEATHER ')}${fg('white', esc(text))}` +
-    `${fg(w.keys.length ? 'yellow' : 'green', esc(label))}</a>`);
 }
 
 let lastScore = null; // "md:1-0" of the last scoreboard drawn, to spot a goal
@@ -458,7 +448,7 @@ function matchPage(save) {
     if (replay.done) panel = null;
     return [
       `<div id="p302-live">${liveRows(save, replay).join('')}</div>`,
-      panel ? '' : withWeather(matchView(pictureState(replay), ...teamColours(save, replay)), replay.match.weather),
+      panel ? '' : withSky(matchView(pictureState(replay), ...teamColours(save, replay)), replay.match.weather, replay.home),
       blank(),
       `<div class="row" id="p302-actions" data-mode="${mode(replay)}">${actionRow(save, replay)}</div>`,
     ];
@@ -477,7 +467,7 @@ function noJob(save) {
     row(fg('white', ` ${getClub(save.clubId).name} have a new manager.`)),
     blank(),
     link('CAREER RECORD', 150),
-    link('CLUB SELECT', 200),
+    link('JOB CENTRE', 180, 'green'),
   ];
 }
 
@@ -501,13 +491,6 @@ function pictureState(replay) {
     tick: DELAY[replay.speed],
     formations: replay.formations,
   };
-}
-
-// rain or snow falling over the pitch (CSS, see .wx-rain / .wx-snow)
-function withWeather(html, weather) {
-  const keys = weather?.keys ?? [];
-  const fall = keys.includes('snow') ? 'wx-snow' : keys.includes('rain') ? 'wx-rain' : '';
-  return fall ? html.replace('class="match-view"', `class="match-view ${fall}"`) : html;
 }
 
 function refreshPicture(replay) {
@@ -582,11 +565,13 @@ export default {
     if (!save?.clubId) return { back: ['Index', 100], next: ['Start', 200] };
     const office = ['Office', 100];
     const links = [['Table', 301]];
+    if (activeApproach(save)) links.push(['Offer', 180]);
     if (sub !== 1) return { back: office, links };
 
     const replay = getReplay();
     if (replay && !replay.done) return { back: ['Save & exit', leave], links };
-    if (replay) return { next: [save.season.played >= MATCHDAYS ? 'Review' : 'Next week', ACTIONS.next], links };
+    if (replay) return { back: ['Paper', () => document.dispatchEvent(new Event('ttfc:paper'))],
+      next: [save.season.played >= MATCHDAYS ? 'Review' : save.sacked ? 'New job' : 'Next week', ACTIONS.next], links };
     if (save.sacked) return { back: office, next: ['New job', 180], links };
     if (save.season.played >= MATCHDAYS) return { back: office, next: ['New season', ACTIONS['new-season']], links: [...links, ['Jobs', 180]] };
     if (calendar(save).day !== MATCH_DAY) return { back: ['Tactics', 330], next: ['This week', 110], links };
@@ -674,16 +659,16 @@ const ACTIONS = {
     panel = null;
     skipToEnd();
   },
-  // after full time: on to next week's calendar
-  // (or the season review, if that was the last matchday)
+  // At full time a dismissal leads straight to the Job Centre after the replay.
   next() {
     clearReplay();
-    if (loadSave().season.played >= MATCHDAYS) redrawAll();
-    else location.hash = 'p110';
+    const save = loadSave();
+    if (save.season.played >= MATCHDAYS) redrawAll();
+    else location.hash = save.sacked ? 'p180' : 'p110';
   },
   'new-season'() {
     const save = loadSave();
-    if (save.sacked) return;
+    if (save.sacked || save.season.played < MATCHDAYS) return;
     // contracts run down a year; anyone with none left goes (contracts.js)
     const { moves, contracts, wages, news } = seasonEnd(save);
     // the bottom three go down, the top three of the Second Division come up

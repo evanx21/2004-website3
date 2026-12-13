@@ -13,12 +13,14 @@
 // whenever the TV draws a page or a page says its state changed.
 
 import { loadSave, atTitle } from './save.js';
-import { getClub, getSquad, allClubIds, photoOf, allPlayerNames } from './data.js';
+import { getClub, getSquad, allClubIds, photoOf, bioOf, ageOf } from './data.js';
 import { shortName, shapeOf } from './game/squad.js';
 import { INSTRUCTIONS, DEFAULT_TACTICS } from './game/tactics.js';
 import { STYLES } from './game/scout.js';
 import { subsLeft } from './game/engine.js';
-import { userFixture, MATCHDAYS } from './game/season.js';
+import { albumNumber } from './scouting.js';
+import { statsOf, average } from './game/stats.js';
+import { userFixture, MATCHDAYS, seasonLabel } from './game/season.js';
 import { getReplay } from './game/live.js';
 
 const left = document.querySelector('#wing-left');
@@ -26,6 +28,7 @@ const right = document.querySelector('#wing-right');
 const page = document.querySelector('#page');
 
 let feature = null; // { club, player? } chosen by the page on screen
+const rendered = new WeakMap();
 let shown = '';     // what the wings show now, so nothing redraws for no reason
 
 // e.g. showFeature({ player: 'Pedri', club: 133739 }) or showFeature(null)
@@ -47,22 +50,62 @@ function badge(clubId, big = false) {
   return `<div class="wing-badge${big ? ' big' : ''}">${img}<span>${esc(club.short)}</span></div>`;
 }
 
-// A collection number, independent of the player's actual shirt number.
-let album;
-function player(p, glow = 'white', clubId) {
+// The title screen still links straight to P200. Inside the TV the same
+// portrait is a two-sided collection card with a profile or season totals.
+function player(p, glow = 'white', clubId, save) {
   if (!p) return '';
   const photo = photoOf(p.name);
-  const face = photo ? `<img src="${photo}/small" alt="" decoding="async" data-face>` : NOBODY;
+  const face = photo ? `<img src="${esc(photo)}/small" alt="" decoding="async" data-face>` : NOBODY;
   const club = getClub(clubId);
   const kit = club?.colours?.find(c => /^#[0-9a-f]{6}$/i.test(c) && !/^#(ffffff|000000)$/i.test(c));
-  if (!album) album = new Map([...allPlayerNames()].sort().map((name,i)=>[name,i+1]));
-  const serial = String(album.get(p.name) ?? 'YTH').padStart(3,'0');
-  const trim = kit ? `;--kit-ink:${kit}` : '';
-  const number = document.body.dataset.view === 'tv'
-    ? `<span class="album-number"><b>${esc(club?.short || 'FC')}</b> Nº ${serial}</span>` : '';
-  return `<div class="wing-player" style="--glow:var(--tt-${glow})${trim}">` + number +
-    `<div class="wing-photo">${face}<span class="wing-chip"><b>${p.rating}</b>${p.pos}</span></div>` +
-    `<div class="wing-name">${esc(shortName(p.name))}</div></div>`;
+  const style = `--glow:var(--tt-${glow})${kit ? ';--kit-ink:' + kit : ''}`;
+  const name = shortName(p.name);
+  const chip = `<span class="wing-chip"><b>${p.rating}</b>${p.pos}</span>`;
+  if (document.body.dataset.view !== 'tv') {
+    return `<div class="wing-player" style="${style}"><div class="wing-photo">${face}${chip}</div>` +
+      `<div class="wing-name">${esc(name)}</div></div>`;
+  }
+
+  const number = `<span class="album-number"><b>${esc(club?.short || 'FC')}</b> Nº ${albumNumber(p.name)}</span>`;
+  return `<button type="button" class="wing-player" data-flip aria-pressed="false" ` +
+    `title="Flip ${esc(p.name)}’s card" style="${style};--letters:${name.length}">` +
+    `<span class="player-front">${number}` +
+    `<span class="wing-photo">${face}${chip}<span class="flip-tab">↻ FLIP</span></span>` +
+    `<span class="wing-name">${esc(name)}</span></span>` +
+    `<span class="player-back" aria-hidden="true">${number}${reverse(p, save)}</span></button>`;
+}
+
+function reverse(p, save) {
+  const age = ageOf(p, save?.season?.number);
+  const { nat, born } = bioOf(p);
+  const line = save?.season && statsOf(save, p.name);
+  const facts = line
+    ? [['Apps', line.apps], ['Minutes', line.mins], ['Goals', line.goals], ['Assists', line.assists], ['Avg. mark', average(line)]]
+    : [['Rating', p.rating], ['Position', p.pos], ['Role', p.role], ['Age', age], ['Born', born?.slice(0, 4)]];
+  const bio = [nat, line && age ? 'Age ' + age : null].filter(Boolean).join(' · ');
+  return `<strong>${esc(p.name)}</strong><span class="player-bio">${esc(bio)}</span>` +
+    `<span class="card-season">${line ? seasonLabel(save.season) : 'PROFILE'} <b>↻</b></span>` +
+    facts.map(([label, value]) => `<span class="card-fact">${label}<b>${esc(value ?? '–')}</b></span>`).join('');
+}
+
+function flipCard(event) {
+  const card = event.target.closest('[data-flip]');
+  if (!card) return;
+  const toBack = card.getAttribute('aria-pressed') === 'false';
+  card.setAttribute('aria-pressed', String(toBack));
+  card.querySelector('.player-front').setAttribute('aria-hidden', String(toBack));
+  card.querySelector('.player-back').setAttribute('aria-hidden', String(!toBack));
+}
+
+function report(clubId, scouting) {
+  const { rank, size, stadium, town, difficulty, goal } = scouting;
+  const club = getClub(clubId);
+  return '<div class="scout-report">' +
+    `<div class="scout-heading">Scout report</div>${badge(clubId, true)}` +
+    `<div class="scout-rank"><span>Strength<b>${club.strength}</b></span><span>XI rank<b>${rank}/${size}</b></span></div>` +
+    `<div class="scout-home"><small>Home ground</small>${esc(stadium)}<em>${esc(town)}</em></div>` +
+    `<div class="scout-level" data-level="${difficulty}"><small>Difficulty</small><b>${difficulty}</b></div>` +
+    `<div class="scout-goal"><small>Board target</small><b>${esc(goal.short)}</b></div></div>`;
 }
 
 // a club's best player (your players' growth counts)
@@ -106,10 +149,11 @@ function planOf(us, clubId, mine) {
 function legsRow(p, us) {
   const off = us.sentOff.includes(p.name);
   const legs = Math.round(p.energy ?? 100);
+  const surname = shortName(p.name);
   // always a card slot, so the legs bars line up
   const card = `<i class="lp-card ${off ? 'red' : us.booked.includes(p.name) ? 'yellow' : 'none'}"></i>`;
   return `<li class="${off ? 'off' : ''}"><span class="lp-pos">${p.pos}</span>` +
-    `<span class="lp-name">${esc(shortName(p.name))}</span>${card}` +
+    `<span class="lp-name" title="${esc(p.name)}" style="--letters:${surname.length}">${esc(surname)}</span>${card}` +
     `<span class="lp-legs" title="${legs}%"><b class="bg-${off ? 'white' : legsColour(legs)}" style="width:${off ? 0 : legs}%"></b></span></li>`;
 }
 
@@ -132,7 +176,7 @@ function livePanel(replay, sideKey, save) {
 }
 
 const label = (text) => `<div class="wing-label">${esc(text)}</div>`;
-const side = (clubId, save, glow, tag) => (tag ? label(tag) : '') + badge(clubId) + player(star(clubId, save), glow, clubId);
+const side = (clubId, save, glow, tag) => (tag ? label(tag) : '') + badge(clubId) + player(star(clubId, save), glow, clubId, save);
 
 // two clubs for the front page and the title screen, chosen once
 const pair = (() => {
@@ -156,7 +200,7 @@ export function demoPair(save) {
 }
 
 function view() {
-  const number = Number(location.hash.match(/^#p(\d{3})$/)?.[1] ?? 100);
+  const number = Number(document.body.dataset.page);
   const save = loadSave();
   const mine = save?.clubId;
   const glow = save?.colour ?? 'cyan';
@@ -171,29 +215,40 @@ function view() {
     };
     return [pick(a,'yellow'),pick(b,'cyan')];
   }
+  if (feature?.scout) {
+    return [report(feature.club, feature.scout),
+      label('KEY MAN') + player(feature.scout.player, 'white', feature.club)];
+  }
   if (feature?.player && feature.club) {
     const p = find(feature.player, feature.club, save);
     const theirs = feature.club !== mine;
     return [
       badge(mine ?? feature.club, true),
-      (theirs ? badge(feature.club) : '') + player(p, theirs ? 'white' : glow, feature.club),
+      (theirs ? badge(feature.club) : '') + player(p, theirs ? 'white' : glow, feature.club, save),
     ];
   }
-  if (feature?.club) return [label('SCOUTING') + badge(feature.club, true), label('KEY MAN') + player(star(feature.club, save),'white',feature.club)];
+  if (feature?.club) return [label('SCOUTING') + badge(feature.club, true), label('KEY MAN') + player(star(feature.club, save),'white',feature.club,save)];
 
   // no club yet, or the title screen: two clubs, face to face
   if (!mine || atTitle()) {
     const [a, b] = mine ? [mine, pair()[1] === mine ? pair()[0] : pair()[1]] : pair();
     return [side(a, save, mine ? glow : 'cyan'), side(b, save, 'magenta')];
   }
-  if (save.sacked) return [badge(mine, true) + label('SACKED'), ''];
-
-  // a match on: home on the left, away on the right, each as its bench
-  // sees it (formation, plan, legs and cards)
-  const replay = getReplay();
-  if (replay && !replay.done && number === 302) {
-    return [livePanel(replay, 'home', save), livePanel(replay, 'away', save)];
+  // Keep both clubs on screen through the final whistle. The scorecard
+  // shows the best player from each side until the manager moves on.
+  const replay = number === 302 && page.querySelector('#p302-live') && getReplay();
+  if (replay) {
+    return ['home', 'away'].map(key => {
+      if (!replay.done) return livePanel(replay, key, save);
+      const id = replay[key];
+      const best = save.lastMatch?.report?.ratings[key]?.[0];
+      const featured = best && find(best.name, id, save);
+      const mark = featured ? ' · ' + best.rating.toFixed(1) : '';
+      return label(key.toUpperCase() + mark) + badge(id) +
+        player(featured || star(id, save), id === mine ? glow : 'white', id, save);
+    });
   }
+  if (save.sacked) return [badge(mine, true) + label('SACKED'), ''];
 
   // otherwise: you, and who you play next
   const fixture = save.season.played < MATCHDAYS && userFixture(save.season, mine);
@@ -206,10 +261,6 @@ function view() {
 function update() {
   if (!left || !right) return;
   const home = document.body.dataset.view === 'home';
-  for (const wing of [left,right]) {
-    if (home) wing.removeAttribute('aria-hidden');
-    else wing.setAttribute('aria-hidden','true');
-  }
   if (!home && document.body.dataset.view !== 'tv') return;
   let html;
   try {
@@ -221,16 +272,23 @@ function update() {
   if (key === shown) return;
   shown = key;
   for (const [wing, content] of [[left, html[0]], [right, html[1]]]) {
-    if (wing.innerHTML === content) { wing.classList.remove('fading'); continue; }
+    // Keep a flipped card and its focus when only the other wing changes,
+    // e.g. when a stadium lookup comes back after a club preview.
+    if (rendered.get(wing) === content) { wing.classList.remove('fading'); continue; }
     // the live panels change every minute: swap them in place, no fade
     if (content.startsWith('<div class="live-panel') && wing.firstElementChild?.classList.contains('live-panel')) {
+      rendered.set(wing, content);
       wing.innerHTML = content;
       continue;
     }
     wing.classList.add('fading');
     setTimeout(() => {
       if (shown !== key) return;
+      rendered.set(wing, content);
       wing.innerHTML = content;
+      // Only the home links, scouting report and collection cards are interactive or informative.
+      if (home || wing.querySelector('[data-flip], .scout-report')) wing.removeAttribute('aria-hidden');
+      else wing.setAttribute('aria-hidden', 'true');
       // no photo after all (offline, or gone from TheSportsDB): the outline
       wing.querySelectorAll('img[data-face]').forEach((img) => {
         img.addEventListener('error', () => img.replaceWith(document.createRange().createContextualFragment(NOBODY)));
@@ -240,8 +298,41 @@ function update() {
   }
 }
 
+// The portrait set has no side columns. The CARDS key brings up the same
+// two-sided cards without squeezing the 40-column page or moving the remote.
+function smallScreenAlbum() {
+  const dialog = document.createElement('dialog');
+  dialog.id = 'pocket-album';
+  dialog.setAttribute('aria-labelledby','pocket-title');
+  dialog.innerHTML = '<header><h2 id="pocket-title">Player cards</h2>' +
+    '<button type="button" aria-label="Close player cards" autofocus>×</button></header>' +
+    '<div class="pocket-cards"></div><p>Tap a card to turn it over.</p>';
+  document.getElementById('screen').append(dialog);
+  const cards = dialog.querySelector('.pocket-cards');
+  document.getElementById('open-album').onclick = () => {
+    const items = [...document.querySelectorAll('.wing [data-flip]')];
+    if (!items.length) return;
+    cards.replaceChildren(...items.map(item => item.cloneNode(true)));
+    dialog.showModal();
+  };
+  dialog.querySelector('header button').onclick = () => dialog.close();
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog) dialog.close();
+    else flipCard(e);
+  });
+  dialog.addEventListener('error', e => {
+    if (e.target.matches?.('[data-face]')) e.target.outerHTML = NOBODY;
+  },true);
+  const close = () => { if (dialog.open) dialog.close(); };
+  document.addEventListener('ttfc:page',close);
+  matchMedia('(max-width:760px) and (max-aspect-ratio:8/5)').addEventListener('change',close);
+}
+
 export function setupWings() {
   if (!page) return;
+  smallScreenAlbum();
+  left?.addEventListener('click', flipCard);
+  right?.addEventListener('click', flipCard);
   new MutationObserver(update).observe(page, { childList: true });
   document.addEventListener('ttfc:nav', update);
   // every minute of a live match (P302 sends it)

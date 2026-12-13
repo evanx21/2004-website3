@@ -64,6 +64,7 @@ export function createMatch(homeId, awayId, options = {}) {
     done: false,
     quietUntil: -1,
     score: { home: 0, away: 0 },
+    possession: { home: 0, away: 0 },
     events: [], // { t, minute, side, type, text, player }
     sides: {
       home: newSide(homeId, options.home),
@@ -102,6 +103,7 @@ function newSide(clubId, o = {}) {
     booked: [],
     sentOff: [],
     subsUsed: 0,
+    fouls: 0,
     minutes: {},
     positions: Object.fromEntries([...eleven, ...bench].map((p) => [p.name, p.pos])), // for stats.js
     scorers: [],
@@ -218,10 +220,12 @@ function playMinute(match, side, t) {
   } else if (!quiet && Math.random() < perMinute * 4) {
     match.quietUntil = t + 1;
     const shooter = pick(onPitch(us), (p) => (p.pos === 'GK' ? 0 : SCORE_WEIGHT[p.pos] + 0.5));
-    addEvent(match, t, side, 'chance', fill(CHANCE_LINES, {
+    const chance = CHANCE_LINES[Math.floor(Math.random() * CHANCE_LINES.length)];
+    addEvent(match, t, side, 'chance', formatLine(chance, {
       p: shortName(shooter.name),
       gk: shortName(onPitch(them).find((p) => p.pos === 'GK')?.name ?? them.eleven[0].name),
     }));
+    match.events.at(-1).saved = chance.includes('{gk}');
   }
 
   injuries(match, side, t);
@@ -252,7 +256,12 @@ function cards(match, side, t) {
   const us = match.sides[side];
   const calm = us.talk && t <= us.talk.until && us.talk.calm;
   // derbies are fiercer: half as many cards again
-  if (Math.random() >= 0.018 * (calm ? 0.5 : 1) * (match.derby ? 1.5 : 1)) return;
+  // Use the same draw for ordinary fouls and their rarer, cardable subset.
+  // This leaves the card probabilities and all later draws unchanged.
+  const incident = Math.random();
+  const intensity = (calm ? 0.5 : 1) * (match.derby ? 1.5 : 1);
+  if (incident < 0.115 * intensity) us.fouls = (us.fouls ?? 0) + 1;
+  if (incident >= 0.018 * intensity) return;
 
   const fouler = pick(onPitch(us), (p) => FOUL_WEIGHT[p.pos]);
   const second = us.booked.includes(fouler.name);
@@ -451,6 +460,10 @@ function pick(items, weightOf) {
 
 function fill(lines, values) {
   const line = lines[Math.floor(Math.random() * lines.length)];
+  return formatLine(line, values);
+}
+
+function formatLine(line, values) {
   // "Vini Jr." at the end of a sentence would give "Jr.."
   return line.replace(/\{(\w+)\}/g, (_, key) => values[key]).replace(/\.\./g, '.');
 }

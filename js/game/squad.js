@@ -45,6 +45,81 @@ export function available(clubId, condition = FRESH) {
 // the best player from another position (who loses some rating, see above).
 // only: if given, a Set of names to choose from (used when changing formation).
 export function pickEleven(clubId, formation = '4-3-3', condition = FRESH, names = [], only = null) {
+  return selectEleven(clubId, formation, condition, { names, only });
+}
+
+// P310 only. This can change WHO starts, never the rating the match engine
+// uses. The thresholds match the green, yellow and red fitness rings.
+function rotationOrder(a, b) {
+  if ((a.fitness < 70) !== (b.fitness < 70)) return a.fitness < 70 ? 1 : -1;
+  const score = p => p.rating - 0.5 * Math.max(0, 85 - p.fitness);
+  return score(b) - score(a) || b.fitness - a.fitness;
+}
+
+export function autoPickEleven(clubId, formation, condition, previous = []) {
+  const xi = selectEleven(clubId, formation, condition, { order: rotationOrder });
+  return keepPositions(xi, previous);
+}
+
+function keepPositions(xi, previous) {
+  // Keep returning starters on their side of the pitch. A new ranking
+  // within the same position group shouldn't shuffle the whole back four.
+  previous.forEach((old, i) => {
+    if (xi[i]?.pos !== old.pos) return;
+    const index = xi.findIndex(p => p.name === old.name && p.pos === old.pos);
+    if (index >= 0) [xi[i], xi[index]] = [xi[index], xi[i]];
+  });
+  return xi;
+}
+
+// Build every preset from the same fit XI. Switching from Heavy to Light
+// restores players instead of rotating the rotated team a second time.
+const ROTATIONS = [
+  { key: 'strongest', label: 'Strongest XI', target: 0 },
+  { key: 'light', label: 'Light rotation', target: 2 },
+  { key: 'moderate', label: 'Moderate rotation', target: 4 },
+  { key: 'heavy', label: 'Heavy rotation', target: 7 },
+];
+
+export function rotationOptions(clubId, formation, condition, previous = []) {
+  // Today's ratings already include fatigue, growth and position penalties.
+  // The strongest side breaks a tie on fitness. For rotation, give priority
+  // to resting the players the fitness-based picker would leave out.
+  const order = (a, b) => b.rating - a.rating || b.fitness - a.fitness;
+  const best = selectEleven(clubId, formation, condition, { order });
+  const fitXI = new Set(autoPickEleven(clubId, formation, condition).map(p => p.name));
+  const bench = benchFor(clubId, best, condition)
+    .map(p => onTheDay(p, p.pos, condition))
+    .filter(p => p.fitness >= 70)
+    .sort((a, b) => Number(b.fitness >= 85) - Number(a.fitness >= 85) || rotationOrder(a, b));
+
+  // Pair tired starters with fresh cover first, keeping every change
+  // within one position group. Never force a change just to hit a quota.
+  const changes = [];
+  for (const pos of ['DF', 'MF', 'FW', 'GK']) {
+    const starters = best.filter(p => p.pos === pos && p.natural === pos)
+      .sort((a, b) => a.fitness - b.fitness || a.rating - b.rating);
+    const cover = bench.filter(p => p.pos === pos);
+    starters.forEach((out, i) => {
+      const sub = cover[i];
+      if (!sub || sub.fitness < Math.min(85, out.fitness)) return;
+      // Prefer a big fitness gain with little loss of quality. A fresh
+      // keeper normally stays in goal unless outfield cover is thin.
+      const priority = sub.fitness - out.fitness + sub.rating - out.rating
+        - (pos === 'GK' && out.fitness >= 85 ? 20 : 0);
+      changes.push({ slot: best.indexOf(out), sub, priority, tired: !fitXI.has(out.name) });
+    });
+  }
+  changes.sort((a, b) => Number(b.tired) - Number(a.tired) || b.priority - a.priority);
+  return ROTATIONS.map(plan => {
+    const xi = [...best];
+    const swaps = changes.slice(0, plan.target);
+    for (const { slot, sub } of swaps) xi[slot] = sub;
+    return { ...plan, rested: swaps.length, xi: keepPositions(xi, previous) };
+  });
+}
+
+function selectEleven(clubId, formation, condition, { names = [], only, order }) {
   const pool = available(clubId, condition).filter((p) => !only || only.has(p.name));
   const slots = slotsFor(formation);
   const used = new Set();
@@ -54,14 +129,22 @@ export function pickEleven(clubId, formation = '4-3-3', condition = FRESH, names
     return player ?? null;
   });
 
-  const best = (slot, ok) => pool
-    .filter((p) => !used.has(p) && ok(p))
-    .sort((a, b) => onTheDay(b, slot.pos, condition).rating - onTheDay(a, slot.pos, condition).rating)[0];
+  const best = (slot, i, natural) => {
+    // Keep the keeper separate, including when reopening a sheet that
+    // needed an academy player because every available keeper was out.
+    const protectKeeper = Boolean(order) || names[i] === `Academy ${slot.pos} ${i + 1}`;
+    const rank = order ?? ((a, b) => b.rating - a.rating);
+    return pool
+      .filter(p => !used.has(p) && (!natural || p.pos === slot.pos))
+      .filter(p => !protectKeeper || (slot.pos === 'GK') === (p.pos === 'GK'))
+      .map(p => ({ player: p, today: onTheDay(p, slot.pos, condition) }))
+      .sort((a, b) => rank(a.today, b.today))[0]?.player;
+  };
 
   for (const natural of [true, false]) {
     slots.forEach((slot, i) => {
       if (picked[i]) return;
-      const player = best(slot, (p) => !natural || p.pos === slot.pos);
+      const player = best(slot, i, natural);
       if (player) {
         picked[i] = player;
         used.add(player);

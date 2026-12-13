@@ -17,7 +17,7 @@ function note(save) {
   const club = save?.clubId && getClub(save.clubId);
   if (!club) return ['To do', 'Take a job', 'Page 200: pick from 40 clubs', 200];
   if (atTitle()) return ['Saved game', club.name, `${seasonLabel(save.season)} · press Continue`, 100];
-  if (save.sacked) return ['Job hunt', `Sacked by ${club.short}`, 'Page 200: find a new club', 200];
+  if (save.sacked) return ['Job hunt', `Sacked by ${club.short}`, 'Page 180: find a new club', 180];
 
   const replay = getReplay();
   if (replay && !replay.done) {

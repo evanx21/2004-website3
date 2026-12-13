@@ -1,19 +1,15 @@
-// P180: the job centre. Who is looking for a head coach, how big a name each
-// club wants, and your chance if you apply (game/jobs.js). Your reputation
-// (game/reputation.js) is the number that matters.
-// Apply when you are out of work or the season is over; in a job, the list
-// is only to look at. Click a club to pick it, then APPLY. An offer can be
-// taken: the new job starts next summer, with the new season.
+// P180: clubs can approach a manager who's still in a job. Applications
+// for other vacancies open only after dismissal or the end of the season.
 
-import { row, bigRow, blank, fg, esc, meter, navChanged } from '../teletext.js';
+import { row, bigRow, blank, fg, esc, meter, navChanged, teletextColour } from '../teletext.js';
 import { getClub } from '../data.js';
-import { loadSave, writeSave } from '../save.js';
-import { MATCHDAYS } from '../game/season.js';
+import { loadSave, writeSave, showTitle } from '../save.js';
+import { managerHeader } from '../manager.js';
+import { MATCHDAYS, table, ordinal, seasonLabel } from '../game/season.js';
 import { reputation, repWord, repLog } from '../game/reputation.js';
-import { openings, needFor, chanceFor, canApply, apply } from '../game/jobs.js';
+import { openings, needFor, chanceFor, canApply, apply, acceptJob, seasonForClub,
+  activeApproach, declineApproach, recordMove } from '../game/jobs.js';
 import { clearReplay } from '../game/live.js';
-import { takeJob } from './p200.js';
-import { nextDivisions } from '../game/divisions.js';
 
 let picked = null;
 
@@ -21,9 +17,24 @@ const btn = (attrs, html, cls = '') => `<button class="tt-btn ${cls}" ${attrs}>$
 const fit = (text, max) => (text.length > max ? text.slice(0, max - 1) + '…' : text);
 
 function situation(save) {
-  if (save.sacked) return ['OUT OF WORK', ' Clubs look at your name. Apply below.'];
+  if (activeApproach(save)) return ['JOB OFFER', ' Your recent form caught their eye.'];
+  if (save.sacked && save.season.played < MATCHDAYS) {
+    return ['OUT OF WORK', ` ${seasonLabel(save.season)} · Take over for matchday ${save.season.played + 1}`];
+  }
+  if (save.sacked) return ['OUT OF WORK', ' Choose a vacancy to apply.'];
   if (save.season.played >= MATCHDAYS) return ['SEASON OVER', ' Stay for a new season, or move on.'];
-  return ['IN A JOB', ' You can apply when the season ends.'];
+  return ['IN A JOB', ' A strong run can bring a job offer.'];
+}
+
+function clubRecord(save, club) {
+  if (save.season.played >= MATCHDAYS) return null;
+  const season = seasonForClub(save, club.id);
+  if (!season) return null;
+  const rows = table(season);
+  const place = rows.findIndex(r => r.id === club.id) + 1;
+  const { pts, w, d, l } = rows[place - 1];
+  const league = club.tier === 2 ? '2nd Div' : 'Super';
+  return row(fg('cyan', ` ${league} · ${ordinal(place)} · ${pts} pts · ${w}W ${d}D ${l}L`));
 }
 
 // " ▶ Aston Villa       60  ▮▮▮▮▯▯▯ 45%"  and under it why the job is open
@@ -46,26 +57,45 @@ function openingRows(save, id, why, tried) {
 
 // three rows at the bottom: the pick and APPLY, an offer to take, or news
 function answerRows(save, jobs) {
+  const approach = activeApproach(save);
+  if (approach) {
+    const club = getClub(approach.clubId);
+    const reviewing = picked === club.id;
+    const choice = reviewing
+      ? btn('data-accept', fg('black', ' ACCEPT ▶ '), 'bg-green') + '  ' +
+        btn('data-decline', fg('black', ' DECLINE '), 'bg-red') + '  ' +
+        btn('data-later', fg('black', ' LATER '), 'bg-white')
+      : btn('data-review', fg('black', ' REVIEW OFFER ▶ '), 'bg-green') + '  ' +
+        btn('data-later', fg('black', ' LATER '), 'bg-white');
+    return [
+      row(fg('yellow', reviewing
+        ? ` Leave ${getClub(save.clubId).short} for ${club.short} this week?`
+        : esc(fit(` ${club.name} want you!`, 39)))),
+      clubRecord(save, club),
+      row(' ' + choice),
+    ];
+  }
   if (!picked) {
     const last = repLog().slice(-1)[0];
     return [
-      row(fg('cyan', ' WANTS') + fg('white', ' = the name a club asks for.')),
-      row(fg('white', ' Beat the odds and win: your name grows.')),
+      row(fg('cyan', ' REP') + fg('white', ' is the club’s preferred reputation.')),
+      row(fg('white', canApply(save) ? ' Select a club to see its record.' : ' Applications open at season end.')),
       last ? row(fg('white', ` Last change: ${esc(last.why)} `) + fg(last.delta >= 0 ? 'green' : 'red', `${last.delta >= 0 ? '+' : ''}${Math.round(last.delta)}`)) : blank(),
     ];
   }
   const club = getClub(picked);
+  const record = clubRecord(save, club);
   if (jobs.tried[picked] === 'offer') {
     return [
       row(fg('green', esc(fit(` ${club.name} want you!`, 39)))),
-      row(fg('white', ' The job starts next summer.')),
+      record ?? row(fg('white', ' The job starts next summer.')),
       row(' ' + btn('data-accept', fg('black', ' TAKE THE JOB ▶ '), 'bg-green') + '  ' +
         btn('data-cancel', fg('black', ' NOT YET '), 'bg-white')),
     ];
   }
   return [
     row(fg('yellow', esc(fit(` ${club.name}: chance ${chanceFor(picked)}%.`, 39)))),
-    row(fg('white', ' One interview each. A no is final.')),
+    record ?? row(fg('white', ' One interview each. A no is final.')),
     row(' ' + btn('data-apply', fg('black', ' APPLY ▶ '), 'bg-green') + '  ' +
       btn('data-cancel', fg('black', ' CANCEL '), 'bg-white')),
   ];
@@ -85,18 +115,20 @@ const PAGE = {
       return [row(fg('white', ' JOB CENTRE'), 'blue'), blank(), row(fg('white', ' Pick your first club on page 200.'))];
     }
     const jobs = openings(save);
+    const offer = activeApproach(save);
+    if (!jobs.ids.includes(picked) || (!canApply(save) && picked !== offer?.clubId)) picked = null;
     writeSave(save); // the list is kept, so it stays the same
     const [title, line] = situation(save);
     const rep = reputation();
 
     return [
-      row(fg('white', ' JOB CENTRE'.padEnd(30) + 'HEAD COACH'), 'blue'),
+      managerHeader('JOB CENTRE'),
       blank(),
-      bigRow(fg(save.sacked ? 'red' : 'yellow', ' ' + title)),
-      row(fg('cyan', ' YOUR NAME ') + meter(rep, 'Reputation', 'short') + fg('white', ` ${String(rep).padStart(2)} `) + fg('yellow', repWord(rep))),
+      bigRow(fg(save.sacked ? 'red' : offer ? 'green' : 'yellow', ' ' + title)),
+      row(fg('cyan', ' REPUTATION ') + meter(rep, 'Reputation', 'short') + fg('white', ` ${String(rep).padStart(2)} `) + fg('yellow', repWord(rep))),
       row(fg('white', line)),
       blank(),
-      row(fg('cyan', ' CLUB'.padEnd(18) + 'WANTS  CHANCE')),
+      row(fg('cyan', ' CLUB'.padEnd(19) + 'REP  CHANCE')),
       ...jobs.ids.flatMap((id) => openingRows(save, id, jobs.why[id], jobs.tried[id])),
       blank(),
       ...answerRows(save, jobs),
@@ -104,6 +136,20 @@ const PAGE = {
   },
 
   mount(body) {
+    body.querySelector('[data-review]')?.addEventListener('click', () => {
+      picked = activeApproach(loadSave())?.clubId ?? null;
+      redraw(body, '[data-accept]');
+    });
+    body.querySelector('[data-decline]')?.addEventListener('click', () => {
+      const save = loadSave();
+      if (!declineApproach(save, picked) || !writeSave(save)) return;
+      picked = null;
+      redraw(body, '[data-edit-coach]');
+    });
+    body.querySelector('[data-later]')?.addEventListener('click', () => {
+      picked = null;
+      location.hash = 'p100';
+    });
     body.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => {
       const id = Number(b.dataset.pick);
       picked = picked === id ? null : id;
@@ -124,12 +170,14 @@ const PAGE = {
     });
     body.querySelector('[data-accept]')?.addEventListener('click', () => {
       const save = loadSave();
-      if (save.jobs?.tried[picked] !== 'offer') return;
-      const id = picked;
+      const colour = teletextColour(getClub(picked).colours[0]);
+      const next = acceptJob(save, picked, colour);
+      if (!next || !writeSave(next)) return;
+      recordMove(save, picked);
       picked = null;
       clearReplay();
-      // the old season is played out, then promotion and relegation
-      takeJob(id, save.season.number + 1, { moves: save.moves, divisions: nextDivisions(save) });
+      showTitle(false);
+      location.hash = 'p100';
     });
   },
 };

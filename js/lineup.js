@@ -54,13 +54,14 @@ export function lineupPitch(eleven, formation, { selected = null, targets = fals
     const photo = photoOf(p.name);
     const face = photo
       ? `<image href="${photo}/tiny" x="-7" y="-6" width="14" height="14" preserveAspectRatio="xMidYMin slice" clip-path="url(#sheet-face)"/>`
-      : `<text class="initials" y="1.4">${esc(initials(p.name))}</text>`;
+      : ''; // Initials also cover a failed image request.
     const cls = ['sheet-dot', i === selected && 'on', p.natural !== p.pos && 'away',
       targets && selected !== null && i !== selected && 'target'].filter(Boolean).join(' ');
     return `<g class="${cls}" data-slot="${i}" role="button" aria-label="${esc(p.name)}" ` +
       `transform="translate(${across(slot)} ${up(at(slot)).toFixed(1)})">
       <circle class="ring" r="6.3" style="stroke: var(--tt-${fitColour(p.fitness)})"/>
       ${face}
+      <text class="initials" y="1.4">${esc(initials(p.name))}</text>
       <text class="name" y="10.4" textLength="${width}" lengthAdjust="spacingAndGlyphs">${esc(name)}</text>
       <text class="rat" y="14.2">${p.rating}</text>
     </g>`;

@@ -1,0 +1,61 @@
+/* The last printed line on the match ticket. */
+.ticket-weather:not([hidden]) {
+  display:flex; align-items:center; gap:.42em; min-width:0;
+  margin-top:-.32em; height:1.27em; color:var(--blue);
+  font:700 min(1em,8.25cqw)/1 var(--plain); white-space:nowrap;
+}
+.ticket-weather svg {
+  flex:none; width:1.27em; height:1.27em;
+  fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+}
+.ticket-weather b {font:700 1em/1 "IBM Plex Mono",monospace}
+.ticket-weather span {overflow:hidden;text-overflow:ellipsis}
+.ticket-weather small {color:#92361d;font-size:.9em}
+
+/* Matchday only. The two banks of lamps sit behind the tilted pitch.
+   Daylight comes from the left, so the shadows follow the moving players. */
+.wx-night::before {
+  content:""; position:absolute; inset:0;
+  --lamps:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12'%3E%3Cpath stroke='white' stroke-width='4' stroke-dasharray='4 2' d='M1 3h30M1 9h30'/%3E%3C/svg%3E");
+  background:
+    var(--lamps) no-repeat left 11% top 12% / 6.4% auto,
+    var(--lamps) no-repeat right 11% top 12% / 6.4% auto,
+    radial-gradient(ellipse 13% 29% at 13% 15%,#c9f4ff9c,#7ec8ff30 35%,transparent),
+    radial-gradient(ellipse 13% 29% at 87% 15%,#c9f4ff9c,#7ec8ff30 35%,transparent),
+    conic-gradient(at 13% 15%,transparent 89deg,#a2d4ff47 106deg,#b5e1ff17 132deg,transparent 150deg),
+    conic-gradient(at 87% 15%,transparent 210deg,#b5e1ff17 228deg,#a2d4ff47 254deg,transparent 271deg);
+  mask-image:linear-gradient(transparent,#000 10% 22%,transparent 93%);
+}
+.wx-night .pitch-3d {filter:drop-shadow(0 0 1.2em #83cfff55)}
+.wx-sun .stripe0 {fill:#47904d}
+.wx-sun .stripe1 {fill:#367f43}
+.wx-sun .player {filter:drop-shadow(1.9px 2.3px .25px #10241087)}
+.wx-sun .ball {filter:drop-shadow(1px 1.3px .2px #14250577)}
+.wx-snow .stripe0 {fill:#86aca2}
+.wx-snow .stripe1 {fill:#71988f}
+.wx-snow .player {stroke:#132731; stroke-width:.6}
+.wx-snow .lines {stroke:#fff}
+
+/* Different tile sizes give a near and a far layer. Move by exact tile
+   multiples for a continuous fall without a jump on the loop boundary. */
+.match-view.wx-ground.wx-rain::after {
+  --drops:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 55 55'%3E%3Cpath stroke='%23c3e6ff' stroke-opacity='.55' stroke-width='.95' stroke-linecap='round' d='M6 1l-3 9M40 29l-4 12M22 12l-2 6M13 38l-4 12M51 6l-3 9'/%3E%3C/svg%3E");
+  background:var(--drops) 0 0 / 55px 55px,var(--drops) 0 0 / 36px 36px;
+  animation:stadium-rain .92s linear infinite;
+}
+.match-view.wx-ground.wx-snow::after {
+  --flakes:radial-gradient(circle at 12% 17%,#fffd 1.8%,transparent 3.7%),
+    radial-gradient(circle at 69% 38%,#ffff 1.5%,transparent 3%),
+    radial-gradient(circle at 37% 79%,#fffa 2%,transparent 4%);
+  background-image:var(--flakes),var(--flakes);
+  background-size:53px 53px,53px 53px,53px 53px,36px 36px,36px 36px,36px 36px;
+  animation:stadium-snow 5.5s linear infinite;
+}
+@keyframes stadium-rain {to {background-position:-55px 165px,-36px 108px}}
+@keyframes stadium-snow {
+  50% {background-position:12px 79.5px,12px 79.5px,12px 79.5px,-5px 54px,-5px 54px,-5px 54px}
+  to {background-position:0 159px,0 159px,0 159px,0 108px,0 108px,0 108px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .match-view.wx-ground.wx-rain::after,.match-view.wx-ground.wx-snow::after {animation:none}
+}

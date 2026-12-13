@@ -9,6 +9,7 @@ import { thisWeek, story, choose } from '../game/events.js';
 import { confidence, morale, moraleWord } from '../game/board.js';
 import { getSquad } from '../data.js';
 import { showFeature } from '../wings.js';
+import { offerAlert } from '../manager.js';
 
 // split text into rows of at most `width` characters
 function wrap(text, width = 38) {
@@ -52,7 +53,7 @@ const PAGE = {
   get nav() {
     const save = loadSave();
     if (!save?.clubId) return { back: ['Index', 100], next: ['Start', 200] };
-    if (save.sacked) return { back: ['Office', 100], next: ['New job', 200], links: [['Career', 150]] };
+    if (save.sacked) return { back: ['Office', 100], next: ['New job', 180], links: [['Career', 150]] };
     return { back: ['Office', 100], next: ['This week', 110], links: [['Rumours', 121]] };
   },
 
@@ -76,7 +77,7 @@ const PAGE = {
 
     return [
       header,
-      blank(),
+      offerAlert(save),
       title,
       blank(),
       ...pad(wrap(news.text).map((l) => row(fg('white', ' ' + esc(l)))), 3),

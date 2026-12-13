@@ -4,17 +4,19 @@
 // Point at a club (mouse, Tab or arrow keys) to see its badge and details;
 // click or press Enter to take the job.
 
-import { row, bigRow, blank, fg, esc, subpageNav, teletextColour } from '../teletext.js';
-import { data, getClub, getSquad } from '../data.js';
+import { row, bigRow, blank, fg, esc, link, subpageNav, teletextColour, ratingBar } from '../teletext.js';
+import { data, getClub } from '../data.js';
+import { scoutingReport } from '../scouting.js';
 import { getTeam } from '../api/sportsdb.js';
 import { loadSave, writeSave, newGame, showTitle } from '../save.js';
+import { managerButton } from '../manager.js';
 import { clearReplay } from '../game/live.js';
 import { showFeature } from '../wings.js';
 import { STYLES } from '../game/scout.js';
 
 // the club list always takes this many rows, so the info below it
 // stays in the same place (and clear of the badge) on every subpage
-const LIST_ROWS = 8;
+const LIST_ROWS = 7;
 const PROMPT = fg('green', ' Click or press Enter to take charge');
 
 export default {
@@ -24,6 +26,7 @@ export default {
   },
 
   render(sub) {
+    const sacked = loadSave()?.sacked;
     const all = groups();
     // The wall links to a club ID. Numbered TV pages still select a country.
     const requested = all.findIndex(group => group.clubs.some(c => c.id === sub));
@@ -34,15 +37,16 @@ export default {
     while (list.length < LIST_ROWS) list.push(blank());
 
     return [
-      bigRow(fg('yellow', ' CHOOSE YOUR CLUB')),
+      bigRow(fg('yellow', sacked ? ' START A NEW CAREER' : ' CHOOSE YOUR CLUB')),
       row(fg('white', ` ${(league.tier === 2 ? data.secondName : data.competition).toUpperCase()} ${data.season}`) +
         fg('yellow', ` · ${league.name.toUpperCase()}`), 'blue'),
       countryTabs(sub, league.tier),
-      blank(),
+      row(' ' + managerButton()),
+      row(fg('cyan', ' CLUB'.padEnd(27)) + '<span class="scout-wide fg-cyan">SQUAD RATING</span>'),
       ...list,
-      `<div id="club-info" data-requested="${id}"></div>`, // 3 rows of details and a separate confirmation row
-      ...Array.from({ length: 3 }, blank),
-      divisionHint(league.tier),
+      `<div id="club-info" data-requested="${id}"></div>`, // 5 details rows and a confirmation row
+      blank(),
+      sacked ? link('CONTINUE CAREER AT JOB CENTRE', 180, 'green') : divisionHint(league.tier),
       blank(),
       subpageNav(sub, all.length),
     ];
@@ -50,7 +54,7 @@ export default {
 
   mount(body) {
     const badgeBox = document.createElement('div');
-    badgeBox.className = 'badge-box';
+    badgeBox.className = 'badge-box scout-compact';
     body.append(badgeBox);
 
     const buttons = [...body.querySelectorAll('[data-club]')];
@@ -107,8 +111,9 @@ function countryTabs(sub, tier) {
 
 function clubButton(club) {
   return row(
-    ` <button class="tt-btn" data-club="${club.id}">` +
-    `${fg('cyan', club.short)} ${fg('white', club.name.padEnd(17))}</button>`
+    `<button class="tt-btn line-btn job-option" data-club="${club.id}">` +
+    ` ${fg('cyan', club.short)} ${fg('white', esc(club.name.padEnd(22)))}` +
+    `<span class="scout-wide">${ratingBar(club.strength, 'Strength')} ${fg('yellow', club.strength)}</span></button>`
   );
 }
 
@@ -118,7 +123,9 @@ async function preview(body, id) {
   const info = body.querySelector('#club-info');
   if (info.dataset.preview === String(id)) return;
   info.dataset.preview = id;
-  showFeature({ club: id });
+  for (const button of body.querySelectorAll('[data-club]')) {
+    button.setAttribute('aria-current', String(button.dataset.club === String(id)));
+  }
   const club = getClub(id);
   const badgeBox = body.querySelector('.badge-box');
 
@@ -154,27 +161,38 @@ function showBadge(box, club, url) {
 
 function drawInfo(details, club, team) {
   const colour = teletextColour(team?.colours[0] || club.colours[0]);
-  const star = bestPlayer(club.id);
-  const place = `${team?.stadium || club.stadium}, ${city(team?.location || '') || club.city}`;
+  const report = scoutingReport(club.id);
+  const { player, goal, difficulty } = report;
+  const { coach } = club;
+  const stadium = team?.stadium || club.stadium;
+  const town = city(team?.location) || club.city;
+  const home = `${stadium}, ${town}`;
+  const place = home.length <= 38 ? home : `${club.stadium}, ${club.city}`;
+  showFeature({ club: club.id, scout: { ...report, stadium, town } });
 
+  // Keep the same five rows even where the TV has no room for its wings.
+  const compact = (html) => `<span class="scout-compact">${html}</span>`;
+  const wide = (html) => `<span class="scout-wide">${html}</span>`;
+  const style = STYLES[coach?.style]?.label ?? '';
   details.innerHTML = [
-    row(' ' + fg(colour, club.name.toUpperCase().padEnd(26)) + fg('yellow', `STRENGTH ${club.strength}`)),
-    row(fg('white', ' ' + esc(place.slice(0, 38)))),
-    row(club.coach
-      ? fg('cyan', ' Coach ') + fg('white', esc(`${club.coach.name} · ${club.coach.formation}`.slice(0, 23))) +
-        fg('yellow', ' ' + (STYLES[club.coach.style]?.label ?? '').slice(0, 8))
-      : fg('cyan', star ? ` Key man: ${esc(star.name)}`.slice(0, 39) : ' Squad list missing')),
+    row(' ' + fg(colour, esc(club.name.toUpperCase().padEnd(26))) +
+      compact(fg('yellow', `STRENGTH ${club.strength}`)) +
+      wide(fg('yellow', style))),
+    row(compact(fg('white', ' ' + esc(place))) +
+      wide(fg('cyan', ' Tactics ') + fg('white', esc(coach?.blurb ?? '')))),
+    row(coach ? fg('cyan', ' Coach   ') + fg('white', esc(coach.name.padEnd(22))) +
+      fg('yellow', ` ${esc(coach.formation)}`) : ''),
+    row(player ? fg('cyan', ' Key man ') + fg('white', esc(player.name.padEnd(22))) +
+      fg('yellow', ` ${esc(player.role || player.pos)} ${player.rating}`) : ''),
+    row(compact(fg('cyan', ' Difficulty ') + fg('yellow', difficulty.padEnd(8)) +
+      fg('cyan', 'Target ') + fg('white', goal.short.toUpperCase()))),
   ].join('');
 }
 
 // "Holloway, London, England" -> "London"
-function city(location = '') {
-  const parts = location.split(',').map((part) => part.trim()).filter(Boolean);
+function city(location) {
+  const parts = (location || '').split(',').map((part) => part.trim()).filter(Boolean);
   return parts.length >= 2 ? parts[parts.length - 2] : parts[0] ?? '';
-}
-
-function bestPlayer(id) {
-  return [...getSquad(id)].sort((a, b) => b.rating - a.rating)[0];
 }
 
 // ---------- taking the job ----------
@@ -193,20 +211,19 @@ function askToConfirm(body, id) {
     '<button class="tt-btn fg-red" data-answer="no">NO</button>';
 
   lastRow.querySelector(current?.clubId ? '[data-answer="no"]' : '[data-answer="yes"]').focus();
-  lastRow.querySelector('[data-answer="yes"]').addEventListener('click', () => takeJob(id));
+  lastRow.querySelector('[data-answer="yes"]').addEventListener('click', () => startCareer(id));
   lastRow.querySelector('[data-answer="no"]').addEventListener('click', () => {
     lastRow.innerHTML = PROMPT;
     body.querySelector(`[data-club="${id}"]`).focus();
   });
 }
 
-// A new job means a new season: fresh fixtures, empty table.
-// The job centre (P180) starts it a season on, and keeps the transfers.
-export function takeJob(id, seasonNumber = 1, carry = {}) {
+// Club select starts from scratch. Only the Job Centre handles offers.
+function startCareer(id) {
   // All clubs have a local kit colour. Starting a game never waits for the API.
   const colour = teletextColour(getClub(id).colours[0]);
+  if (!writeSave(newGame(id, colour))) return;
   clearReplay();
-  writeSave(newGame(id, colour, seasonNumber, undefined, carry));
   showTitle(false);
   location.hash = 'p100';
 }

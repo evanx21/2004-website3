@@ -5,6 +5,7 @@
 import { row, bigRow, blank, fg, esc, meter } from '../teletext.js';
 import { getClub, allClubIds } from '../data.js';
 import { loadSave } from '../save.js';
+import { managerHeader } from '../manager.js';
 import { loadCareer, careerSummary } from '../game/career.js';
 import { ordinal, seasonLabel } from '../game/season.js';
 import { reputation, repWord } from '../game/reputation.js';
@@ -15,7 +16,8 @@ const SHOWN = 12;
 function entryRow(e) {
   const short = getClub(e.clubId)?.short ?? '???';
   const season = e.season.replace(/^\d\d/, '');
-  const mark = e.sacked ? fg('red', 'SACKED')
+  const mark = e.movedTo ? fg('cyan', '→ ' + getClub(e.movedTo).short)
+    : e.sacked ? fg('red', 'SACKED')
     : e.place === 1 && e.tier === 2 ? fg('green', '★ 2ND DIV')
     : e.place === 1 ? fg('yellow', '★ TITLE')
       : e.met ? fg('green', '✓') : fg('red', '✗');
@@ -37,12 +39,12 @@ export default {
     const sum = careerSummary(list);
     const save = loadSave();
     const now = save?.clubId && !save.sacked
-      ? row(fg('green', ` Now: ${getClub(save.clubId).name}, ${seasonLabel(save.season)}, MD ${save.season.played}`))
+      ? row(fg('green', ` Now: ${getClub(save.clubId).short}, ${seasonLabel(save.season)}, MD ${save.season.played}`))
       : row(fg('green', ' Now: out of work. Find a job on 180.'));
 
     const rows = [
-      row(fg('white', ' CAREER RECORD'), 'blue'),
-      blank(),
+      managerHeader('CAREER RECORD'),
+      row(' <button class="tt-btn fg-yellow" type="button" data-cabinet>★ TROPHY CABINET ▶</button>'),
       bigRow(fg('yellow', ` ${sum.titles} TITLE${sum.titles === 1 ? '' : 'S'}`) +
         fg('white', ` · ${sum.seasons} SEASON${sum.seasons === 1 ? '' : 'S'}`)),
       row(fg('white', ` Targets met ${sum.targetsMet} · Sacked ${sum.sackings}`)),

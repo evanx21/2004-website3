@@ -60,11 +60,6 @@ export function playRound(season) {
   return results;
 }
 
-// Play out what is left of a season (after a sacking, before the next one).
-export function finishSeason(season) {
-  while (season && season.played < season.rounds.length) playRound(season);
-}
-
 // "2026/27" for season 1, "2027/28" for season 2 ...
 export function seasonLabel(season) {
   const year = parseInt(data.season, 10) + (season?.number ?? 1) - 1;

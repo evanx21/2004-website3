@@ -137,12 +137,12 @@ export function afterMatchday(save, fixture) {
       : out ? `Target missed: ${goal.short}. You're out.`
         : `Target missed: ${goal.short}. Last chance.`;
     lines.push({ type: out ? 'sacked' : 'board', text: save.board.seasonVerdict });
-    record(save, standings, position, goal, met, out);
+    record(save, standings, position, goal, { met, sacked: out });
     lines.push(repLine(seasonRep({ place: position, target: goal.place, met, sacked: out })));
     if (out) save.sacked = { md: save.season.played, position, why: 'season' };
   } else if (confidence(save) <= 0) {
     lines.push({ type: 'sacked', text: 'The board has seen enough. You are sacked.' });
-    record(save, standings, position, goal, false, true);
+    record(save, standings, position, goal, { met: false, sacked: true });
     lines.push(repLine(seasonRep({ place: position, target: goal.place, met: false, sacked: true })));
     save.sacked = { md: save.season.played, position, why: 'results' };
   } else if (confidence(save) < 25) {
@@ -153,7 +153,14 @@ export function afterMatchday(save, fixture) {
 
 const repLine = (delta) => ({ type: delta >= 0 ? 'board' : 'sacked', text: `Your reputation ${signed(Math.round(delta))}. Jobs on 180.` });
 
-function record(save, standings, position, goal, met, sacked) {
+// A voluntary departure records the standings without a final verdict.
+export function recordDeparture(save, movedTo) {
+  const standings = table(save.season);
+  const position = standings.findIndex(r => r.id === save.clubId) + 1;
+  record(save, standings, position, target(save.clubId), { movedTo, sacked: false });
+}
+
+function record(save, standings, position, goal, outcome) {
   const me = standings[position - 1];
   addCareer({
     of: save.season.rounds.length, // matchdays in that season
@@ -164,8 +171,7 @@ function record(save, standings, position, goal, met, sacked) {
     pts: me.pts, w: me.w, d: me.d, l: me.l, gf: me.gf, ga: me.ga,
     target: goal.place,
     targetShort: goal.short,
-    met,
-    sacked,
+    ...outcome,
     md: save.season.played,
   });
 }

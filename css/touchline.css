@@ -1,0 +1,113 @@
+/* Late kick-off. Paper inserts stay legible against the dimmed wall. */
+body[data-view="tv"][data-stage="live"] {
+  background:
+    linear-gradient(#ffffff07 1px, transparent 1px) 0 0/28px 28px,
+    linear-gradient(90deg,#ffffff07 1px, transparent 1px) 0 0/28px 28px,
+    radial-gradient(ellipse at 50% 42%,#a99169,#394767 53%,#1c223a 85%);
+}
+body[data-stage] .plan-left>:not(#match-left),
+body[data-stage] .plan-right>:not(#match-right),
+body:not(.career) .page-tiles .career-extras {display:none}
+.match-slip:not([hidden]) {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:var(--rhythm);
+  font:600 var(--type)/1.24 var(--plain);min-width:0;
+}
+.match-slip .card {min-width:0}
+.match-slip .card-head {font-size:calc(var(--headline)*.92);letter-spacing:0}
+#match-right .card-head {color:var(--ink);background:var(--yellow)}
+#match-right article {--shadow:var(--blue)}
+.match-slip ol,.match-slip ul {
+  list-style:none;margin:0;padding:0;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:#9f9e98 transparent;
+}
+.slip-score {display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid;padding:var(--pad);gap:3px}
+.slip-score>span {display:grid;justify-items:center;gap:.3em;font-size:.93em}
+.slip-score .paper-badge {width:2.7em}
+.paper-badge img {filter:drop-shadow(0 0 .6px #17172ba8) drop-shadow(0 1px 0 #14162542)}
+.slip-score>b {font:400 1.63em/1 var(--poster);letter-spacing:-.085em;white-space:nowrap}
+.slip-bars {padding:0 var(--pad) var(--pad)}
+.slip-stat {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.35em .1em;padding-top:1em;font-size:.95em}
+.slip-stat b {font-size:1.08em}
+.slip-stat b:last-of-type {text-align:right}
+.slip-stat i {grid-column:1/-1;background:linear-gradient(to right,var(--blue) var(--share),var(--yellow) var(--share));height:.7em;border:1.5px solid}
+.slip-stat i.no-stats {background:#eceae2}
+#touch-feed {height:clamp(275px,43vh,465px);overflow-anchor:none}
+#touch-feed:empty::before {
+  content:"Kick-off. Waiting for the first chance…";display:block;
+  margin:var(--pad);font-size:.95em;color:#575663;
+}
+#touch-feed li,.goal-list li,#ratings-list li {
+  display:flex;align-items:baseline;justify-content:space-between;gap:.6em;
+  padding:.65em var(--pad);font-size:.93em;overflow-wrap:anywhere;
+}
+.match-slip li+li {border-top:1px dashed #17172b52}
+#touch-feed li {justify-content:start;line-height:1.29}
+#touch-feed li b {min-width:2em;color:var(--blue)}
+#touch-feed li small,.star-player small,.slip-rank small,.press-copy small {
+  display:block;text-transform:uppercase;letter-spacing:.035em;
+  margin-bottom:.3em;font:700 var(--fine)/1.2 "IBM Plex Mono",monospace;
+}
+#touch-feed .log-goal {background:var(--yellow)}
+#touch-feed .log-sub {background:#e2eaff}
+#touch-feed .log-red,#touch-feed .log-injury {background:#ffe2d8}
+.bench-footer {border-top:2px solid;text-align:center;padding:.6em var(--pad);font-size:.89em}
+#bench-count {display:flex;justify-content:space-between;margin-top:.2em}
+#bench-count b {font-size:1.26em;color:var(--blue)}
+.star-player {
+  display:flex;align-items:center;padding:var(--pad);gap:.6em;min-height:7em;
+  background:repeating-linear-gradient(-50deg,#fff2 0 2px,transparent 2px 7px),var(--yellow);
+}
+.star-player>img,.star-player>.paper-badge {width:31%;flex:none}
+.star-player>img {object-fit:contain;align-self:flex-end;margin-bottom:calc(-1*var(--pad))}
+.star-player>img+.paper-badge {display:none}
+.star-player strong {display:block;font-size:1.15em;line-height:1.03;overflow-wrap:anywhere;margin-bottom:.4em}
+.rating-tabs {display:flex;border-block:2px solid}
+.rating-tabs button {flex:1;background:var(--paper);font:700 .92em var(--plain);padding:.56em 0;color:var(--ink);border:0;cursor:pointer}
+.rating-tabs button[aria-pressed="true"] {background:var(--blue);color:white}
+.rating-tabs button:focus-visible {outline:3px solid var(--red);outline-offset:-3px}
+#ratings-list {max-height:min(42vh,28em)}
+#ratings-list li {padding-block:.52em;align-items:center}
+#ratings-list li:nth-child(even) {background:#f3f1eb}
+#ratings-list small {margin-left:auto}
+#ratings-list b {color:var(--blue)}
+.goal-list {max-height:min(23vh,14em)}
+.match-slip .goal-list li {padding-block:.52em}
+.goal-list span {flex:1}
+.slip-rank {display:block;border-top:2px solid var(--ink);padding:var(--pad);background:#e3ebff;color:var(--ink);text-decoration:none}
+.slip-rank:hover {background:var(--yellow)}
+.slip-rank strong {display:block;font:bold 1.54em/1.22 var(--plain);letter-spacing:-.055em;color:var(--blue);margin-bottom:.2em}
+.press-copy {cursor:pointer;padding:var(--pad);text-align:center;color:var(--ink);font:inherit}
+.press-copy strong {display:block;border-block:3px double;font:900 1.75em/.95 Georgia,serif;letter-spacing:-.06em;padding:.22em 0}
+.press-copy span {display:block;background:var(--blue);color:white;padding:.55em .2em;margin-top:.6em}
+.press-copy:hover span,.press-copy:focus-visible span {color:var(--ink);background:var(--yellow)}
+.page-tiles .career-extras :is(a,button) {
+  cursor:pointer;align-content:center;text-align:center;flex:1 1 auto;
+  min-width:0;color:var(--ink);background:var(--paper);
+  border:2px solid;box-shadow:2px 2px 0 var(--ink);padding:.6em 0;
+  font:700 calc(var(--type)*.86)/1.12 var(--plain);letter-spacing:-.035em
+}
+.page-tiles .career-extras [data-paper] {background:var(--yellow)}
+.page-tiles .career-extras :is(a,button):is(:hover,:focus-visible,[aria-current]) {background:var(--blue);border-color:var(--ink);color:white}
+#save-receipt:not(:empty) {
+  position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:12px;
+  z-index:20;pointer-events:none;background:#17273c;border:2px solid #83eda9;
+  box-shadow:3px 3px #191a2f;color:#a0ffb1;
+  font:700 12px/1.3 "IBM Plex Mono",monospace;padding:7px 11px;
+}
+#save-receipt.failed:not(:empty) {color:#ffd23f;border-color:currentColor}
+@media (min-width:1180px) {
+  .career .page-tiles {row-gap:calc(var(--pad)*.56)}
+  .career .page-tiles :is(a,button) {padding-block:.48em}
+  .match-slip .card-head {font-size:min(var(--headline),1.04vw)}
+  .slip-stat {padding-top:min(.92em,1.5vh)}
+}
+@media (max-width:1179px) {
+  .career-extras button,.rating-tabs button {min-height:42px}
+  body[data-stage="full"] .plan-right {align-content:start}
+}
+@media (max-width:760px) {
+  .match-slip {padding-bottom:8px}
+  #touch-feed {height:16em}
+  .star-player>img,.star-player>.paper-badge {width:4.75em}
+}
+#save-receipt:empty {display:none}

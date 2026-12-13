@@ -2,11 +2,12 @@
 // plays (clubs.json "coach"), ten clubs to a subpage: two for the Super
 // League, then two for the Second Division. The shape and style
 // are what you meet on the pitch: scout.js and squad.js read them.
-// Your own club shows YOU, with your formation.
+// Your own club shows the name on your pass and your formation.
 
 import { row, blank, fg, esc, subpageNav } from '../teletext.js';
 import { getClub, everyClubId, tierOf, divisionName } from '../data.js';
 import { loadSave } from '../save.js';
+import { managerLabel } from '../manager.js';
 import { STYLES } from '../game/scout.js';
 
 const PER_PAGE = 10;
@@ -33,13 +34,13 @@ function coachRows(save, id) {
   const club = getClub(id);
   const mine = save?.clubId === id && !save.sacked;
   const coach = club.coach ?? { name: '?', formation: '4-3-3', style: club.style, nat: '', blurb: '' };
-  const name = mine ? 'YOU' : coach.name;
+  const name = mine ? `<span class="coach-entry">${managerLabel()}</span>` : esc(fitName(coach.name, 17).padEnd(17));
   const shape = mine ? save.tactics?.formation ?? coach.formation : coach.formation;
   const style = mine ? 'YOUR WAY' : STYLES[coach.style]?.label ?? '';
   const about = mine ? 'Your rules, your squad.' : [coach.nat, coach.blurb].filter(Boolean).join(' · ');
   return [
     row(' ' + fg(mine ? 'green' : 'cyan', club.short) + ' ' +
-      fg(mine ? 'green' : 'white', esc(fitName(name, 17).padEnd(17))) + ' ' +
+      fg(mine ? 'green' : 'white', name) + ' ' +
       fg('yellow', shape.padEnd(7)) + ' ' + fg('magenta', style)),
     row(fg('white', '     ' + esc(clip(about, 34)))),
   ];

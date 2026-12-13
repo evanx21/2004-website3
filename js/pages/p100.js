@@ -14,6 +14,7 @@ import { goTo } from '../router.js';
 import { attractView, startAttract } from '../attract.js';
 import { demoPair } from '../wings.js';
 import { hub } from '../hub.js';
+import { offerAlert } from '../manager.js';
 
 // the logo is drawn with mosaic blocks: 32 characters wide, 3 rows tall.
 // columns 0-23 are "TELETEXT", 26-31 are "FC"
@@ -30,7 +31,11 @@ const dimmed = (html) => html.replace('class="row"', 'class="row dim"');
 
 // leave for now: pause any live match and show the title screen
 export function exitGame() {
-  pause();
+  const save = loadSave();
+  if (save?.live) {
+    getReplay();
+    if (!pause(true)) return;
+  } else if (save && !writeSave(save, true)) return;
   showTitle(true);
   goTo(100);
 }
@@ -106,7 +111,8 @@ function titlePage(save) {
     colour: save.colour ?? 'white',
     line,
     menu: [
-      item('CONTINUE', 100, 'green', ' data-continue'), item('CLUB SELECT', 200, 'cyan'),
+      item('CONTINUE', 100, 'green', ' data-continue'),
+      save.sacked ? item('JOB CENTRE', 180, 'cyan') : item('CLUB SELECT', 200, 'cyan'),
       item('HOW TO PLAY', 101, 'cyan'), item('LEAGUE TABLE', 301, 'cyan'),
     ],
     prompt: '   PRESS  CONTINUE ▶  TO CARRY ON',
@@ -150,7 +156,7 @@ function office(save) {
   const label = `${divisionName(tierOf(save.clubId)).toUpperCase()} ${seasonLabel(save.season)}`;
   const rows = [
     row(fg('white', " OFFICE".padEnd(40 - label.length - 1) + label), 'blue'),
-    blank(),
+    offerAlert(save),
     bigRow(fg(save.colour ?? 'white', ' ' + club.name.toUpperCase())),
     standing(save, played),
     meters(save),
@@ -187,14 +193,16 @@ function sacked(save) {
     row(fg('white', fit(` ${club.name} have let you go.`))),
     ...reason.map((line) => row(fg('white', line))),
     blank(),
-    row(fg('cyan', ' Clear your desk. Football moves fast:')),
-    row(fg('cyan', ' another club is always looking.')),
+    row(fg('cyan', save.season.played < MATCHDAYS
+      ? ` Take charge for matchday ${save.season.played + 1}.`
+      : ' Your next job starts next season.')),
+    row(fg('cyan', ' Find your next club at the Job Centre.')),
     blank(),
     link('JOB CENTRE', 180, 'green'),
     link('CAREER RECORD', 150),
-    link('START OVER ANYWHERE', 200),
+    link('START A NEW CAREER (RESET)', 200),
     blank(),
-    row(fg('green', ' NEW JOB ▶ finds you your next club.')),
+    row(fg('green', ' NEW JOB ▶ continues your career.')),
   ];
 }
 

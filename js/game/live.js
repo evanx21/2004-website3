@@ -19,12 +19,14 @@ import {
   substitute, changeTactics, teamTalk,
 } from './engine.js';
 import { moraleBoost, afterMatchday } from './board.js';
+import { updateApproach } from './jobs.js';
 import { weekBoost, resolveWeek } from './events.js';
 import { boardWeek } from './boardroom.js';
 import { known, roomEffect, dressingWeek } from './dressing.js';
 import { styleOf } from './scout.js';
 import { shapeOf } from './squad.js';
 import { recordMatch } from './stats.js';
+import { matchReport } from './report.js';
 import { homeEdge, derby, travelTiredness } from './home.js';
 import { getClub } from '../data.js';
 import { calendar, sharpness, endOfWeek, MATCH_DAY } from './calendar.js';
@@ -132,12 +134,13 @@ export function setSpeed(speed) {
   schedule();
 }
 
-export function pause() {
+export function pause(explicit = false) {
   if (!live || live.done) return;
   live.paused = true;
   clearTimeout(timer);
-  saveProgress();
+  const saved = saveProgress(explicit);
   listener?.();
+  return saved;
 }
 
 export function resume() {
@@ -150,7 +153,7 @@ export function resume() {
 export function skipToEnd() {
   if (!live || live.done) return;
   clearTimeout(timer);
-  while (!live.match.done) play();
+  while (!live.match.done) play(true);
   finish();
 }
 
@@ -216,17 +219,24 @@ function advance() {
   schedule();
 }
 
-function play() {
+function play(skipping = false) {
   const events = stepMatch(live.match);
+  if (!skipping && typeof document !== 'undefined' && events.some(e => e.type === 'goal')) {
+    document.dispatchEvent(new Event('ttfc:goal'));
+  }
   live.ball = nextBall(live.ball, events, live.match);
+  // A controlled minute belongs to the side shown on the pitch. Ignore
+  // stoppages at the centre spot. Older matches start counting on resume.
+  const possession = live.match.possession ??= { home:0, away:0 };
+  if (live.ball.side) possession[live.ball.side]++;
 }
 
-function saveProgress() {
+function saveProgress(explicit = false) {
   const save = loadSave();
   if (!save) return;
   const { md, side, home, away, match, ball, formations } = live;
   save.live = { md, side, home, away, match, ball, formations };
-  writeSave(save);
+  return writeSave(save, explicit);
 }
 
 function finish() {
@@ -245,18 +255,25 @@ function finish() {
     ...boardWeek(save, fixture),
     ...dressingWeek(save, save.xi ?? [], live.formations[live.side]),
   ];
+  delete save.live;
+  const offer = updateApproach(save);
+  if (offer) news.push({ type: 'coach', text: `${getClub(offer.clubId).short} want you! See Jobs on 180.` });
   const t = live.match.t - 1;
   for (const { type, text } of news) {
     live.match.events.push({ t, minute: 'FT', side: null, type, text, player: null });
   }
+  const report = matchReport(save, live.match, result);
   save.lastMatch = {
+    report,
     ...fixture, scorers: result.scorers, injuries: result.injuries[live.side], news,
   };
-  delete save.live;
   endOfWeek(save, grown); // Sunday off; the calendar moves to next Monday
   writeSave(save);
   live.done = true;
   live.paused = false;
+  if (typeof document !== 'undefined') {
+    document.dispatchEvent(new CustomEvent('ttfc:result', {detail:{save,report}}));
+  }
   listener?.();
 }
 

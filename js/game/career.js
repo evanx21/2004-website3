@@ -1,8 +1,8 @@
-// The manager's career: every finished season and every sacking, kept in its
+// The manager's career: finished seasons, dismissals and moves, kept in its
 // own localStorage key so it survives a new game or a change of club.
 //
 //   [{ clubId, season: '2026/27', place, pts, w, d, l, gf, ga,
-//      target, targetShort, met, sacked, md, of, tier, at }]
+//      target, targetShort, met, sacked, movedTo, md, of, tier, at }]
 // tier = 2 for a Second Division season (only Super League titles count)
 // of = matchdays in that season (seasons were 12 long before they were 38)
 

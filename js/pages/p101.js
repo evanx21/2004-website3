@@ -23,10 +23,10 @@ function howToPlay() {
     link('1 PICK A CLUB', 200, 'white'),
     link('2 PLAN THE WEEK: TRAIN OR REST', 110, 'white'),
     link('3 ANSWER THE NEWS', 120, 'white'),
-    link('4 PICK YOUR XI', 310, 'white'),
+    link('4 PICK YOUR XI OR ROTATE', 310, 'white'),
     link('5 BEAT THEIR STYLE', 330, 'white'),
     link('6 PLAY THE MATCH LIVE', 302, 'white'),
-    row(fg('green', ' Hit the board\'s target or get sacked.')),
+    link('7 CHECK FOR JOB OFFERS', 180, 'green'),
     row(fg('white', ' Also: buy ') + fg('yellow', '160') + fg('white', ' · sell ') + fg('yellow', '130') +
       fg('white', ' · table ') + fg('yellow', '301')),
     blank(),

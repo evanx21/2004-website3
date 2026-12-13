@@ -7,38 +7,16 @@ import { table, userFixture, seasonLabel, ordinal } from './game/season.js';
 import { matchDate, short } from './game/dates.js';
 import { prep } from './game/club.js';
 import { getReplay } from './game/live.js';
+import { activeApproach } from './game/jobs.js';
 import { openClub } from './pages/p305.js';
 
 const $ = s => document.querySelector(s);
-const nick = $('#manager-name');
-const nickKey = 'ttfc-manager-nickname';
 const num = n => String(n).padStart(2,'0');
 const compact = {
   ATH:'Athletic', ATM:'Atletico', MCI:'Man City', MUN:'Man Utd', TOT:'Spurs', BAY:'Bayern',
   RSO:'Sociedad', NFO:'Forest', VFB:'Stuttgart', SCF:'Freiburg', RBL:'Leipzig', LEV:'Leverkusen'
 };
 let lastRecord, lastTable, lastTasks, lastFixture;
-
-// A nickname on the pass is optional. Keep it local and separate from the
-// match save, which can change every second during live play.
-function signature() {
-  const read = () => {
-    try { return localStorage.getItem(nickKey) || 'Gaffer'; }
-    catch { return 'Gaffer'; }
-  };
-  nick.value = read();
-  nick.addEventListener('focus', () => nick.select());
-  nick.addEventListener('change', () => {
-    const name = nick.value.trim().replace(/\s+/g,' ');
-    nick.value = name.includes('@') ? read() : name || 'Gaffer';
-    try { localStorage.setItem(nickKey, nick.value); } catch {}
-  });
-  nick.addEventListener('keydown', e => {
-    if (e.isComposing) return;
-    if (e.key === 'Escape') nick.value = read();
-    if (e.key === 'Escape' || e.key === 'Enter') nick.blur();
-  });
-}
 
 function crest(c) {
   return `<span class="paper-badge" aria-hidden="true"><b>${esc(c.short)}</b>` +
@@ -54,7 +32,7 @@ function pass(save, club, row) {
   $('.pass-crest').innerHTML = crest(club);
   $('#pass-club').textContent = club.name;
   $('#pass-club').title = club.name;
-  $('#pass-record').innerHTML = [['Season',label],['Played',row.p],['Win rate',(row.p ? Math.round(row.w*100/row.p) : 0)+'%']]
+  $('#pass-record').innerHTML = [['Season',label],['Played',row.p],['Win rate',row.p ? Math.round(row.w*100/row.p)+'%' : '—']]
     .map(([k,v]) => `<span>${k}<b>${v}</b></span>`).join('');
   $('#appointment').textContent = save.sacked ? 'Released' : 'Appointed';
 }
@@ -70,7 +48,7 @@ function standings(save, rows, index) {
     list.map((row,i) => {
       const club = getClub(row.id);
       const gd = row.gf-row.ga;
-      const rank = i === 5 ? index+1 : i+1;
+      const rank = row.p ? (i === 5 ? index+1 : i+1) : '–';
       const label = esc(tableName(row.id));
       const title = compact[club.short] ? `<span class="full-name">${label}</span><span class="compact-name">${compact[club.short]}</span>` : label;
       return `<button type="button" class="position${row.id === save.clubId ? ' mine' : ''}" data-club="${row.id}" title="View ${esc(club.name)}">
@@ -129,6 +107,7 @@ function ticket(save) {
   if (lastFixture === key) return;
   lastFixture = key;
   el.classList.toggle('is-live', !!score);
+  el.removeAttribute('title');
   const stub = text => `<span class="ticket-stub">${text} ▶</span>`;
   if (status !== 'next') {
     const jobs = !!save.sacked;
@@ -147,7 +126,9 @@ function ticket(save) {
     <span class="fixture-top"><b>MD ${num(match.md+1)}</b> ${label}</span>
     <span class="versus">${crest(a)}<b>${esc(a.short)}</b><em>${score ? score.home+'–'+score.away : 'v'}</em><b>${esc(b.short)}</b>${crest(b)}</span>
     <span class="venue">${esc(a.stadium || a.city)}</span>
+    <span class="ticket-weather" hidden></span>
     </span>${stub(score ? 'Watch' : 'Match')}`;
+  document.dispatchEvent(new Event('ttfc:ticket'));
 }
 
 function update() {
@@ -156,6 +137,7 @@ function update() {
   const club = save?.clubId && getClub(save.clubId);
   const active = Boolean(club && save.season);
   document.body.classList.toggle('career',active);
+  $('.career-extras [data-paper]').hidden = !active || !save.lastMatch || !!save.live;
   for (const id of ['manager-pass','mini-table','week-list','fixture-pass']) {
     document.getElementById(id).hidden = !active;
   }
@@ -164,6 +146,11 @@ function update() {
     else a.removeAttribute('aria-current');
   }
   if (!active) return;
+  const jobs = document.querySelector('.page-tiles a[href="#p180"]');
+  const offer = activeApproach(save);
+  jobs.classList.toggle('has-offer', !!offer);
+  jobs.textContent = offer ? 'Offer!' : 'Jobs';
+  jobs.title = offer ? getClub(offer.clubId).name + ' want you' : 'Job centre';
   const rows = table(save.season);
   const index = rows.findIndex(r=>r.id===save.clubId);
   if (index === -1) return;
@@ -174,9 +161,8 @@ function update() {
 }
 
 export function setupDesk() {
-  signature();
   document.addEventListener('error',e=>{
-    if (e.target.matches?.('.paper-badge img')) e.target.remove();
+    if (e.target.matches?.('.paper-badge img, .sheet-dot image')) e.target.remove();
   },true);
   $('#positions').addEventListener('click',e=>{
     const button = e.target.closest('button[data-club]');

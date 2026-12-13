@@ -72,7 +72,10 @@
 /* Give player names more space than the fitness bars on the touchline. */
 .screen .live-panel {width:91%;padding-inline:1.55cqh}
 .screen .lp-list li {grid-template-columns:3.3cqh minmax(0,1fr) auto 6.3cqh;gap:.55cqh}
-.screen .lp-name {font:700 2.53cqh/1.28 var(--plain);letter-spacing:-.015em}
+.screen .lp-name {
+  font:700 clamp(2cqh,calc(26.5cqh / var(--letters,10)),2.53cqh)/3.24cqh var(--plain);
+  letter-spacing:-.015em;pointer-events:auto
+}
 .screen .lp-note {font:500 2.32cqh/1.18 var(--plain);color:#d8d8df}
 .screen .lp-head small {letter-spacing:.06em}
 @media (prefers-reduced-motion:no-preference) {

@@ -24,6 +24,12 @@
   <link rel="stylesheet" href="css/receiver.css" data-layout="tv" media="not all">
   <link rel="stylesheet" href="css/newsreel.css">
   <link rel="stylesheet" href="css/moments.css">
+  <link rel="stylesheet" href="css/scouting.css">
+  <link rel="stylesheet" href="css/sky.css">
+  <link rel="stylesheet" href="css/touchline.css">
+  <link rel="stylesheet" href="css/cabinet.css">
+  <link rel="stylesheet" href="css/paper.css">
+  <link rel="stylesheet" href="css/manager.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body data-view="home">
@@ -95,6 +101,7 @@
                 <button id="sound" class="icon-btn" data-action="mute" aria-label="Mute sound" title="Sound (M)"><svg class="ico" aria-hidden="true"><use href="#volume"/></svg></button>
                 <button id="guide-button" aria-label="Page index" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#index"/></svg><span>Page index</span></button>
               </div>
+              <button type="button" class="tv-btn" id="open-album" aria-haspopup="dialog">CARDS</button>
               <button class="tv-btn" data-action="mute" aria-label="Sound on or off (M)">SOUND</button>
               <button class="tv-btn power" data-action="power" aria-label="Power (P)">&#x23FB;</button>
               <span class="led game-light" aria-hidden="true"></span>
@@ -145,6 +152,7 @@
       <a class="pbtn yellow" href="#p101">How to play</a>
     </div>
 
+    <div class="match-slip" id="match-left" hidden></div>
     <article class="card" id="manager-pass" aria-labelledby="pass-title" hidden>
       <h3 class="card-head" id="pass-title">Manager ID <span id="pass-id"></span></h3>
       <div class="pass-details">
@@ -152,7 +160,7 @@
         <div class="pass-body">
           <strong id="pass-club"></strong>
           <label class="signature">
-            <input id="manager-name" aria-label="Manager nickname" autocomplete="off" maxlength="18" spellcheck="false" value="Gaffer" title="Edit nickname on this device">
+            <input id="manager-name" aria-label="Manager name" autocomplete="off" maxlength="18" spellcheck="false" value="Gaffer" title="Edit manager name">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2 18 1-5L14 2l4 4L7 17zM11 5l4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
           </label>
         </div>
@@ -180,6 +188,7 @@
 
   <!-- right of the TV: how to play, what's next, and the main pages -->
   <section class="plan plan-right" aria-label="Game plan and shortcuts">
+    <div class="match-slip" id="match-right" hidden></div>
     <section class="card" id="week-list" aria-labelledby="week-title" hidden>
       <h3 class="card-head" id="week-title">This week</h3>
       <ol id="week-tasks"></ol>
@@ -213,6 +222,7 @@
         <div><a href="#p140">Contracts</a><a href="#p170">Board</a><a href="#p180">Jobs</a></div>
         <div><a href="#p160">Transfers</a><a href="#p200">Clubs</a><a href="#p301">Table</a></div>
         <div><a href="#p190">Coaches</a><a href="#p400">Weather</a><a href="#p101">Help</a></div>
+        <div class="career-extras"><button type="button" data-cabinet>Trophies</button><button type="button" data-paper hidden>Read paper</button><a href="#p150">Career</a></div>
       </div>
     </nav>
   </section>
@@ -224,6 +234,35 @@
     <nav id="guide-list" aria-label="Teletext pages"></nav>
   </dialog>
   <dialog id="forecast" aria-label="Stadium weather"></dialog>
+  <dialog id="coach-card" aria-labelledby="coach-heading">
+    <form id="coach-form" autocomplete="off">
+      <header><b>TELETEXT FC</b><span>MANAGER ID</span></header>
+      <div class="coach-panel">
+        <div class="coach-kit" aria-hidden="true">
+          <svg viewBox="0 0 112 108" fill="none" stroke="#17172b" stroke-width="3.5" stroke-linejoin="round">
+            <path fill="#2547c8" d="M39 7h34l21 9 14 31-19 9-6-12v57H29V44l-6 12-19-9 14-31Z"/>
+            <path fill="#ffdb49" d="m4 47 19 9 3-7-19-9Zm104 0-19 9-3-7 19-9ZM39 7q17 21 34 0Z"/>
+            <path stroke="#fff9e6" d="m17 22 24-10m54 10L71 12M30 94h52"/>
+            <path stroke="#18359b" stroke-width="6" d="M37 26v65m12-65v65m14-65v65m12-65v65"/>
+          </svg>
+          <span>COACH</span><b id="coach-initials">FC</b>
+        </div>
+        <div class="coach-details">
+          <h2 id="coach-heading">Who's in charge?</h2>
+          <label for="coach-input">Manager name</label>
+          <input id="coach-input" type="text" autofocus spellcheck="false" autocomplete="off" maxlength="18"
+                 placeholder="Enter a nickname" aria-describedby="coach-note">
+          <p id="coach-note" role="status">Saved only in this browser.</p>
+        </div>
+      </div>
+      <footer>
+        <div class="coach-code" aria-hidden="true"></div>
+        <button type="button" id="coach-skip">Use Gaffer</button>
+        <button type="submit" id="coach-confirm">Continue ▶</button>
+      </footer>
+    </form>
+  </dialog>
   <p class="sr-only" id="status" aria-live="polite"></p>
+  <div id="save-receipt" role="status"></div>
 </body>
 </html>

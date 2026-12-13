@@ -359,6 +359,7 @@
 
 .sheet-pitch .name { font-size: 3.6px; }
 .sheet-pitch .rat { font-size: 3.4px; fill: var(--tt-yellow); }
+.sheet-pitch image + .initials { display: none; }
 .sheet-pitch .initials { font-size: 4px; stroke: none; fill: var(--tt-cyan); }
 
 /* P305: a club's usual eleven, beside the list of names */

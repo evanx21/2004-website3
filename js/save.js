@@ -59,17 +59,13 @@ function otherSeason(number, clubId) {
   return ids.length >= 4 ? newSeason(number, null, ids) : null;
 }
 
-// A new job (or a new season at the same club): fresh legs, empty table.
-// carry = { confidence, morale, moves, contracts, wages, cal, boardroom, familiar } from last
-// season at the same club; divisions after promotion and relegation (game/divisions.js).
-export function newGame(clubId, colour, seasonNumber = 1, tactics = DEFAULT_TACTICS, carry = {}) {
-  const divisions = carry.divisions ?? startingDivisions();
-  setDivisions(divisions); // so the fixtures are for the club's own division
+// Only the manager's desk changes on a mid-season appointment (game/jobs.js).
+// Keep club defaults separate from drawing a fresh season's fixtures.
+export function clubState(clubId, colour, tactics = DEFAULT_TACTICS, carry = {}) {
   return {
     version: 3,
     clubId,
     colour,
-    season: newSeason(seasonNumber, clubId),
     lastMatch: null,
     squadState: {},
     xi: [],
@@ -87,19 +83,32 @@ export function newGame(clubId, colour, seasonNumber = 1, tactics = DEFAULT_TACT
     boardroom: carry.boardroom ?? null,
     familiar: carry.familiar ?? { [tactics.formation]: 60 }, // game/dressing.js
     room: null,
+  };
+}
+
+// New career, or the summer after the final matchday.
+export function newGame(clubId, colour, seasonNumber = 1, tactics = DEFAULT_TACTICS, carry = {}) {
+  const divisions = carry.divisions ?? startingDivisions();
+  setDivisions(divisions); // so the fixtures are for the club's own division
+  return {
+    ...clubState(clubId, colour, tactics, carry),
     divisions,
+    season: newSeason(seasonNumber, clubId),
     other: otherSeason(seasonNumber, clubId),
   };
 }
 
-export function writeSave(save) {
+export function writeSave(save, explicit = false) {
   setDivisions(save?.divisions);
   setMoves(save?.moves);
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
-    if (typeof document !== 'undefined') document.dispatchEvent(new Event('ttfc:save'));
+    if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('ttfc:save',
+      { detail: { live: !!save.live, explicit } }));
+    return true;
   } catch {
-    // private browsing with storage blocked: the game works until you close the tab
+    if (typeof document !== 'undefined') document.dispatchEvent(new Event('ttfc:save-error'));
+    return false;
   }
 }
 

@@ -13,7 +13,7 @@
 import { row, bigRow, blank, fg, esc, navChanged } from '../teletext.js';
 import { loadSave, writeSave } from '../save.js';
 import { userEleven, userBench, condition, tacticsOf, markPrep, prep } from '../game/club.js';
-import { pickEleven, onTheDay, shortName } from '../game/squad.js';
+import { rotationOptions, onTheDay, shortName } from '../game/squad.js';
 import { lineupPitch, fitColour } from '../lineup.js';
 import { showFeature } from '../wings.js';
 import { stars, benched, unhappy, roomLost } from '../game/dressing.js';
@@ -21,8 +21,9 @@ import { stars, benched, unhappy, roomLost } from '../game/dressing.js';
 const LIST = 4; // substitutes shown at once
 
 let selected = null; // slot index of the player picked
-let mode = null;     // null: just looking; 'swap' or 'sub': a change is on
+let mode = null;     // 'auto', 'swap', 'sub', or null when just looking
 let listPage = 0;
+let lastPick = null; // preset and new starters since the previous team sheet
 
 const btn = (attrs, html, cls = '') => `<button class="tt-btn ${cls}" ${attrs}>${html}</button>`;
 
@@ -36,8 +37,36 @@ function sheetRow(p, i) {
     : fg('cyan', p.pos) + ' ' + fg('white', label) + ' ' + fg('yellow', String(p.rating).padStart(2)) +
       fg('red', where) + ' ' + fg(fitColour(p.fitness), String(p.fitness).padStart(3));
   const target = mode === 'swap' && selected !== null && !isOn ? ' swap-target' : '';
-  return row(' ' + btn(`data-slot="${i}" aria-label="${p.pos} ${esc(p.name)}, rating ${p.rating}, fitness ${p.fitness}"`,
+  const added = lastPick?.added.has(p.name);
+  return row((added ? fg('green', '▶') : ' ') + btn(`data-slot="${i}" aria-label="${added ? 'New starter, ' : ''}${p.pos} ${esc(p.name)}, rating ${p.rating}, fitness ${p.fitness}"`,
     inner, (isOn ? 'bg-yellow' : '') + target));
+}
+
+function rotationLine(eleven) {
+  if (!lastPick) return row(fg('cyan', ' Choose rotation'));
+  const changes = lastPick.rested + ' rested';
+  const average = Math.round(eleven.reduce((sum, p) => sum + p.fitness, 0) / eleven.length);
+  return row(`<span role="status">${fg('green', ' ' + changes)}${fg('cyan', ' · FIT ' + average + '%')}</span>`);
+}
+
+// Keep one reference for left/right slots while trying different plans.
+// Fitness, injuries and ratings are always read from the latest save.
+const plansFor = (save, eleven) =>
+  rotationOptions(save.clubId, tacticsOf(save).formation, condition(save), lastPick?.original ?? eleven);
+
+function rotationPanel(save, eleven) {
+  const options = plansFor(save, eleven);
+  return [
+    row(fg('yellow', ' AUTO PICK') + fg('cyan', '       REST')),
+    ...options.map(({ key, label, rested, target }) => {
+      const count = rested < target ? `${rested}/${target}` : String(rested);
+      const desc = target ? `${label}, rest ${rested} of ${target} from the strongest XI` : 'Strongest XI by today’s ratings';
+      return row(' ' + btn(`data-rotation="${key}" aria-label="${desc}"`,
+        fg('white', label.padEnd(17)) + fg(rested < target ? 'yellow' : 'green', count.padStart(3))));
+    }),
+    row(fg('cyan', ' From strongest XI')),
+    row(' ' + btn('data-cancel', fg('black', ' CANCEL '), 'bg-white')),
+  ];
 }
 
 function candidates(save, eleven) {
@@ -54,6 +83,7 @@ function candidates(save, eleven) {
 // the 7 rows under the sheet: help, the picked player, or the bench
 function panel(save, eleven) {
   const done = prep(save).xi;
+  if (mode === 'auto') return rotationPanel(save, eleven);
   if (selected === null) {
     // stars sulking on the bench, and a lost dressing room (dressing.js)
     const sulking = unhappy(save).map((u) => shortName(u.name)).join(', ');
@@ -66,9 +96,10 @@ function panel(save, eleven) {
       ]
       : [row(fg('cyan', ' Click a player to')), row(fg('cyan', ' see him, then SWAP')), row(fg('cyan', ' or SUB to change.'))];
     return [
-      row(' ' + btn('data-auto', fg('black', ' AUTO PICK '), 'bg-cyan')),
+      row(' ' + btn('data-auto title="Choose your strongest XI or rotate players"', fg('black', ' AUTO PICK '), 'bg-cyan') +
+        (lastPick ? fg('yellow', ' ' + lastPick.label) : fg('white', ' ▶'))),
+      rotationLine(eleven),
       row(done ? fg('green', ' ✓ Team confirmed') : fg('white', ' NEXT ▶ confirms it')),
-      blank(),
       ...help,
       row(fg('red', ' *') + fg('white', ' out of position')),
     ];
@@ -160,9 +191,11 @@ const PAGE = {
     // the picked player's card beside the screen
     showFeature(selected !== null ? { player: eleven[selected].name, club: save.clubId } : null);
 
-    const change = (names, focus) => {
-      save.xi = names;
-      writeSave(save);
+    const change = (names, focus, pick = null, latest = loadSave()) => {
+      if (!latest || latest.clubId !== save.clubId) return;
+      latest.xi = names;
+      if (!writeSave(latest)) return;
+      lastPick = pick;
       selected = null;
       mode = null;
       redraw(body, focus);
@@ -201,7 +234,7 @@ const PAGE = {
       const slot = selected;
       if (mode) mode = null;
       else selected = null;
-      redraw(body, `.row [data-slot="${slot}"]`);
+      redraw(body, slot === null ? '[data-auto]' : `.row [data-slot="${slot}"]`);
     });
 
     body.querySelector('[data-more]')?.addEventListener('click', () => {
@@ -211,9 +244,28 @@ const PAGE = {
     });
 
     body.querySelector('[data-auto]')?.addEventListener('click', () => {
-      // the best eleven for today, fitness included
-      change(pickEleven(save.clubId, tacticsOf(save).formation, condition(save)).map((p) => p.name), '[data-auto]');
+      mode = 'auto';
+      redraw(body, lastPick ? `[data-rotation="${lastPick.key}"]` : '[data-rotation]');
     });
+
+    body.querySelectorAll('[data-rotation]').forEach(b => b.addEventListener('click', () => {
+      // Recheck injuries and fitness when applying the preset. Merely
+      // opening or cancelling Auto Pick never changes the saved team.
+      const latest = loadSave();
+      if (!latest || latest.clubId !== save.clubId) return;
+      const before = userEleven(latest);
+      const plan = plansFor(latest, before).find(p => p.key === b.dataset.rotation);
+      const names = plan.xi.map(p => p.name);
+      const starting = new Set(before.map(p => p.name));
+      const added = new Set(names.filter(name => !starting.has(name)));
+      const label = plan.key === 'strongest' ? 'BEST XI' : plan.key.toUpperCase();
+      change(names, '[data-auto]', { key: plan.key, label, added, rested: plan.rested, original: lastPick?.original ?? before }, latest);
+    }));
+    if (mode === 'auto') {
+      body.querySelectorAll('[data-rotation], [data-cancel]').forEach(b => b.addEventListener('keydown', e => {
+        if (e.key === 'Escape') body.querySelector('[data-cancel]').click();
+      }));
+    }
   },
 };
 
@@ -241,6 +293,7 @@ function redraw(body, focusSelector) {
 // leaving the page drops the pick
 window.addEventListener('hashchange', () => {
   if (location.hash === '#p310') return;
+  lastPick = null;
   selected = null;
   mode = null;
 });

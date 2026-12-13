@@ -4,7 +4,7 @@
 // relegated club, yours too, plays the next season in the Second Division.
 
 import { tierOf } from '../data.js';
-import { table, finishSeason } from './season.js';
+import { table } from './season.js';
 
 export const MOVE = 3;
 
@@ -30,13 +30,10 @@ export function whoMoves(save) {
   };
 }
 
-// Next season's divisions. Plays out whatever is left first (after a
-// sacking your old club's last games still count).
+// Promotion is decided by completed results. Never advance the calendar here.
 export function nextDivisions(save) {
   const { super: top, second } = byTier(save);
-  if (!top || !second) return save.divisions;
-  finishSeason(top);
-  finishSeason(second);
+  if (!top || !second || top.played < top.rounds.length || second.played < second.rounds.length) return save.divisions;
   const { up, down } = whoMoves(save);
   return {
     super: [...save.divisions.super.filter((id) => !down.includes(id)), ...up],
