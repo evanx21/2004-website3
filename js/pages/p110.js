@@ -3,11 +3,12 @@
 // to change its session (REST > LITE > ATT > DEF > FIT > TAC). Middle: what today
 // asks of you (plan, news, team, match). Below: what the plan will do by
 // Saturday (sharpness, fitness, risk) and what happened in training.
+// A player can also have his own load (rest / extra) on his page, P130.
 // CONTINUE trains the days in between and stops at the next key day.
 // The rules are in game/calendar.js.
 
 import { row, bigRow, blank, fg, esc, link, meter, navChanged } from '../teletext.js';
-import { getClub } from '../data.js';
+import { getClub, getSquad } from '../data.js';
 import { loadSave, writeSave } from '../save.js';
 import { MATCHDAYS } from '../game/season.js';
 import { userEleven } from '../game/club.js';
@@ -96,8 +97,18 @@ function outlook(save) {
     row(fg('cyan', ' ATTACK  ') + bar(f.att) + fg('white', ` +${f.att}% goals`)),
     row(fg('cyan', ' DEFENCE ') + bar(f.def) + fg('white', ` -${f.def}% against`)),
     row(fg('cyan', ' FITNESS ') + meter(f.fitness, 'Fitness') + fg('white', ` XI ${f.fitness} on SAT`)),
-    row(fg('cyan', ' INJURY RISK ') + fg(riskColour, f.risk)),
+    row(fg('cyan', ' INJURY RISK ') + fg(riskColour, f.risk) + ownLoads(save)),
   ];
+}
+
+// " · 3 on own load 130": players on their own load (set on P130)
+function ownLoads(save) {
+  // only players still at the club (a sold player's load is left behind)
+  const here = new Set(getSquad(save.clubId).map((p) => p.name));
+  const n = Object.keys(save.loads ?? {}).filter((name) => here.has(name)).length;
+  if (!n) return '';
+  return fg('white', ' · ') + '<a class="tt-link" href="#p130">' +
+    fg('cyan', `${n} on own load`) + ' ' + fg('yellow', '130') + '</a>';
 }
 
 // the last two things that happened

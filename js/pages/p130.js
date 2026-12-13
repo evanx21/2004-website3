@@ -22,6 +22,7 @@ import {
 } from '../game/selling.js';
 import { showFeature } from '../wings.js';
 import { sparkline } from '../sparkline.js';
+import { LOADS, LOAD_ORDER, loadOf, setLoad } from '../game/calendar.js';
 
 const PER_PAGE = 16;
 const ORDER = { GK: 0, DF: 1, MF: 2, FW: 3 };
@@ -48,11 +49,14 @@ function squad(save) {
   return contracts(save).map((p) => ({ ...p, age: ageOf(p, save.season.number), s: statsOf(save, p.name) }));
 }
 
-// one letter at the end of a row: on the market, unhappy, injured
+// one letter at the end of a row: on the market, unhappy, injured, resting,
+// doing extra training
 function mark(save, p, sulking) {
   if (listed(save, p.name)) return fg('yellow', '$');
   if (sulking.has(p.name)) return fg('red', '☹');
   if ((save.squadState?.[p.name]?.out ?? 0) > 0) return fg('red', '+');
+  if (loadOf(save, p.name) === 'rest') return fg('cyan', 'z');
+  if (loadOf(save, p.name) === 'extra') return fg('green', '↑');
   return ' ';
 }
 
@@ -90,7 +94,8 @@ function listView(save) {
   return [
     ...rows,
     message ? row(fg(message[0], ' ' + message[1])) : row(fg('white', ' Click a player to sell or release him.')),
-    row(fg('yellow', ' $') + fg('white', ' for sale  ') + fg('red', '☹') + fg('white', ' unhappy  ') + fg('red', '+') + fg('white', ' injured')),
+    row(fg('yellow', ' $') + fg('white', ' sale ') + fg('red', '☹') + fg('white', ' upset ') + fg('red', '+') + fg('white', ' hurt ') +
+      fg('cyan', 'z') + fg('white', ' rest ') + fg('green', '↑') + fg('white', ' extra')),
     subpageNav(sub, pages),
   ];
 }
@@ -117,6 +122,16 @@ function offerRows(save, p) {
   if (!lines.length) lines.push(row(fg('white', windowOpen(save) ? ' No bids yet. Try again next week.' : ' Bids come when the window opens.')));
   while (lines.length < 3) lines.push(blank());
   return [head, ...lines];
+}
+
+// " TRAINING  REST  NORMAL  EXTRA": his own load (calendar.js LOADS), the
+// one he is on in yellow
+function loadRow(save, p) {
+  const now = loadOf(save, p.name);
+  const buttons = LOAD_ORDER.map((key) => (key === now
+    ? `<span class="bg-yellow">${fg('black', ` ${LOADS[key].code} `)}</span>`
+    : btn(`data-load="${key}" aria-label="Training load: ${LOADS[key].label}"`, fg('cyan', ` ${LOADS[key].code} `))));
+  return row(fg('cyan', ' TRAINING ') + buttons.join(' '));
 }
 
 function actionRow(save, p) {
@@ -151,15 +166,16 @@ function playerView(save) {
     row(fg('cyan', ' SEASON   ') + fg('white', `${s.apps} apps · ${s.goals} G · ${s.assists} A · avg ${average(s)}`)),
     row(fg('cyan', ' RATING   ') + ratingBar(p.rating) + fg('green', ` ${p.rating}`)),
     row(fg('cyan', ' FITNESS  ') + meter(fitness, 'Fitness') + fg('white', ` ${fitness}%`)),
+    loadRow(save, p),
     row(moodLine(save, p)),
-    // the form line: label on row 11, the chart over rows 11-14 from column 16
+    // the form line: label on row 12, the chart over rows 12-15 from column 16
     row(fg('cyan', ' FORM') + (games.length < 2
       ? fg('white', '     ' + (games.length ? 'One more game for a line.' : 'No games yet.'))
       : fg('white', ' last ' + String(games.length)))),
     blank(),
     blank(),
     blank(),
-    sparkline(games, 11),
+    sparkline(games, 12),
     actionRow(save, p),
     blank(),
     ...offerRows(save, p),
@@ -207,6 +223,13 @@ const PAGE = {
       redraw(body, '[data-act]');
     }));
     body.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => act(b.dataset.act, Number(b.dataset.club))));
+    body.querySelectorAll('[data-load]').forEach((b) => b.addEventListener('click', () => {
+      const save = loadSave();
+      setLoad(save, player, b.dataset.load);
+      writeSave(save);
+      message = ['cyan', LOADS[b.dataset.load].note];
+      redraw(body, '[data-load]');
+    }));
   },
 };
 

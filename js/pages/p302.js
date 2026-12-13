@@ -760,4 +760,6 @@ onReplayStep(() => {
     live.innerHTML = liveRows(loadSave(), replay).join('');
     refreshPicture(replay);
   }
+  // the wings show both sides' legs and cards (wings.js)
+  document.dispatchEvent(new Event('ttfc:minute'));
 });

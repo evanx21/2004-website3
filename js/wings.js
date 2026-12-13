@@ -4,13 +4,20 @@
 //
 //   your club + your best player   |  page  |  the next opponent + his best
 //
+// During a live match on P302 the wings turn into the two benches' view,
+// like a manager's touchline screen: each side's formation and plan, and
+// every player on the pitch with his legs left and his cards (livePanel).
+//
 // A page can put someone in the right wing instead (a player in contract
 // talks, a transfer target, a club on P200) with showFeature(). Redrawn
 // whenever the TV draws a page or a page says its state changed.
 
 import { loadSave, atTitle } from './save.js';
 import { getClub, getSquad, allClubIds, photoOf } from './data.js';
-import { shortName } from './game/squad.js';
+import { shortName, shapeOf } from './game/squad.js';
+import { INSTRUCTIONS, DEFAULT_TACTICS } from './game/tactics.js';
+import { STYLES } from './game/scout.js';
+import { subsLeft } from './game/engine.js';
 import { userFixture, MATCHDAYS } from './game/season.js';
 import { getReplay } from './game/live.js';
 
@@ -62,6 +69,59 @@ function find(name, clubId, save) {
   return p && { ...p, rating: p.rating + (clubId === save?.clubId ? save.squadState?.[name]?.plus ?? 0 : 0) };
 }
 
+// ---------- the live match: one side's touchline screen ----------
+
+const ORDER = { GK: 0, DF: 1, MF: 2, FW: 3 };
+const legsColour = (n) => (n >= 75 ? 'green' : n >= 55 ? 'yellow' : 'red');
+const instruction = (group, key) => INSTRUCTIONS[group].find((i) => i.key === key)?.label ?? '';
+
+// your side: the shape and the three instructions you set on P330.
+// theirs: the shape and the way they play (the scout's word for it).
+function planOf(us, clubId, mine) {
+  if (mine) {
+    const t = { ...DEFAULT_TACTICS, ...(us.tactics ?? {}) };
+    return `<div class="lp-shape">${esc(t.formation)}</div>` +
+      '<div class="lp-chips">' +
+      // "NORMAL" alone could be either: say which
+      [instruction('mentality', t.mentality),
+        t.pressing === 'normal' ? 'MID PRESS' : instruction('pressing', t.pressing),
+        `${instruction('tempo', t.tempo)} TEMPO`]
+        .map((text) => `<span>${esc(text)}</span>`).join('') + '</div>';
+  }
+  const style = STYLES[us.style];
+  return `<div class="lp-shape">${esc(shapeOf(clubId))}</div>` +
+    (style ? `<div class="lp-chips"><span>${esc(style.label)}</span></div><div class="lp-note">${esc(style.blurb)}</div>` : '');
+}
+
+// one player on the pitch: position, name, cards, a bar of the legs he has left
+function legsRow(p, us) {
+  const off = us.sentOff.includes(p.name);
+  const legs = Math.round(p.energy ?? 100);
+  // always a card slot, so the legs bars line up
+  const card = `<i class="lp-card ${off ? 'red' : us.booked.includes(p.name) ? 'yellow' : 'none'}"></i>`;
+  return `<li class="${off ? 'off' : ''}"><span class="lp-pos">${p.pos}</span>` +
+    `<span class="lp-name">${esc(shortName(p.name))}</span>${card}` +
+    `<span class="lp-legs" title="${legs}%"><b class="bg-${off ? 'white' : legsColour(legs)}" style="width:${off ? 0 : legs}%"></b></span></li>`;
+}
+
+function livePanel(replay, sideKey, save) {
+  const us = replay.match.sides[sideKey];
+  const clubId = replay[sideKey];
+  const club = getClub(clubId);
+  const mine = clubId === save?.clubId;
+  const players = [...us.eleven].sort((a, b) => ORDER[a.pos] - ORDER[b.pos]);
+  const tired = players.filter((p) => !us.sentOff.includes(p.name) && (p.energy ?? 100) < 55).length;
+  const foot = mine
+    ? `SUBS LEFT <b>${subsLeft(replay.match, sideKey)}</b>${tired ? ` · <em>${tired} TIRED</em>` : ''}`
+    : (tired ? `<em>${tired} TIRED</em>` : 'LEGS OK');
+  return `<div class="live-panel${mine ? ' mine' : ''}">` +
+    `<div class="lp-head">${club?.badge ? `<img src="${club.badge}/tiny" alt="">` : ''}` +
+    `<span>${esc(club?.short ?? '')}</span><small>${sideKey.toUpperCase()}</small></div>` +
+    planOf(us, clubId, mine) +
+    `<ul class="lp-list">${players.map((p) => legsRow(p, us)).join('')}</ul>` +
+    `<div class="lp-foot">${foot}</div></div>`;
+}
+
 const label = (text) => `<div class="wing-label">${esc(text)}</div>`;
 const side = (clubId, save, glow, tag) => (tag ? label(tag) : '') + badge(clubId) + player(star(clubId, save), glow);
 
@@ -103,11 +163,11 @@ function view() {
   }
   if (save.sacked) return [badge(mine, true) + label('SACKED'), ''];
 
-  // a match on: home on the left, away on the right
+  // a match on: home on the left, away on the right, each as its bench
+  // sees it (formation, plan, legs and cards)
   const replay = getReplay();
   if (replay && !replay.done && number === 302) {
-    return [side(replay.home, save, replay.home === mine ? glow : 'white', 'HOME'),
-      side(replay.away, save, replay.away === mine ? glow : 'white', 'AWAY')];
+    return [livePanel(replay, 'home', save), livePanel(replay, 'away', save)];
   }
 
   // otherwise: you, and who you play next
@@ -131,6 +191,11 @@ function update() {
   shown = key;
   for (const [wing, content] of [[left, html[0]], [right, html[1]]]) {
     if (wing.innerHTML === content) continue;
+    // the live panels change every minute: swap them in place, no fade
+    if (content.startsWith('<div class="live-panel') && wing.firstElementChild?.classList.contains('live-panel')) {
+      wing.innerHTML = content;
+      continue;
+    }
     wing.classList.add('fading');
     setTimeout(() => {
       wing.innerHTML = content;
@@ -147,6 +212,8 @@ export function setupWings() {
   if (!page) return;
   new MutationObserver(update).observe(page, { childList: true });
   document.addEventListener('ttfc:nav', update);
+  // every minute of a live match (P302 sends it)
+  document.addEventListener('ttfc:minute', update);
   // a new page starts with nothing featured
   window.addEventListener('hashchange', () => {
     feature = null;

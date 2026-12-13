@@ -1293,3 +1293,107 @@
   color: var(--tt-white);
   white-space: nowrap;
 }
+
+/* ---------- P302 live: the wings become each bench's screen (wings.js
+   livePanel): shape and plan, then every player's legs and cards ---------- */
+
+.live-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4cqh;
+  width: 86%;
+  padding: 2cqh 2.2cqh 1.8cqh;
+  border-radius: 1.6cqh;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.04));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 1.2cqh 3cqh rgb(0 0 0 / 0.3);
+  font-size: 2.6cqh;
+  letter-spacing: 0.02em;
+}
+
+/* your side gets a top edge in the club colour */
+.live-panel.mine { box-shadow: inset 0 0.5cqh 0 var(--club-a), inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 1.2cqh 3cqh rgb(0 0 0 / 0.3); }
+
+.lp-head {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqh;
+  font-size: 3.4cqh;
+  font-weight: 700;
+}
+
+.lp-head img { width: 5cqh; height: 5cqh; object-fit: contain; }
+.lp-head small { margin-left: auto; font-size: 2.2cqh; letter-spacing: 0.14em; color: var(--tt-yellow); }
+
+.lp-shape {
+  font: 700 4.6cqh/1 var(--head);
+  color: var(--tt-yellow);
+}
+
+.lp-chips { display: flex; flex-wrap: wrap; gap: 0.7cqh; }
+
+.lp-chips span {
+  padding: 0.35cqh 0.9cqh;
+  border-radius: 0.7cqh;
+  background: rgb(255 255 255 / 0.1);
+  font-size: 2.1cqh;
+  color: var(--tt-cyan);
+  letter-spacing: 0.06em;
+}
+
+.lp-note { font-size: 2.2cqh; color: rgb(255 255 255 / 0.7); }
+
+.lp-list {
+  display: grid;
+  gap: 0.55cqh;
+  margin: 0.4cqh 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* "DF Cubarsí ▮ ━━━━━━" : position, name, card, legs */
+.lp-list li {
+  display: grid;
+  grid-template-columns: 3.6cqh minmax(0, 1fr) auto 10cqh;
+  align-items: center;
+  gap: 0.9cqh;
+  line-height: 1.15;
+}
+
+.lp-pos { font-size: 2.1cqh; color: var(--tt-cyan); }
+.lp-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.lp-legs {
+  height: 0.9cqh;
+  border-radius: 1cqh;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.lp-legs b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 300ms ease;
+}
+
+.lp-card {
+  width: 1.3cqh;
+  height: 1.9cqh;
+  border-radius: 0.25cqh;
+  background: var(--tt-yellow);
+}
+
+.lp-card.red { background: var(--tt-red); }
+.lp-card.none { background: none; }
+.lp-list li.off { opacity: 0.45; text-decoration: line-through; }
+
+.lp-foot {
+  padding-top: 1cqh;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  font-size: 2.2cqh;
+  letter-spacing: 0.08em;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.lp-foot b { color: var(--tt-yellow); font-weight: 700; }
+.lp-foot em { font-style: normal; color: var(--tt-red); }

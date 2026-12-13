@@ -41,6 +41,37 @@ export const SESSIONS = {
   tactics: { code: 'TAC', name: 'Tactics drills', fit: -1, att: 1, def: 1, grow: 0, risk: 0.01, fam: 5, blurb: 'Drill the shape you play.' },
 };
 export const SESSION_ORDER = ['rest', 'light', 'attack', 'defend', 'fitness', 'tactics'];
+
+// Each player's own training load, on top of the squad's plan (set on his
+// page, P130). It stays until you change it.
+//   save.loads = { "Pedri": "rest", "Fermín": "extra" }  (normal = not listed)
+//   rest  - sits out every session: a rest day's fitness, no growth, and he
+//           can't get hurt in training
+//   extra - stays on after every session: 2 more fitness a day, 2 more
+//           growth, and twice as likely to be the one who picks up a knock
+export const LOADS = {
+  rest: { code: 'REST', label: 'Rest', note: 'Rests: +fitness, no growth, no knocks.' },
+  normal: { code: 'NORMAL', label: 'Normal', note: 'Trains with the squad.' },
+  extra: { code: 'EXTRA', label: 'Extra', note: 'Extra: -fitness, +growth, 2x knocks.' },
+};
+export const LOAD_ORDER = ['rest', 'normal', 'extra'];
+const EXTRA_FIT = -2;
+const EXTRA_GROW = 2;
+
+export const loadOf = (save, name) => save.loads?.[name] ?? 'normal';
+
+export function setLoad(save, name, load) {
+  save.loads ??= {};
+  if (load === 'normal' || !LOADS[load]) delete save.loads[name];
+  else save.loads[name] = load;
+}
+
+// one player's day: the session, changed by his own load
+function dayFor(session, load) {
+  if (load === 'rest') return { fit: SESSIONS.rest.fit, grow: 0, knock: 0 };
+  if (load === 'extra') return { fit: session.fit + EXTRA_FIT, grow: session.grow + EXTRA_GROW, knock: 2 };
+  return { fit: session.fit, grow: session.grow, knock: 1 };
+}
 const DEFAULT_PLAN = ['light', 'attack', 'rest', 'defend', 'light'];
 export const SHARP_CAP = 8;
 
@@ -104,9 +135,10 @@ function train(save, day) {
 
   for (const p of squad) {
     const s = get(p.name);
-    s.fitness = clamp(Math.round(s.fitness + dayRecovery(s.fitness, save) + session.fit), LOWEST, 100);
-    if (s.out === 0 && session.grow) {
-      const up = addGrowth(save, p.name, session.grow);
+    const mine = dayFor(session, loadOf(save, p.name));
+    s.fitness = clamp(Math.round(s.fitness + dayRecovery(s.fitness, save) + mine.fit), LOWEST, 100);
+    if (s.out === 0 && mine.grow) {
+      const up = addGrowth(save, p.name, mine.grow);
       if (up) log(cal, day, `${shortName(p.name)} is improving: ${up.from} ▶ ${up.to}.`, 'good');
     }
   }
@@ -115,10 +147,10 @@ function train(save, day) {
   if (session.fam) learn(save, save.tactics?.formation ?? '4-3-3', session.fam);
 
   // a knock in training: more likely for tired legs (half as likely with
-  // a medical centre)
+  // a medical centre). Resting players are safe; extra work doubles the odds.
   if (Math.random() < session.risk * (has(save, 'medical') ? 0.5 : 1)) {
-    const fit = squad.filter((p) => get(p.name).out === 0);
-    const weights = fit.map((p) => 130 - get(p.name).fitness);
+    const fit = squad.filter((p) => get(p.name).out === 0 && loadOf(save, p.name) !== 'rest');
+    const weights = fit.map((p) => (130 - get(p.name).fitness) * dayFor(session, loadOf(save, p.name)).knock);
     let pick = Math.random() * weights.reduce((a, b) => a + b, 0);
     const victim = fit.find((_, i) => (pick -= weights[i]) < 0) ?? fit[0];
     if (victim) {
@@ -152,7 +184,10 @@ export function forecast(save, eleven) {
     att += session.att;
     def += session.def;
     risk = 1 - (1 - risk) * (1 - session.risk);
-    fitness.forEach((f, i) => { fitness[i] = clamp(f + dayRecovery(f, save) + session.fit, LOWEST, 100); });
+    fitness.forEach((f, i) => {
+      const mine = dayFor(session, loadOf(save, eleven[i].name));
+      fitness[i] = clamp(f + dayRecovery(f, save) + mine.fit, LOWEST, 100);
+    });
   }
   const avg = fitness.reduce((a, b) => a + b, 0) / Math.max(1, fitness.length);
   return {
