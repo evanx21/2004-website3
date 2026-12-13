@@ -60,17 +60,42 @@ export function meter(value, label = '', size = '') {
     `<span class="bg-${colour}" style="width:${v}%"></span></span>`;
 }
 
-// "← 1/2 →" for pages with more than one subpage. The router listens for
-// clicks on [data-sub].
+// A rating as a 10-character gauge: 60 is empty, 95 is full. Gold for a
+// star (85+), green for a good player (78+), cyan below that.
+export function ratingBar(rating, label = 'Rating') {
+  const v = Math.max(0, Math.min(100, Math.round(((rating - 60) / 35) * 100)));
+  const colour = rating >= 85 ? 'yellow' : rating >= 78 ? 'green' : 'cyan';
+  return `<span class="meter rating-bar" role="img" aria-label="${esc(label)} ${rating}">` +
+    `<span class="bg-${colour}" style="width:${v}%"></span></span>`;
+}
+
+// Form as five little rounded chips, newest on the right: W green, D
+// yellow, L red. Each chip is one character wide, with a gap after it.
+export function formChips(results) {
+  const colour = { W: 'green', D: 'yellow', L: 'red' };
+  const label = results.length ? `Form: ${results.join(' ')}` : 'No games yet';
+  return `<span class="form" role="img" aria-label="${label}">` +
+    results.map((r) => `<span class="form-chip bg-${colour[r]}">${r}</span>`).join(' ') + '</span>';
+}
+
+// "1/3 ◀ ● ○ ○ ▶" for pages with more than one subpage: a dot for each
+// subpage (click one to jump there), right-aligned and set apart from the
+// fastext row under it (see .sub-nav). The router listens for clicks on
+// [data-sub].
 export function subpageNav(sub, total) {
   const prev = sub > 1 ? sub - 1 : total;
   const next = sub < total ? sub + 1 : 1;
-  return row(
-    ' '.repeat(29) +
+  const dots = total <= 12
+    ? Array.from({ length: total }, (_, i) => i + 1).map((n) =>
+      `<button class="tt-btn sub-dot${n === sub ? ' on' : ''}" data-sub="${n}" ` +
+      `aria-label="Subpage ${n}"${n === sub ? ' aria-current="page"' : ''}><i></i></button>`).join('')
+    : '';
+  return `<div class="row sub-nav">` +
+    `<span class="sub-count">${sub}/${total}</span>` +
     `<button class="tt-btn sub-arrow" data-sub="${prev}" aria-label="Previous subpage">◀</button>` +
-    fg('white', ` ${sub}/${total} `) +
-    `<button class="tt-btn sub-arrow" data-sub="${next}" aria-label="Next subpage">▶</button>`
-  );
+    dots +
+    `<button class="tt-btn sub-arrow" data-sub="${next}" aria-label="Next subpage">▶</button>` +
+    `</div>`;
 }
 
 // ---------- Colours ----------

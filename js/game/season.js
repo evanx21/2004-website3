@@ -169,6 +169,18 @@ function record(row, scored, conceded) {
   else row.l += 1;
 }
 
+// A club's last five results, oldest first: ['W', 'D', 'L', ...]
+export function formOf(season, id, upTo = season.played) {
+  const out = [];
+  for (const round of season.rounds.slice(0, upTo)) {
+    const m = round.find((x) => x.home === id || x.away === id);
+    if (!m || m.hg === null) continue;
+    const [us, them] = m.home === id ? [m.hg, m.ag] : [m.ag, m.hg];
+    out.push(us > them ? 'W' : us === them ? 'D' : 'L');
+  }
+  return out.slice(-5);
+}
+
 // 1 -> "1st", 2 -> "2nd", 11 -> "11th", 23 -> "23rd"
 export function ordinal(n) {
   const teen = n % 100 >= 11 && n % 100 <= 13;

@@ -26,8 +26,19 @@ let searching = false;
 let searchTimer = null;
 let typingTimer = null;
 
+// Buttons that are a whole line of a list (a player, a club, a reply) get a
+// different hover from the short word buttons: an accent bar and a soft
+// tint (.line-btn in teletext.css) instead of the full white invert.
+// Pages redraw themselves, so this runs on every change to the page.
+function markLineButtons() {
+  for (const b of body.querySelectorAll('.tt-btn:not(.line-btn)')) {
+    if (b.textContent.length >= 16 && !/\bbg-/.test(b.className)) b.classList.add('line-btn');
+  }
+}
+
 export function startRouter() {
   window.addEventListener('hashchange', () => search(pageFromHash()));
+  new MutationObserver(markLineButtons).observe(body, { childList: true, subtree: true });
   body.addEventListener('click', onSubpageClick);
   fastextRow.addEventListener('click', onFastextClick);
   // a page changed state (e.g. kick-off, full time): its BACK / NEXT may differ now
@@ -142,6 +153,23 @@ function render() {
   body.innerHTML = current.render(subpage).join('');
   current.mount?.(body);
   drawNav();
+  paintIn();
+}
+
+// A new page (or subpage) paints in row by row, top to bottom, each row
+// wiping in from the left, the way a teletext set filled the screen.
+// Only for pages the router draws: a page redrawing itself (a click inside
+// it) changes in place. The class comes off again once the rows are in, so
+// it can't fight the page's own animations.
+let paintTimer = null;
+function paintIn() {
+  if (reduceMotion.matches) return;
+  clearTimeout(paintTimer);
+  body.classList.remove('painting');
+  [...body.children].forEach((child, i) => child.style.setProperty('--i', i));
+  void body.offsetWidth; // restart the animation
+  body.classList.add('painting');
+  paintTimer = setTimeout(() => body.classList.remove('painting'), 900);
 }
 
 // ---------- the screen's colours ----------

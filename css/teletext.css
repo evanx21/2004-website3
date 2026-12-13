@@ -121,6 +121,21 @@
   overflow: hidden;
 }
 
+/* a new page paints in row by row (router.js paintIn) */
+.body.painting > * {
+  animation: row-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 16ms);
+}
+
+@keyframes row-in {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to   { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body.painting > * { animation: none; }
+}
+
 /* P200: the club badge, beside the club list */
 .badge-box {
   position: absolute;
@@ -395,8 +410,8 @@
 
 .tt-link:hover,
 .tt-link:focus-visible,
-.tt-btn:hover,
-.tt-btn:focus-visible {
+.tt-btn:not(.line-btn, .nav-btn):hover,
+.tt-btn:not(.line-btn, .nav-btn):focus-visible {
   outline: none;
   background: var(--tt-white);
   text-shadow: none;
@@ -404,12 +419,27 @@
 
 .tt-link:hover *,
 .tt-link:focus-visible *,
-.tt-btn:hover,
-.tt-btn:focus-visible,
-.tt-btn:hover *,
-.tt-btn:focus-visible * {
+.tt-btn:not(.line-btn):hover,
+.tt-btn:not(.line-btn):focus-visible,
+.tt-btn:not(.line-btn):hover *,
+.tt-btn:not(.line-btn):focus-visible * {
   color: var(--tt-black);
   text-shadow: none;
+}
+
+/* a whole line of a list (a player, a club): an accent bar on the left and
+   a tint that fades out to the right; the text keeps its colours.
+   router.js marks these buttons. */
+.tt-btn.line-btn {
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.tt-btn.line-btn:hover,
+.tt-btn.line-btn:focus-visible {
+  outline: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tt-yellow) 26%, transparent), rgb(255 255 255 / 0.07) 70%, transparent);
+  box-shadow: inset 0.3ch 0 0 var(--tt-yellow);
+  text-shadow: 0 0.06em 0.18em rgb(0 0 0 / 0.45);
 }
 
 /* a button that can't be used yet (e.g. the next team talk) */
@@ -427,6 +457,7 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: stretch;
+  margin-top: 0.3em; /* a little air between the page and the buttons */
 }
 
 .nav-btn {
@@ -445,18 +476,89 @@
   background: var(--tt-green);
 }
 
+/* BACK / NEXT keep their colour when you point at them: they brighten,
+   get a white edge and lift a little */
+.nav-btn {
+  transition: filter 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+
+.nav-btn:hover,
+.nav-btn:focus-visible {
+  outline: none;
+  filter: brightness(1.12) saturate(1.1);
+  box-shadow: 0 0 0 0.12em var(--tt-white), 0 0.25em 0.6em rgb(0 0 0 / 0.35);
+  transform: translateY(-0.08em);
+}
+
+.nav-btn:active {
+  transform: translateY(0.04em);
+  box-shadow: 0 0 0 0.12em var(--tt-white);
+}
+
 .nav-links {
   display: flex;
   gap: 2ch;
   justify-content: center;
 }
 
-/* the subpage arrows "◀ 1/3 ▶" get a block of colour too */
+/* the subpage row "1/3 ◀ ● ○ ○ ▶": a small pill on the right, lifted off
+   the fastext row by a hairline so the two don't run together */
+.row.sub-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35ch;
+  padding-right: 1ch;
+  background: linear-gradient(90deg, transparent 55%, rgb(255 255 255 / 0.06));
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.14);
+}
+
+.sub-count {
+  margin-right: 0.6ch;
+  font-size: 0.8em;
+  color: var(--tt-cyan);
+  letter-spacing: 0.06em;
+}
+
 .tt-btn.sub-arrow {
-  padding: 0 0.5ch;
+  height: 0.95em;
+  padding: 0 0.45ch;
+  line-height: 0.95;
+  font-size: 0.85em;
+  border-radius: 0.2em;
   background: var(--tt-band);
   color: var(--tt-white);
 }
+
+/* one dot per subpage; the one on screen is a wider yellow bar */
+.tt-btn.sub-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 1.1ch;
+  height: 1em;
+}
+
+.sub-dot i {
+  display: block;
+  width: 0.38em;
+  height: 0.38em;
+  border-radius: 1em;
+  background: rgb(255 255 255 / 0.4);
+  transition: width 160ms ease, background 160ms ease;
+}
+
+.sub-dot.on i {
+  width: 0.9em;
+  background: var(--tt-yellow);
+}
+
+/* the dots and arrows light up yellow instead of the white invert */
+.tt-btn.sub-dot:hover,
+.tt-btn.sub-dot:focus-visible { background: none; }
+.tt-btn.sub-dot:hover i,
+.tt-btn.sub-dot:focus-visible i { background: var(--tt-white); }
+.tt-btn.sub-arrow:hover,
+.tt-btn.sub-arrow:focus-visible { background: var(--tt-yellow); }
 
 /* ---------- TV on-screen display (not part of teletext) ---------- */
 
@@ -537,6 +639,29 @@
 .meter > span {
   display: block;
   height: 100%;
+}
+
+/* a 10-character bar for a player's rating (ratingBar() in teletext.js):
+   a fine tick every 10% so it reads like a gauge */
+.meter.rating-bar {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgb(0 0 0 / 0.35) calc(10% - 1px) 10%),
+    rgba(255, 255, 255, 0.18);
+}
+.meter.rating-bar > span {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.35), transparent 60%);
+}
+
+/* form: W / D / L chips (formChips() in teletext.js) */
+.form-chip {
+  display: inline-block;
+  width: 1ch;
+  border-radius: 0.22em;
+  color: var(--tt-black);
+  text-align: center;
+  text-shadow: none;
+  font-weight: 700;
+  box-shadow: inset 0 -0.12em 0 rgb(0 0 0 / 0.22), inset 0 0.1em 0 rgb(255 255 255 / 0.35);
 }
 
 /* P302: rain or snow over the live pitch (the matchday weather) */
@@ -673,7 +798,9 @@
   height: 24cqh;
 }
 
-/* a player: his photo on a glowing plate, name and rating under it */
+/* a player card: his photo on a glowing plate with a rounded frame, his
+   rating and position in a chip in the corner, his name on a bar under it.
+   Every card on the wings is built the same way (wings.js player()). */
 .wing-player {
   display: flex;
   flex-direction: column;
@@ -689,10 +816,14 @@
   align-items: flex-end;
   justify-content: center;
   overflow: hidden;
-  border-bottom: 0.5cqh solid var(--glow, var(--tt-cyan));
+  border-radius: 1.4cqh 1.4cqh 0 0;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 1.2cqh 3cqh rgb(0 0 0 / 0.35);
+  border-bottom: 0.6cqh solid var(--glow, var(--tt-cyan));
   background:
-    radial-gradient(ellipse 70% 60% at 50% 70%, color-mix(in srgb, var(--glow, var(--tt-cyan)) 38%, transparent), transparent 70%),
-    linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--glow, var(--tt-cyan)) 14%, transparent));
+    radial-gradient(ellipse 70% 60% at 50% 72%, color-mix(in srgb, var(--glow, var(--tt-cyan)) 40%, transparent), transparent 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 35%, color-mix(in srgb, var(--glow, var(--tt-cyan)) 16%, transparent));
 }
 
 .wing-photo img {
@@ -709,24 +840,42 @@
   fill: color-mix(in srgb, var(--glow, var(--tt-cyan)) 45%, #000);
 }
 
-.wing-name {
-  margin-top: 1.2cqh;
-  max-width: 100%;
-  overflow: hidden;
-  font-size: 3.6cqh;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-}
-
-.wing-meta {
-  font-size: 3cqh;
+/* "90 / MF" in the top left corner, like a trading card */
+.wing-chip {
+  position: absolute;
+  top: 1.2cqh;
+  left: 1.2cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.6cqh 0.9cqh 0.7cqh;
+  border-radius: 0.9cqh;
+  background: rgb(10 14 26 / 0.62);
+  backdrop-filter: blur(2px);
+  font-size: 2.6cqh;
+  line-height: 1;
+  letter-spacing: 0.06em;
   color: var(--tt-cyan);
 }
 
-.wing-meta b {
+.wing-chip b {
+  font-size: 4.4cqh;
+  font-weight: 700;
   color: var(--tt-yellow);
-  font-weight: inherit;
+}
+
+.wing-name {
+  width: 78%;
+  padding: 0.9cqh 0.6cqh;
+  overflow: hidden;
+  font-size: 3.4cqh;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 0 0 1.4cqh 1.4cqh;
+  background: rgb(255 255 255 / 0.08);
 }
 
 .wing-label {

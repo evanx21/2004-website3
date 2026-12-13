@@ -8,10 +8,10 @@
 // Sacked: the end of the job, and the way to a new one.
 // After SAVE & EXIT: the title screen, with the saved game and CONTINUE.
 
-import { row, bigRow, blockRow, blank, fg, esc, link, mosaic, blockText, meter } from '../teletext.js';
+import { row, bigRow, blockRow, blank, fg, esc, link, mosaic, blockText, meter, formChips } from '../teletext.js';
 import { getClub, tierOf, divisionName } from '../data.js';
 import { loadSave, writeSave, atTitle, showTitle } from '../save.js';
-import { MATCHDAYS, table, ordinal, seasonLabel } from '../game/season.js';
+import { MATCHDAYS, table, ordinal, seasonLabel, formOf } from '../game/season.js';
 import { shownPlayed, getReplay, clearReplay, pause } from '../game/live.js';
 import { rating, shortName, bestEleven } from '../game/squad.js';
 import { target, confidence, morale } from '../game/board.js';
@@ -191,13 +191,7 @@ function standing(save, played) {
   const standings = table(save.season, played);
   const position = standings.findIndex((r) => r.id === save.clubId) + 1;
   const me = standings[position - 1];
-  const form = save.season.rounds.slice(0, played).slice(-5).map((round) => {
-    const m = round.find((x) => x.home === save.clubId || x.away === save.clubId);
-    const [us, them] = m.home === save.clubId ? [m.hg, m.ag] : [m.ag, m.hg];
-    const [letter, colour] = us > them ? ['W', 'green'] : us === them ? ['D', 'yellow'] : ['L', 'red'];
-    return `<span class="bg-${colour}">${fg('black', letter)}</span>`;
-  });
-  return row(fg('white', ` ${ordinal(position)} · ${me.pts} pts · `) + fg('cyan', 'Form ') + form.join(' '));
+  return row(fg('white', ` ${ordinal(position)} · ${me.pts} pts · `) + fg('cyan', 'Form ') + formChips(formOf(save.season, save.clubId, played)));
 }
 
 export default {

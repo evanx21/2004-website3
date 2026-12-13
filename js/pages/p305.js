@@ -5,11 +5,11 @@
 // Click a player to talk to his club about him (P160), or, at your own
 // club, to open his page on P130.
 
-import { row, bigRow, blank, fg, esc, subpageNav } from '../teletext.js';
+import { row, bigRow, blank, fg, esc, subpageNav, formChips } from '../teletext.js';
 import { getClub, getSquad, ageOf, tierOf } from '../data.js';
 import { loadSave } from '../save.js';
 import { shortName, shapeOf, bestEleven, benchFor, rating } from '../game/squad.js';
-import { table } from '../game/season.js';
+import { table, formOf } from '../game/season.js';
 import { shownPlayed } from '../game/live.js';
 import { STYLES, styleOf } from '../game/scout.js';
 import { statsOf, average } from '../game/stats.js';
@@ -41,7 +41,7 @@ function current(save) {
 const btn = (attrs, html) => `<button class="tt-btn" ${attrs}>${html}</button>`;
 const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
 
-// "3rd · 3 pts · W1 D0 L0" in whichever division the club plays
+// "3rd · 3 pts · Form W D L" in whichever division the club plays
 function placeLine(save, id) {
   const played = shownPlayed(save.season);
   for (const season of [save.season, save.other].filter(Boolean)) {
@@ -49,7 +49,8 @@ function placeLine(save, id) {
     const i = standings.findIndex((r) => r.id === id);
     if (i >= 0) {
       const r = standings[i];
-      return fg('yellow', ` ${ordinal(i + 1)}`) + fg('white', ` · ${r.pts} pts · W${r.w} D${r.d} L${r.l}`);
+      return fg('yellow', ` ${ordinal(i + 1)}`) + fg('white', ` · ${r.pts} pts · `) + fg('cyan', 'Form ') +
+        formChips(formOf(season, id, Math.min(season.played, played)));
     }
   }
   return fg('white', ' No games yet.');

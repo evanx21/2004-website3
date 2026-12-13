@@ -8,7 +8,7 @@
 //                      or walk away)
 //   RELEASE            he leaves for nothing; you pay off half his contract
 
-import { row, bigRow, blank, fg, esc, subpageNav, navChanged } from '../teletext.js';
+import { row, bigRow, blank, fg, esc, subpageNav, navChanged, meter, ratingBar } from '../teletext.js';
 import { getClub, bioOf, ageOf } from '../data.js';
 import { loadSave, writeSave } from '../save.js';
 import { shortName } from '../game/squad.js';
@@ -138,6 +138,7 @@ function playerView(save) {
   showFeature({ player: p.name, club: save.clubId });
   const bio = bioOf(p);
   const s = p.s;
+  const fitness = Math.round(save.squadState?.[p.name]?.fitness ?? 100);
   return [
     blank(),
     bigRow(fg('yellow', ' ' + esc(fit(shortName(p.name).toUpperCase(), 18)))),
@@ -146,6 +147,8 @@ function playerView(save) {
     row(fg('cyan', ' CONTRACT ') + fg('white', `${p.years} yr${p.years === 1 ? '' : 's'} · ${money(p.wage)}/wk`)),
     row(fg('cyan', ' VALUE    ') + fg('yellow', fee(marketValue(p)))),
     row(fg('cyan', ' SEASON   ') + fg('white', `${s.apps} apps · ${s.goals} G · ${s.assists} A · avg ${average(s)}`)),
+    row(fg('cyan', ' RATING   ') + ratingBar(p.rating) + fg('green', ` ${p.rating}`)),
+    row(fg('cyan', ' FITNESS  ') + meter(fitness, 'Fitness') + fg('white', ` ${fitness}%`)),
     row(moodLine(save, p)),
     blank(),
     actionRow(save, p),

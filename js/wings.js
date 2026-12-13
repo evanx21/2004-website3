@@ -45,9 +45,8 @@ function player(p, glow = 'white') {
   const photo = photoOf(p.name);
   const face = photo ? `<img src="${photo}/small" alt="" decoding="async" data-face>` : NOBODY;
   return `<div class="wing-player" style="--glow: var(--tt-${glow})">` +
-    `<div class="wing-photo">${face}</div>` +
-    `<div class="wing-name">${esc(shortName(p.name))}</div>` +
-    `<div class="wing-meta">${p.pos} <b>${p.rating}</b></div></div>`;
+    `<div class="wing-photo">${face}<span class="wing-chip"><b>${p.rating}</b>${p.pos}</span></div>` +
+    `<div class="wing-name">${esc(shortName(p.name))}</div></div>`;
 }
 
 // a club's best player (your players' growth counts)
